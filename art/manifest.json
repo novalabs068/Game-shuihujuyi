@@ -3790,6 +3790,190 @@
       }
     },
     {
+      "id": "pixel-city_gate",
+      "role": "像素建筑（正面城门楼，东京、渭州）",
+      "path": "art/pixel/buildings/city_gate.png",
+      "status": "prototype",
+      "technical": {
+        "alpha": true,
+        "filtering": "nearest",
+        "scale": "3x",
+        "max_colors": 32
+      },
+      "visual_locks": [
+        "palette",
+        "pixel-grid",
+        "outline",
+        "view-angle"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具，经 tools/city_gate.py 缩成像素、拼接",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/pixel_fix_citygate.txt + art/STYLE.md 像素固定段；原图 art/inbox/pixel_fix_citygate*.jpg",
+        "prompt_file": "art/prompts/pixel_fix_citygate.txt"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "pixel-city_side_gate",
+      "role": "像素建筑（便门敌楼）",
+      "path": "art/pixel/buildings/city_side_gate.png",
+      "status": "prototype",
+      "technical": {
+        "alpha": true,
+        "filtering": "nearest",
+        "scale": "3x",
+        "max_colors": 32
+      },
+      "visual_locks": [
+        "palette",
+        "pixel-grid",
+        "outline",
+        "view-angle"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具，经 tools/city_gate.py 缩成像素、拼接",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/pixel_fix_sidegate.txt + art/STYLE.md 像素固定段；原图 art/inbox/pixel_fix_sidegate*.jpg",
+        "prompt_file": "art/prompts/pixel_fix_sidegate.txt"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "pixel-city_gate_dark",
+      "role": "门洞暗影",
+      "path": "art/pixel/props/city_gate_dark.png",
+      "status": "prototype",
+      "technical": {
+        "alpha": true,
+        "filtering": "nearest",
+        "scale": "3x",
+        "max_colors": 32
+      },
+      "visual_locks": [
+        "palette",
+        "pixel-grid",
+        "outline",
+        "view-angle"
+      ],
+      "source": {
+        "kind": "code-generated",
+        "url_or_tool": "tools/city_gate.py（程序画，原创）",
+        "date": "2026-11-29"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "pixel-city_wall",
+      "role": "城墙正面",
+      "path": "art/pixel/props/city_wall.png",
+      "status": "prototype",
+      "technical": {
+        "alpha": true,
+        "filtering": "nearest",
+        "scale": "3x",
+        "max_colors": 32
+      },
+      "visual_locks": [
+        "palette",
+        "pixel-grid",
+        "outline",
+        "view-angle"
+      ],
+      "source": {
+        "kind": "code-generated",
+        "url_or_tool": "tools/city_gate.py（程序画，原创）",
+        "date": "2026-11-29"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "pixel-city_wall_top",
+      "role": "城墙走道（俯视）",
+      "path": "art/pixel/props/city_wall_top.png",
+      "status": "prototype",
+      "technical": {
+        "alpha": true,
+        "filtering": "nearest",
+        "scale": "3x",
+        "max_colors": 32
+      },
+      "visual_locks": [
+        "palette",
+        "pixel-grid",
+        "outline",
+        "view-angle"
+      ],
+      "source": {
+        "kind": "code-generated",
+        "url_or_tool": "tools/city_gate.py（程序画，原创）",
+        "date": "2026-11-29"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "pixel-city_pier",
+      "role": "便门矮墩",
+      "path": "art/pixel/props/city_pier.png",
+      "status": "prototype",
+      "technical": {
+        "alpha": true,
+        "filtering": "nearest",
+        "scale": "3x",
+        "max_colors": 32
+      },
+      "visual_locks": [
+        "palette",
+        "pixel-grid",
+        "outline",
+        "view-angle"
+      ],
+      "source": {
+        "kind": "code-generated",
+        "url_or_tool": "tools/city_gate.py（程序画，原创）",
+        "date": "2026-11-29"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
       "id": "pixel-gao_shi_lan",
       "role": "像素物件（告示栏）",
       "path": "art/pixel/props/gao_shi_lan.png",

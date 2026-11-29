@@ -20,6 +20,8 @@ signal bag_requested
 
 ## 像素瓦片放大倍数：16 像素的瓦片在画面上是 48 像素一格
 const PIXEL_SCALE := 3
+## 人在城门楼背后时门楼的不透明度
+const GATE_FADE := 0.4
 const WALK_SPEED := 230.0
 ## 过渡边图集每种边有几个变化；四条边的方向（上右下左，和图集的行序一致）
 const EDGE_VARIANTS := 4
@@ -68,6 +70,8 @@ var _tile := 48.0
 var _tileset: Texture2D
 var _world: Node2D
 var _actors: Node2D
+## 城门楼的图（人走到背后要淡下去）
+var _gates: Array[Sprite2D] = []
 var _player: MapActor
 var _npc_at: Dictionary[Vector2i, NpcData] = {}
 var _chest_at: Dictionary[Vector2i, ChestData] = {}
@@ -135,6 +139,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_step_rest()
 	_step_player(delta)
+	_fade_gates(delta)
 	_step_roamers(delta)
 	_center_camera(false)
 	if _minimap != null:
@@ -170,6 +175,10 @@ func _build_tiles() -> void:
 			var block := scene_data.tile_block
 			var tile: int = info["tile"]
 			var cell := Vector2i(x, y)
+			if rows[y][x] == "M":
+				tile = _ground_beside(cell)
+				layer.set_cell(cell, 0, Vector2i(tile * block + x % block, y % block))
+				continue
 			match _thin_wall(cell):
 				&"v":
 					# 竖着的一道墙：取图块最上面那一条（瓦檐 + 红墙）沿对角线翻过来，整道墙一个样；
@@ -439,8 +448,17 @@ func _spawn_objects() -> void:
 				var bit := _scatter_at(cell)
 				if bit != null:
 					_actors.add_child(_pixel_sprite(bit, _cell_bottom(cell)))
+	_build_city_wall()
 	for prop in scene_data.props:
-		_actors.add_child(_pixel_sprite(prop.texture, _cell_bottom(prop.cell) + prop.offset))
+		if prop.texture.resource_path.ends_with("city_gate.png"):
+			var dark := _pixel_sprite(load("res://art/pixel/props/city_gate_dark.png"), _cell_bottom(prop.cell) + prop.offset)
+			_world.add_child(dark)
+			_world.move_child(dark, _actors.get_index())
+	for prop in scene_data.props:
+		var sprite := _pixel_sprite(prop.texture, _cell_bottom(prop.cell) + prop.offset)
+		_actors.add_child(sprite)
+		if prop.texture.resource_path.ends_with("city_gate.png"):
+			_gates.append(sprite)
 	_add_door_signs()
 	for npc in scene_data.npcs:
 		# 已经随行的好汉不再站在场景里
@@ -483,6 +501,64 @@ func _spawn_objects() -> void:
 	GameState.pending_roamer = []
 	_actors.add_child(_player)
 	_spawn_roamers(memory["cleared"])
+
+
+## 都城的城墙（地形 M）：横墙一段一张正面图，跟人物一起按前后排；竖墙从上往下看是走道，
+## 整段往上抬一个墙高，下端露出墙头的正面。门洞里的暗影画在人脚底下，人走过门洞看得见。
+func _build_city_wall() -> void:
+	var bounds := Rect2i(Vector2i.ZERO, scene_data.size())
+	var wall := func(c: Vector2i) -> bool: return bounds.has_point(c) and scene_data.terrain_at(c) == "M"
+	var front: Texture2D = load("res://art/pixel/props/city_wall.png")
+	var top: Texture2D = load("res://art/pixel/props/city_wall_top.png")
+	var px := scene_data.tile_pixels
+	var lift := front.get_height() - 12
+	for y in bounds.size.y:
+		for x in bounds.size.x:
+			var cell := Vector2i(x, y)
+			if not wall.call(cell):
+				continue
+			var up: bool = wall.call(cell + Vector2i.UP)
+			var down: bool = wall.call(cell + Vector2i.DOWN)
+			var side: bool = wall.call(cell + Vector2i.LEFT) or wall.call(cell + Vector2i.RIGHT)
+			# 竖墙的走道：从最上一格起，一整段一张
+			if (down and not up) or (side and down and not up):
+				var n := 1
+				while wall.call(cell + Vector2i(0, n)):
+					n += 1
+				var run := _pixel_sprite(top, Vector2(cell.x * _tile + _tile * 0.5, (cell.y + n) * _tile))
+				run.region_enabled = true
+				run.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+				run.region_rect = Rect2(0, 0, px, n * px)
+				run.offset = Vector2(-px / 2.0, -n * px - lift)
+				_actors.add_child(run)
+			# 正面：横墙从最左一格起一整段；竖墙只在下端露一格
+			if side and not wall.call(cell + Vector2i.LEFT):
+				var n := 1
+				while wall.call(cell + Vector2i(n, 0)):
+					n += 1
+				_add_wall_front(front, cell, n)
+			elif not side and not down:
+				_add_wall_front(front, cell, 1)
+
+
+func _add_wall_front(front: Texture2D, cell: Vector2i, cells: int) -> void:
+	var px := scene_data.tile_pixels
+	var s := _pixel_sprite(front, Vector2((cell.x + cells / 2.0) * _tile, (cell.y + 1) * _tile + 0.5))
+	s.region_enabled = true
+	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+	s.region_rect = Rect2(0, 0, cells * px, front.get_height())
+	s.offset = Vector2(-cells * px / 2.0, -front.get_height())
+	_actors.add_child(s)
+
+
+## 人走到城门楼背后时，门楼淡下去，看得见人。
+func _fade_gates(delta: float) -> void:
+	for gate in _gates:
+		var size := gate.texture.get_size() * PIXEL_SCALE
+		var dy := gate.position.y - _player.position.y
+		# 已经走进门洞（离门楼底边不到三格）就不用淡了
+		var behind := dy > _tile * 3.0 and dy < size.y + _tile * 0.5 and absf(gate.position.x - _player.position.x) < size.x * 0.5
+		gate.modulate.a = move_toward(gate.modulate.a, GATE_FADE if behind else 1.0, delta * 3.0)
 
 
 ## 左上：地区小印 + 黑漆匾（场景名）；右上：圆形小地图（点了看江湖大地图）；右边一列挂木签；
@@ -724,7 +800,7 @@ func _build_track() -> void:
 const MINI_SIZE := 150.0
 const MINI_CELL := 5.0
 const MINI_COLORS := {
-	"~": Color("6f8c96"), "#": Color("5e4b38"), "H": Color("5e4b38"), "T": Color("4f5e3a"),
+	"~": Color("6f8c96"), "M": Color("4b4a48"), "#": Color("5e4b38"), "H": Color("5e4b38"), "T": Color("4f5e3a"),
 	"=": Color("7a6248"), "W": Color("6f8c96"), "P": Color("5e4b38"), "h": Color("8a7458"),
 	"E": Color("b0281c"), "D": Color("c9a25a"),
 }
