@@ -98,7 +98,8 @@ func _ready() -> void:
 
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	# 用 SHOW_NEVER 不用 DISABLED：DISABLED 会让卡片的最小宽度把右边的布阵板顶出屏幕
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	middle.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 3
@@ -108,7 +109,11 @@ func _ready() -> void:
 	scroll.add_child(grid)
 	# 屏幕宽了一行多放几张卡，卡片拉宽填满，不在右边空一大片
 	scroll.resized.connect(func() -> void:
-		grid.columns = maxi(1, int((scroll.size.x - 12 + TILE_GAP) / (TILE_SIZE.x + TILE_GAP))))
+		# 按卡片真正的最小宽度算放几张
+		var w := TILE_SIZE.x
+		for tile: PanelContainer in _tiles.values():
+			w = maxf(w, tile.get_combined_minimum_size().x)
+		grid.columns = maxi(1, int((scroll.size.x - 12 + TILE_GAP) / (w + TILE_GAP))))
 	# 已招募的排前面，同一组里按品级、再按原来的顺序
 	var heroes := GameDB.heroes.duplicate()
 	heroes.sort_custom(func(a: UnitData, b: UnitData) -> bool:
@@ -228,7 +233,7 @@ func _make_tile(hero: UnitData) -> PanelContainer:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 8)
 	v.add_child(top)
-	top.add_child(UiKit.picture(hero.bust, 88))
+	top.add_child(UiKit.picture(hero.bust, 76))
 	var head := VBoxContainer.new()
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_theme_constant_override("separation", 0)
@@ -255,12 +260,12 @@ func _make_tile(hero: UnitData) -> PanelContainer:
 	_badges[hero] = badge
 	head.add_child(UiKit.label(hero.nickname, 14, UiKit.INK_DIM))
 	var marks := HBoxContainer.new()
-	marks.add_theme_constant_override("separation", 6)
+	marks.add_theme_constant_override("separation", 4)
 	marks.add_child(IdentitySeal.make(hero.rarity, 22))
-	marks.add_child(MagatamaRow.for_hero(hero, GameState.star_of(hero.id), 14))
+	marks.add_child(MagatamaRow.for_hero(hero, GameState.star_of(hero.id), 12))
 	marks.add_child(UiKit.role_tag(hero, 13))
 	# 好汉各自的等级：新招的从 1 级练起，选人时一眼看出谁跟得上
-	marks.add_child(UiKit.label("%d 级" % GameState.level_of(hero.id), 14, UiKit.INK))
+	marks.add_child(UiKit.label("%d级" % GameState.level_of(hero.id), 13, UiKit.INK))
 	head.add_child(marks)
 	var area := hero.skill.effective_area()
 	v.add_child(UiKit.label("「%s」%s" % [hero.skill.display_name, "" if area == SkillData.Area.SINGLE else "（%s）" % SkillData.AREA_NAMES[area]], 16, UiKit.INK))

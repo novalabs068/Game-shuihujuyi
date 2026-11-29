@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Texture2D" path="res://art/pixel/battle/dong_chao.png" id="1_5eud7"]
-[ext_resource type="Texture2D" path="res://art/busts/qin_bing.png" id="1_ye8x6"]
-[ext_resource type="Texture2D" path="res://art/faces/qin_bing.png" id="2_bsxdm"]
-[ext_resource type="Texture2D" path="res://art/portraits/qin_bing.png" id="3_5eud7"]
+[ext_resource type="Texture2D" path="res://art/busts/dong_chao.png" id="1_ye8x6"]
+[ext_resource type="Texture2D" path="res://art/faces/dong_chao.png" id="2_bsxdm"]
+[ext_resource type="Texture2D" path="res://art/portraits/dong_chao.png" id="3_5eud7"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/dong_chao.png" id="3_bsxdm"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="4_nqdbj"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="5_fpgo2"]

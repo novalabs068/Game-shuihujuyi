@@ -19,6 +19,8 @@ const SLOT_GLYPHS: Array[String] = ["兵", "甲", "饰", "骑"]
 ## 一行几格、格子多大
 const COLUMNS := 8
 const CELL := Vector2(78, 84)
+## 格子里小图的边长
+const ICON_SIZE := 44
 
 var _tab := 0
 var _picked := 0
@@ -146,7 +148,7 @@ func entries(tab: String) -> Array[Dictionary]:
 				GameState.sell_item(uid)
 				_refresh()])
 		actions.append(["去好汉页换装", func() -> void: heroes_requested.emit()])
-		out.append({"tab": "兵甲", "glyph": SLOT_GLYPHS[d.slot], "name": d.display_name, "quality": d.quality_name(),
+		out.append({"tab": "兵甲", "icon": ItemIcons.equip(d), "glyph": SLOT_GLYPHS[d.slot], "name": d.display_name, "quality": d.quality_name(),
 			"color": QUALITY_COLORS[d.quality], "count": 0, "user": _holder_name(it["holder"]),
 			"kind": EquipData.SLOT_NAMES[d.slot], "desc": d.flavor, "effect": d.summary(), "actions": actions})
 	# 秘籍和技能书
@@ -154,7 +156,7 @@ func entries(tab: String) -> Array[Dictionary]:
 		var m := GameState.scroll_data(sc)
 		if m == null:
 			continue
-		out.append({"tab": "秘籍", "glyph": "书" if m.is_book() else "秘", "name": m.display_name, "quality": m.quality_name(),
+		out.append({"tab": "秘籍", "icon": ItemIcons.get_icon("shu" if m.is_book() else "zhujian"), "glyph": "书" if m.is_book() else "秘", "name": m.display_name, "quality": m.quality_name(),
 			"color": QUALITY_COLORS[m.quality], "count": 0, "user": _holder_name(sc["holder"]),
 			"kind": m.category(), "desc": "", "effect": m.summary(), "actions": [["去好汉页换秘籍", func() -> void: heroes_requested.emit()]]})
 	# 药
@@ -176,14 +178,14 @@ func entries(tab: String) -> Array[Dictionary]:
 						GameState.use_medicine(id, who)
 						_refresh()])
 		var desc: String = Vitality.MEDICINES[id][1]
-		out.append({"tab": "药物", "glyph": "药", "name": Vitality.medicine_name(id), "quality": "", "color": QUALITY_COLORS[quality],
+		out.append({"tab": "药物", "icon": ItemIcons.medicine(id), "glyph": "药", "name": Vitality.medicine_name(id), "quality": "", "color": QUALITY_COLORS[quality],
 			"count": n, "user": "", "kind": "药", "desc": desc, "effect": Vitality.medicine_effect(id) + ("" if not actions.is_empty() else "\n眼下没人受伤，用不着"), "actions": actions})
 	# 杂物：将魂、残页
 	for hero in GameDB.heroes:
 		var souls := GameState.souls_of(hero.id)
 		if souls <= 0:
 			continue
-		out.append({"tab": "杂物", "glyph": "魂", "name": "%s将魂" % hero.display_name, "quality": "", "color": QUALITY_COLORS[0],
+		out.append({"tab": "杂物", "icon": hero.face, "glyph": "魂", "name": "%s将魂" % hero.display_name, "quality": "", "color": QUALITY_COLORS[0],
 			"count": souls, "user": "", "kind": "将魂", "desc": "重复招到%s得来。" % hero.display_name,
 			"effect": "攒够了给%s点亮勾玉；也能换成义气，或合成技能书。" % hero.display_name, "actions": [["去好汉页", func() -> void: heroes_requested.emit()]]})
 	if GameState.jiama > 0:
@@ -192,7 +194,7 @@ func entries(tab: String) -> Array[Dictionary]:
 			"effect": "在大地图上点一个去过的地方，用一张直接到。\n最多带 %d 张；集市每天限买 %d 张；招到戴宗后他每天写 %d 张。" % [Jiama.MAX_CARRY, Jiama.SHOP_PER_DAY, Jiama.DAI_PER_DAY],
 			"actions": [["去大地图", func() -> void: travel_requested.emit(GameState.location_id)]]})
 	if GameState.pages > 0:
-		out.append({"tab": "杂物", "glyph": "页", "name": "残页", "quality": "", "color": QUALITY_COLORS[0], "count": GameState.pages,
+		out.append({"tab": "杂物", "icon": ItemIcons.get_icon("shu"), "glyph": "页", "name": "残页", "quality": "", "color": QUALITY_COLORS[0], "count": GameState.pages,
 			"user": "", "kind": "杂物", "desc": "残缺的书页。", "effect": "合成技能书时，一张顶一个缺的将魂。", "actions": []})
 	if tab == "全部":
 		return out
@@ -208,7 +210,7 @@ func _holder_name(holder: StringName) -> String:
 	return h.display_name if h != null else String(holder)
 
 
-## 一格：中间一个大字（兵、甲、饰、骑、书、药、魂），下面名字，底下品质色条；右上数目，左上「装」。
+## 一格：中间一张木刻小图（没有图的写一个大字，如甲马的「马」），下面名字，底下品质色条；右上数目，左上「装」。
 func _cell(e: Dictionary, index: int) -> Button:
 	var b := Button.new()
 	b.custom_minimum_size = CELL
@@ -222,9 +224,20 @@ func _cell(e: Dictionary, index: int) -> Button:
 	v.add_theme_constant_override("separation", 0)
 	b.add_child(v)
 	v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var glyph := UiKit.brush_label(e["glyph"], 30, e["color"].lightened(0.35))
-	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	v.add_child(glyph)
+	var icon: Texture2D = e.get("icon")
+	if icon != null:
+		# 宣纸小方块垫底：木刻图标的墨线在深色格子上才看得清
+		var paper := PanelContainer.new()
+		var paper_box := UiKit.box(UiKit.PAPER, e["color"], 1, 3)
+		paper_box.set_content_margin_all(1)
+		paper.add_theme_stylebox_override("panel", paper_box)
+		paper.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		paper.add_child(UiKit.picture(icon, ICON_SIZE))
+		v.add_child(paper)
+	else:
+		var glyph := UiKit.brush_label(e["glyph"], 30, e["color"].lightened(0.35))
+		glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		v.add_child(glyph)
 	var title := UiKit.label(e["name"], 11, Color("e9d3a0"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.clip_text = true

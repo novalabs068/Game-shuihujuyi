@@ -127,8 +127,18 @@ def brocade_border(img: Image.Image, width: int) -> None:
 
 
 def panel() -> None:
-    w = h = 128 * S
-    img = to_image(paper(w, h, 7), np.ones((h, w), np.float32))
+    # 游戏里中间和四边是平铺的（拉伸会把回纹糊成条）：边长 126 = 锦缎一格 18 的整数倍，
+    # 九宫格边距 36，中间 54 正好三格；宣纸纹也做成 54 一循环、左右上下接得上
+    w = h = 126 * S
+    n = 54 * S
+    p = paper(n * 2, n * 2, 7)
+    ramp = np.abs(np.linspace(-1, 1, n, endpoint=False))[None, :, None]
+    px = p[:, :n] * (1 - ramp) + np.roll(p[:, n:], n // 2, axis=1) * ramp
+    ramp = ramp.transpose(1, 0, 2)
+    cell = px[:n] * (1 - ramp) + np.roll(px[n:], n // 2, axis=0) * ramp
+    cell = cell.mean(axis=(0, 1)) + (cell - cell.mean(axis=(0, 1))) * 0.6
+    tiled = np.tile(cell, (3, 3, 1))[:h, :w]
+    img = to_image(tiled, np.ones((h, w), np.float32))
     b = 10 * S
     brocade_border(img, b)
     d = ImageDraw.Draw(img)

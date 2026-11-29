@@ -30,7 +30,7 @@ func _ready() -> void:
 
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 4)
-	head.position = Vector2(464, 18)
+	head.position = Vector2(464, 10)
 	_frame.add_child(head)
 	var title := UiKit.brush_label("统领", 44, Color("e9c979"))
 	title.custom_minimum_size.x = 110
@@ -54,8 +54,8 @@ func _ready() -> void:
 
 	var page := PanelContainer.new()
 	page.add_theme_stylebox_override("panel", UiKit.panel_box())
-	page.position = Vector2(452, 70)
-	page.size = Vector2(800, 636)
+	page.position = Vector2(452, 80)
+	page.size = Vector2(800, 626)
 	_frame.add_child(page)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -109,6 +109,9 @@ func _build_scroll() -> void:
 	paper.add_child(name_col)
 	var name := UiKit.brush_label(UiKit.vertical_text(me.display_name), 56, INK)
 	name.add_theme_constant_override("line_spacing", -14)
+	# 宣纸色描边：压在立绘的箭壶、兵器上也认得出
+	name.add_theme_constant_override("outline_size", 10)
+	name.add_theme_color_override("font_outline_color", Color("f1e7cc"))
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	name_col.add_child(name)
 	var seal := UiKit.seal_label(origin.display_name, 18, true)

@@ -12,7 +12,7 @@ const CARD_SIZE := Vector2(190, 272)
 const FIGURE_HEIGHT := 206.0
 const ACTIVE_SHIFT := 30.0
 ## 脚下腰牌：纸色底、墨色字，敌人名字朱红
-const PLATE_WIDTH := 126.0
+const PLATE_WIDTH := 116.0
 const PLATE_PAPER := Color("eee4cd")
 const PLATE_INK := Color("2a2420")
 const PLATE_RED := Color("b0261e")
@@ -101,6 +101,9 @@ func setup(p_unit: BattleUnit) -> void:
 	_plate.position = Vector2((CARD_SIZE.x - PLATE_WIDTH) / 2, FIGURE_HEIGHT + 4)
 	_plate.size = Vector2(PLATE_WIDTH, 0)
 	_plate.custom_minimum_size.x = PLATE_WIDTH
+	# 腰牌画在所有人上面（人物 1～3 层），前排的人不会挡住后排的名字和血条
+	_plate.z_as_relative = false
+	_plate.z_index = 4
 	add_child(_plate)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)

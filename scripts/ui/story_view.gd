@@ -9,7 +9,7 @@ signal quit_requested
 
 const CHARS_PER_SECOND := 36.0
 const AUTO_DELAY := 1.4
-const PORTRAIT_HEIGHT := 600.0
+const PORTRAIT_HEIGHT := 560.0
 const DIM := Color(0.45, 0.45, 0.45)
 const IDLE := Color(0.8, 0.8, 0.8)
 
@@ -49,6 +49,7 @@ func _ready() -> void:
 		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
 		pic.flip_h = side == "right"
 		pic.size = Vector2(PORTRAIT_HEIGHT * 0.78, PORTRAIT_HEIGHT)
+		pic.material = UiKit.edge_fade()
 		add_child(pic)
 		if side == "left":
 			pic.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE)
@@ -56,7 +57,7 @@ func _ready() -> void:
 		else:
 			pic.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_KEEP_SIZE)
 			pic.position.x -= 40
-		pic.position.y -= 120
+		pic.position.y -= 140
 		_sides[side] = pic
 
 	# 点屏幕任何地方都算「下一句」
@@ -121,9 +122,12 @@ func _ready() -> void:
 	var title := PanelContainer.new()
 	title.add_theme_stylebox_override("panel", UiKit.note_box())
 	title.add_child(UiKit.brush_label("%s列传 · %s" % [_hero_name(), story.title], 26, UiKit.INK))
-	title.position = Vector2(20, 16)
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(title)
+	# 放在正中间，不盖住两边立绘的头
+	title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	title.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	title.offset_top = 14
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	add_child(buttons)

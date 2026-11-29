@@ -1,10 +1,10 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Texture2D" path="res://art/pixel/battle/li_si.png" id="1_j1d0k"]
-[ext_resource type="Texture2D" path="res://art/busts/po_pi.png" id="2_gji3d"]
-[ext_resource type="Texture2D" path="res://art/faces/po_pi.png" id="3_xpi16"]
+[ext_resource type="Texture2D" path="res://art/busts/li_si.png" id="2_gji3d"]
+[ext_resource type="Texture2D" path="res://art/faces/li_si.png" id="3_xpi16"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/li_si.png" id="4_tpd6h"]
-[ext_resource type="Texture2D" path="res://art/portraits/po_pi.png" id="5_sjdu5"]
+[ext_resource type="Texture2D" path="res://art/portraits/li_si.png" id="5_sjdu5"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_nkcv6"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_ej3bg"]
 

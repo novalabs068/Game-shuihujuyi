@@ -13,11 +13,11 @@ signal finished(won: bool)
 const AUTO_ACTION := -1
 ## 棋盘站位：每方 2 排 × 3 路。我方在左：前排（离敌人近）脚底 x 在 GRID_FRONT_X、后排在 GRID_BACK_X；
 ## 上中下三路脚底 y 在 LANE_Y，越上越远（往中间收一点、画小一点）。敌方左右镜像。
-const GRID_FRONT_X := 470.0
-const GRID_BACK_X := 290.0
+const GRID_FRONT_X := 490.0
+const GRID_BACK_X := 310.0
 const LANE_Y: Array[float] = [276.0, 382.0, 488.0]
 ## 远处的路往中间收多少（透视）
-const LANE_SKEW := 36.0
+const LANE_SKEW := 80.0
 ## 大体型（占一路两格）画大多少
 const BIG_SCALE := 1.3
 ## 画的层次：人物 1～3（越靠下越上层）；天气 4、前景草 5、目标箭头 6，都在背景之上
@@ -160,14 +160,14 @@ func _ready() -> void:
 		_scene.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		_scene.stretch_mode = TextureRect.STRETCH_SCALE
 		# 压暗一些，人物和数字才看得清
-		_scene.modulate = Color(0.62, 0.6, 0.58)
+		_scene.modulate = Color(0.82, 0.8, 0.77)
 		_scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_scene)
 	# 下半部压暗：远处亮、脚下暗，人站得住
 	var shade := TextureRect.new()
 	var grad := Gradient.new()
 	grad.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
-	grad.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.03, 0.02, 0.02, 0.55)])
+	grad.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.03, 0.02, 0.02, 0.45)])
 	var grad_tex := GradientTexture2D.new()
 	grad_tex.gradient = grad
 	grad_tex.fill_from = Vector2(0, 0)
@@ -1390,7 +1390,8 @@ func _build_bottom_bar() -> void:
 	tex.gradient = grad
 	tex.fill = GradientTexture2D.FILL_RADIAL
 	tex.fill_from = Vector2(0.25, 1.0)
-	tex.fill_to = Vector2(0.95, 0.2)
+	# 半径取到刚好在右边缘淡完，不留竖接缝
+	tex.fill_to = Vector2(0.97, 1.0)
 	glow.texture = tex
 	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1423,7 +1424,8 @@ func _build_bottom_bar() -> void:
 	info.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	info.offset_left = 196
 	info.offset_right = 720
-	info.offset_top = -132
+	info.offset_top = -150
+	info.alignment = BoxContainer.ALIGNMENT_END
 	info.offset_bottom = -14
 	var name_row := HBoxContainer.new()
 	name_row.add_theme_constant_override("separation", 14)
@@ -1436,7 +1438,9 @@ func _build_bottom_bar() -> void:
 	_target_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	name_row.add_child(_target_label)
 	_hint_label = UiKit.outlined("", 19, UiKit.GOLD)
-	_hint_label.clip_text = true
+	# 绝招说明长的折成两行，不切断
+	_hint_label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	_hint_label.max_lines_visible = 2
 	_hint_label.custom_minimum_size.x = 500
 	info.add_child(_hint_label)
 	_intent_label = UiKit.outlined("", 16, Color("e8a090"))

@@ -88,6 +88,8 @@ var _fx: Control
 ## 供案上立着的那块聚义令（抽卡、翻牌时收起来）
 var _idle_token: Control
 var _hall: TextureRect
+## 右下角的招募榜文
+var _board: PanelContainer
 var _couplets: Array[Label] = []
 var _idle_glow: TextureRect
 var _idle_pic: TextureRect
@@ -190,10 +192,13 @@ func _ready() -> void:
 	rates.add_theme_constant_override("separation", 2)
 	rates.custom_minimum_size.x = 200
 	board.add_child(rates)
+	_board = board
 	rates.add_child(UiKit.brush_label("招募榜文", 22, UiKit.INK))
 	for i in Gacha.RATES.size():
 		var r := HBoxContainer.new()
-		r.add_child(MagatamaRow.for_tier(i, 14))
+		var gems := MagatamaRow.for_tier(i, 14)
+		gems.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r.add_child(gems)
 		var pct := UiKit.label("%d%%" % Gacha.RATES[i], 15, UiKit.INK)
 		pct.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -302,6 +307,10 @@ func _input(event: InputEvent) -> void:
 
 func _refresh() -> void:
 	_tokens_label.text = "聚义令 %d" % GameState.tokens
+	# 出了结果就收起榜文、压暗大堂，卡片不和榜文叠在一起
+	var showing := _revealing or _cards.get_child_count() > 0
+	_board.visible = not showing
+	_hall.modulate = Color(0.55, 0.52, 0.5) if showing else Color(0.86, 0.82, 0.78)
 	_idle_token.visible = not _revealing and _cards.get_child_count() == 0
 	var left := Gacha.PITY_JIA - GameState.pulls_since_jia
 	var first := "（第一次五连必出五玉）" if not GameState.has_flag("first_ten_pull") else ""

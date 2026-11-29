@@ -97,6 +97,7 @@ func _ready() -> void:
 	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_portrait.position = Vector2(530, 90)
 	_portrait.size = Vector2(PORTRAIT_SIZE * 0.78, PORTRAIT_SIZE + 70)
+	_portrait.material = UiKit.edge_fade()
 	frame.add_child(_portrait)
 
 	# 右边：宣纸页上起名、选男女、看开局武学，最后「踏入江湖」
@@ -203,12 +204,15 @@ func _refresh_portrait() -> void:
 	_portrait.texture = _chosen.portrait_female if female else _chosen.unit.portrait
 
 
-## 选中的职业木签往上抬一截；选中的男女是朱印，另一个褪成淡墨。
+## 选中的职业木签往上抬一截；选中的男女是朱印，另一个是乌木钮。
 func _highlight(b: Button, on: bool) -> void:
 	if b.has_meta("base_height"):
 		b.custom_minimum_size.y = (b.get_meta("base_height") as float) + (16.0 if on else 0.0)
 	else:
-		b.modulate = Color.WHITE if on else Color(0.55, 0.5, 0.45, 0.6)
+		# 没选中的是乌木铜边钮，字照样看得清（整个调透明会连字一起没了）
+		var look := StyleBoxTexture.new()
+		look.texture = load("res://art/ui/kit_seal.png" if on else "res://art/ui/kit_copper.png")
+		UiKit.skin(b, look)
 
 
 func _on_start() -> void:

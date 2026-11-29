@@ -1,5 +1,8 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
+[ext_resource type="Texture2D" path="res://art/faces/bang_xian.png" id="art_face"]
+[ext_resource type="Texture2D" path="res://art/busts/bang_xian.png" id="art_bust"]
+[ext_resource type="Texture2D" path="res://art/portraits/bang_xian.png" id="art_portrait"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/fu_an.png" id="1_map"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/fu_an.png" id="2_bat"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="3_unit"]
@@ -24,6 +27,9 @@ base_hp = 280
 base_atk = 72
 base_def = 12
 base_spd = 96
+portrait = ExtResource("art_portrait")
+bust = ExtResource("art_bust")
+face = ExtResource("art_face")
 map_sprite = ExtResource("1_map")
 battle_sprite = ExtResource("2_bat")
 attack_style = &"heavy"
