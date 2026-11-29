@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" path="res://art/pixel/props/song_shu.png" id="10_qt1cb"]
 [ext_resource type="Texture2D" path="res://art/pixel/props/well.png" id="11_tnmpj"]
 [ext_resource type="Script" path="res://scripts/data/prop_data.gd" id="12_lwsqq"]
-[ext_resource type="Texture2D" path="res://art/pixel/buildings/cheng_men.png" id="13_tt1n5"]
+[ext_resource type="Texture2D" path="res://art/pixel/buildings/city_gate.png" id="13_tt1n5"]
 [ext_resource type="Texture2D" path="res://art/pixel/buildings/jiu_lou.png" id="14_j4ntk"]
 [ext_resource type="Texture2D" path="res://art/pixel/buildings/min_zhai_a.png" id="15_0dfa8"]
 [ext_resource type="Texture2D" path="res://art/pixel/buildings/min_zhai_b.png" id="16_qhtog"]
@@ -196,7 +196,7 @@ cell = Vector2i(64, 23)
 [sub_resource type="Resource" id="Resource_i3v34"]
 script = ExtResource("12_lwsqq")
 texture = ExtResource("10_qt1cb")
-cell = Vector2i(50, 27)
+cell = Vector2i(46, 27)
 
 [resource]
 script = ExtResource("26_6gld4")
@@ -230,13 +230,13 @@ TT~~TT~~~...........~~~....................hh..........,.......................h
 TT~~~~~~~......~....~~.................................,.......hh........................TT................~~~TT
 TTT~~..~~.....~~~~~~...........hh......................,.................................TT.................~~TT
 TTTT....~~~~..~~~~~~...................................,.................................TT.................~~TT
-TTTT.....~~~..~~~~~~...................................,...............hh................TT~~.................TT
-TTT.....T~~~..~~~~~..............................hh....,.................................~~~~.................TT
-TT.....TTTT~..~~.......................................,.................................~~~..................TT
-TT.....TTTTT.TTTT..................hh..................,.................................~~~.....TTTT.........TT
-TT.....TTTTTTTTTTT.....................................,.................................~~.....TTTTT.........TT
-TT...TTTTTTTTTTTT.....T..................................................................~~.....TTTT..........TT
-TT..TTTTTTTTTTTTTT....T..#########################___________##########################.........TTTT..........TT
+TTTT.....~~~..~~~~~~..................................,,,..............hh................TT~~.................TT
+TTT.....T~~~..~~~~~..............................hh...,,,................................~~~~.................TT
+TT.....TTTT~..~~......................................,,,................................~~~..................TT
+TT.....TTTTT.TTTT..................hh.................,,,................................~~~.....TTTT.........TT
+TT.....TTTTTTTTTTT....................................,,,................................~~.....TTTTT.........TT
+TT...TTTTTTTTTTTT.....T...............................,,,................................~~.....TTTT..........TT
+TT..TTTTTTTTTTTTTT....T..MMMMMMMMMMMMMMMMMMMMMMMMMMMMM___MMMMMMMMMMMMMMMMMMMMMMMMMMMMMM.........TTTT..........TT
 TT..............T....TT...............................___.......................................TTTT..........TT
 TT...........~........T...............................___.......................................TTTT..........TT
 TT..........~~~.......................................___........................................TTTT.........TT
@@ -288,7 +288,7 @@ spawn_cell = Vector2i(26, 49)
 npcs = Array[ExtResource("4_7w8vo")]([SubResource("Resource_uockw"), SubResource("Resource_wiyt2"), SubResource("Resource_7y13b"), SubResource("Resource_y7ykl")])
 chests = Array[ExtResource("3_8uome")]([SubResource("Resource_nn1g0"), SubResource("Resource_pfbs6"), SubResource("Resource_tiftp"), SubResource("Resource_b2jg2"), SubResource("Resource_rnpj3"), SubResource("Resource_e3rkt")])
 region = &"weizhou"
-roam_spots = Array[Vector2i]([Vector2i(46, 49), Vector2i(68, 49), Vector2i(55, 54), Vector2i(34, 45), Vector2i(76, 45), Vector2i(55, 25), Vector2i(38, 23), Vector2i(74, 28), Vector2i(82, 24), Vector2i(99, 62), Vector2i(12, 55), Vector2i(104, 77), Vector2i(52, 71), Vector2i(103, 31), Vector2i(93, 8), Vector2i(99, 16), Vector2i(98, 48), Vector2i(64, 12), Vector2i(29, 66)])
+roam_spots = Array[Vector2i]([Vector2i(46, 49), Vector2i(68, 49), Vector2i(55, 54), Vector2i(34, 45), Vector2i(76, 45), Vector2i(64, 25), Vector2i(38, 23), Vector2i(74, 28), Vector2i(82, 24), Vector2i(99, 62), Vector2i(12, 55), Vector2i(104, 77), Vector2i(52, 71), Vector2i(103, 31), Vector2i(93, 8), Vector2i(99, 16), Vector2i(98, 48), Vector2i(64, 12), Vector2i(29, 66)])
 roam_groups = Array[ExtResource("21_nn56r")]([ExtResource("22_7ljpb"), ExtResource("23_3px0h"), ExtResource("24_ytdab"), ExtResource("25_353km")])
 roam_bonus = Array[int]([0, 0, 0, 3, 3, 7, 7, 10, 10, 10, 9, 12, 7, 10, 10, 10, 9, 7, 8])
 doors = Dictionary[Vector2i, String]({

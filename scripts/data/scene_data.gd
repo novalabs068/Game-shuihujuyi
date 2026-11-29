@@ -8,6 +8,7 @@ const TERRAIN := {
 	",": {"tile": 1, "walk": true},   # 土路
 	"~": {"tile": 2, "walk": false},  # 水
 	"#": {"tile": 3, "walk": false},  # 墙、建筑
+	"M": {"tile": 3, "walk": false},  # 都城的城墙（灰砖高墙，图由 LocationView 另外摆）
 	"T": {"tile": 4, "walk": false},  # 树
 	"=": {"tile": 5, "walk": false},  # 篱笆
 	"F": {"tile": 6, "walk": true},   # 菜地
