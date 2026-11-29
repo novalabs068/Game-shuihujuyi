@@ -21,6 +21,42 @@ signal bag_requested
 ## 像素瓦片放大倍数：16 像素的瓦片在画面上是 48 像素一格
 const PIXEL_SCALE := 3
 const WALK_SPEED := 230.0
+## 过渡边图集每种边有几个变化；四条边的方向（上右下左，和图集的行序一致）
+const EDGE_VARIANTS := 4
+const EDGE_SIDES: Array[Vector2i] = [Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT]
+## 各地区的树：[树名, 占几成]，没写到的份额用场景自己的树。每个地方有自己的样子
+const REGION_TREES := {
+	&"dongjing": [["yu_shu", 0.35], ["tao_hua", 0.12]],
+	&"yezhulin": [["lao_huai", 0.3], ["ku_shu", 0.25], ["yu_shu", 0.25]],
+	&"cangzhou": [["ku_shu", 0.15]],
+	&"liangshan": [["bai_yang", 0.35], ["yu_shu", 0.15]],
+	&"weizhou": [["zao_shu", 0.35], ["ku_shu", 0.25]],
+	&"huangnigang": [["zao_shu", 0.55], ["ku_shu", 0.2], ["lao_huai", 0.15]],
+	&"jingyanggang": [["lao_huai", 0.35], ["yu_shu", 0.25], ["ku_shu", 0.1]],
+	&"yanggu": [["tao_hua", 0.3], ["bai_yang", 0.25]],
+	&"kuaihuolin": [["zhu_cong", 0.45], ["tao_hua", 0.15]],
+	&"shizipo": [["lao_huai", 0.35], ["zao_shu", 0.3]],
+	&"erlongshan": [["zao_shu", 0.15], ["ku_shu", 0.15]],
+}
+## 各地区草地上零星的小东西（不挡路）：[图名, 每格出现的几率]
+const REGION_SCATTER := {
+	&"dongjing": [["guan_mu", 0.012]],
+	&"yezhulin": [["guan_mu", 0.03], ["huang_shi", 0.012]],
+	&"cangzhou": [["ku_cao", 0.008]],
+	&"liangshan": [["guan_mu", 0.014]],
+	&"weizhou": [["ku_cao", 0.025], ["tu_qiu", 0.01]],
+	&"huangnigang": [["ku_cao", 0.03], ["tu_qiu", 0.022]],
+	&"jingyanggang": [["huang_shi", 0.022], ["guan_mu", 0.02]],
+	&"yanggu": [["guan_mu", 0.014]],
+	&"kuaihuolin": [["guan_mu", 0.02]],
+	&"shizipo": [["ku_cao", 0.02], ["guan_mu", 0.008]],
+	&"erlongshan": [["huang_shi", 0.025], ["ku_cao", 0.015]],
+}
+## 水边两格以内的草地，每格长一丛芦苇的几率
+const REED_CHANCE := 0.12
+## 这些地区的草是枯黄的（黄土地面）
+const LOESS_REGIONS: Array[StringName] = [&"huangnigang", &"shizipo"]
+const PROP_DIR := "res://art/pixel/props/"
 const CAMERA_FOLLOW := 8.0
 
 var scene_data: SceneData
@@ -28,6 +64,8 @@ var scene_data: SceneData
 var notice := ""
 
 var _tile := 48.0
+## 地面图集（黄土地区换成黄土的）
+var _tileset: Texture2D
 var _world: Node2D
 var _actors: Node2D
 var _player: MapActor
@@ -60,6 +98,10 @@ var _rest_standing: Texture2D
 
 func _ready() -> void:
 	_tile = scene_data.tile_pixels * PIXEL_SCALE
+	if scene_data.region in LOESS_REGIONS and scene_data.tileset_texture.resource_path.ends_with("xiangguosi.png"):
+		_tileset = load("res://art/tiles/loess.png")
+	else:
+		_tileset = scene_data.tileset_texture
 	var bg := ColorRect.new()
 	bg.color = Color("1b1d22")
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -106,12 +148,12 @@ func _build_tiles() -> void:
 	var tileset := TileSet.new()
 	tileset.tile_size = Vector2i(px, px)
 	var source := TileSetAtlasSource.new()
-	source.texture = scene_data.tileset_texture
+	source.texture = _tileset
 	source.texture_region_size = Vector2i(px, px)
 	@warning_ignore("integer_division")
-	var columns := scene_data.tileset_texture.get_width() / px
+	var columns := _tileset.get_width() / px
 	@warning_ignore("integer_division")
-	var tile_rows := scene_data.tileset_texture.get_height() / px
+	var tile_rows := _tileset.get_height() / px
 	for y in tile_rows:
 		for x in columns:
 			source.create_tile(Vector2i(x, y))
@@ -137,8 +179,112 @@ func _build_tiles() -> void:
 					# 横着的一道墙：也都取最上面那一条，不然隔几行的墙有的有瓦檐、有的只剩砖
 					layer.set_cell(cell, 0, Vector2i(tile * block + x % block, 0))
 				_:
+					# 摊子、木桶底下的地面跟着旁边走：摆在街上就是街面，不露一块草
+					if rows[y][x] == "h":
+						tile = _ground_beside(cell)
 					layer.set_cell(cell, 0, Vector2i(tile * block + x % block, y % block))
 	_world.add_child(layer)
+	_build_edges()
+
+
+## 小物件占的格子铺什么地面：看左右上下哪种能走的地面最多。
+func _ground_beside(cell: Vector2i) -> int:
+	var tally := {}
+	for r: int in range(1, 5):
+		for d: Vector2i in EDGE_SIDES:
+			var ch := scene_data.terrain_at(cell + d * r)
+			var tile: int = SceneData.TERRAIN[ch]["tile"]
+			if ch in [".", ",", "_"]:
+				tally[tile] = int(tally.get(tile, 0)) + 1
+		if not tally.is_empty():
+			break
+	var best := 0
+	for tile: int in tally:
+		if int(tally[tile]) > int(tally.get(best, 0)):
+			best = tile
+	return best
+
+
+## 草和路、石板、水之间的过渡边：盖在地面上，让交界参差不齐，不是一刀切的直角。
+## 图集一行 4 个变化，三组（草→路、草→水、土→石板）各 8 行：上右下左四条边、左上右上右下左下四个角。
+func _build_edges() -> void:
+	var path := _tileset.resource_path
+	path = path.get_base_dir() + "/edges_" + path.get_file()
+	if not ResourceLoader.exists(path):
+		return
+	var tileset := TileSet.new()
+	tileset.tile_size = Vector2i(scene_data.tile_pixels, scene_data.tile_pixels)
+	var source := TileSetAtlasSource.new()
+	source.texture = load(path)
+	source.texture_region_size = tileset.tile_size
+	for y in 24:
+		for x in EDGE_VARIANTS:
+			source.create_tile(Vector2i(x, y))
+	tileset.add_source(source, 0)
+	var layers: Array[TileMapLayer] = []
+	for i in 8:
+		var layer := TileMapLayer.new()
+		layer.tile_set = tileset
+		layer.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		layers.append(layer)
+	var rows := scene_data.rows()
+	var bounds := Rect2i(Vector2i.ZERO, scene_data.size())
+	for y in rows.size():
+		for x in rows[y].length():
+			var cell := Vector2i(x, y)
+			var kind := _ground_kind(cell)
+			if kind == "" or kind == "grass":
+				continue
+			for i in 4:
+				var group := _edge_group(kind, cell + EDGE_SIDES[i], bounds)
+				if group >= 0:
+					layers[i].set_cell(cell, 0, Vector2i(_pick(cell, EDGE_VARIANTS, i), group * 8 + i))
+				# 角：两条边都没有过渡，只有斜对面那格是草（土）
+				var a := EDGE_SIDES[i]
+				var b := EDGE_SIDES[(i + 3) % 4]
+				var corner := _edge_group(kind, cell + a + b, bounds)
+				if corner >= 0 and _edge_group(kind, cell + a, bounds) < 0 and _edge_group(kind, cell + b, bounds) < 0:
+					layers[4 + i].set_cell(cell, 0, Vector2i(_pick(cell, EDGE_VARIANTS, i + 4), corner * 8 + 4 + i))
+	for layer in layers:
+		_world.add_child(layer)
+
+
+## 这一格在过渡边里算哪种地面；墙和不参与过渡的返回空。
+func _ground_kind(cell: Vector2i) -> String:
+	var ch := scene_data.terrain_at(cell)
+	var tile: int = SceneData.TERRAIN.get(ch, SceneData.TERRAIN["#"])["tile"]
+	if ch == "h":
+		tile = _ground_beside(cell)
+	match tile:
+		0, 4, 5, 9, 10:
+			return "grass"
+		1, 6, 7:
+			return "dirt"
+		8, 11:
+			return "stone"
+		2:
+			return "water"
+	return ""
+
+
+## 地面 kind 的格子，旁边 next 那格要用哪组过渡边（-1 不用）。
+func _edge_group(kind: String, next: Vector2i, bounds: Rect2i) -> int:
+	if not bounds.has_point(next):
+		return -1
+	var other := _ground_kind(next)
+	if kind == "water":
+		return 1 if other != "water" and other != "" else -1
+	if other == "grass":
+		return 0
+	if kind == "stone" and other == "dirt":
+		return 2
+	return -1
+
+
+## 按格子定的「随机」：同一格每次都一样。
+func _pick(cell: Vector2i, n: int, salt := 0) -> int:
+	return absi(hash(Vector3i(cell.x, cell.y, salt))) % n
 
 
 ## 每个路口（一串通往同一处的门格）旁边写上通往哪里，免得几个路口分不清（东京南边有通郊野和通黄泥冈两个）。
@@ -240,13 +386,59 @@ func _build_pathfinding() -> void:
 			_astar.set_point_solid(cell, not scene_data.is_walkable(cell))
 
 
+## 这一格种什么树：按地区的份额分片，同一片挨着的多是同一种。
+func _tree_at(cell: Vector2i, fallback: Texture2D) -> Texture2D:
+	# 一半按 5 格一片定、一半按单格定：成片里夹杂几棵别的
+	var by_patch := _pick(cell / 5, 1000, 31) / 1000.0
+	var roll := by_patch if _pick(cell, 10, 32) < 6 else _pick(cell, 1000, 33) / 1000.0
+	for spec: Array in REGION_TREES.get(scene_data.region, []):
+		if roll < float(spec[1]):
+			return _prop(spec[0], fallback)
+		roll -= float(spec[1])
+	return fallback
+
+
+## 草地上零星的小东西；离主角出生格、门、人太近的不放。
+func _scatter_at(cell: Vector2i) -> Texture2D:
+	if scene_data.doors.has(cell) or cell == scene_data.spawn_cell:
+		return null
+	var roll := _pick(cell, 10000, 41) / 10000.0
+	for spec: Array in REGION_SCATTER.get(scene_data.region, []):
+		if roll < float(spec[1]):
+			return _prop(spec[0], null)
+		roll -= float(spec[1])
+	# 水边长芦苇（雪地里没有）
+	if scene_data.region != &"cangzhou" and roll < REED_CHANCE:
+		for d: Vector2i in EDGE_SIDES:
+			if scene_data.terrain_at(cell + d) == "~" or scene_data.terrain_at(cell + d * 2) == "~":
+				return _prop("lu_wei", null)
+	return null
+
+
+func _prop(prop_name: String, fallback: Texture2D) -> Texture2D:
+	var path := PROP_DIR + prop_name + ".png"
+	return load(path) if ResourceLoader.exists(path) else fallback
+
+
 func _spawn_objects() -> void:
 	var rows := scene_data.rows()
 	for y in rows.size():
 		for x in rows[y].length():
+			var cell := Vector2i(x, y)
 			var overlay: Texture2D = scene_data.overlays.get(rows[y][x])
 			if overlay != null:
-				_actors.add_child(_pixel_sprite(overlay, _cell_bottom(Vector2i(x, y))))
+				var bottom := _cell_bottom(cell)
+				if rows[y][x] == "T":
+					overlay = _tree_at(cell, overlay)
+					# 树不按格子对得整整齐齐：左右上下错开一点，有的照镜子翻过来
+					bottom += Vector2(_pick(cell, 19, 21) - 9, _pick(cell, 13, 22) - 6)
+				var s := _pixel_sprite(overlay, bottom)
+				s.flip_h = rows[y][x] == "T" and _pick(cell, 2, 23) == 0
+				_actors.add_child(s)
+			elif rows[y][x] == ".":
+				var bit := _scatter_at(cell)
+				if bit != null:
+					_actors.add_child(_pixel_sprite(bit, _cell_bottom(cell)))
 	for prop in scene_data.props:
 		_actors.add_child(_pixel_sprite(prop.texture, _cell_bottom(prop.cell) + prop.offset))
 	_add_door_signs()

@@ -1,27 +1,69 @@
 {
 	"shi_jin": {
-		"dx": -0.27,
-		"dy": 0.03
+		"cx": 0.53,
+		"top": 0.11
 	},
 	"yu_baosi": {
 		"dx": -0.01,
 		"dy": 0.25,
 		"zoom": 0.9
 	},
-	"lin_zhong_qiang_ren": {
-		"dx": -0.12,
-		"dy": 0.04
-	},
 	"qin_ming": {
 		"dx": 0.12,
 		"dy": 0.17
 	},
-	"li_kui": {
-		"dx": 0.21,
-		"dy": 0.12
-	},
 	"da_chong": {
-		"dx": 0.17,
-		"dy": 0.08
+		"cx": 0.76,
+		"top": 0.2,
+		"zoom": 0.85
+	},
+	"ma_zei": {
+		"cx": 0.54,
+		"top": 0.13
+	},
+	"ye_lang": {
+		"cx": 0.5,
+		"top": 0.14,
+		"zoom": 0.75
+	},
+	"hero_daoshi_f": {
+		"cx": 0.58,
+		"top": 0.02,
+		"zoom": 0.92
+	},
+	"hero_youxia_f": {
+		"cx": 0.55,
+		"top": 0.06,
+		"zoom": 0.95
+	},
+	"lu_qian": {
+		"cx": 0.52,
+		"top": 0.02,
+		"zoom": 0.9
+	},
+	"xue_ba": {
+		"cx": 0.5,
+		"top": 0.2
+	},
+	"ye_zhu": {
+		"cx": 0.8,
+		"top": 0.15,
+		"zoom": 0.8
+	},
+	"ye_zhu_wang": {
+		"cx": 0.76,
+		"top": 0.08,
+		"zoom": 0.75
+	},
+	"hua_rong": {
+		"zoom": 0.9
+	},
+	"sun_erniang": {
+		"zoom": 0.88,
+		"dx": 0.03
+	},
+	"dong_chao": {
+		"zoom": 0.85,
+		"dx": 0.03
 	}
 }

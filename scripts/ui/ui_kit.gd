@@ -325,7 +325,20 @@ static func kit_box(id: StringName) -> StyleBoxTexture:
 	s.content_margin_top = c[1]
 	s.content_margin_right = c[2]
 	s.content_margin_bottom = c[3]
+	# 锦缎包边的回纹一格一格平铺（拉伸会糊成一条条金斑）
+	if id == &"panel":
+		s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
+		s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	return s
+
+
+## 立绘四边渐隐的材质：底边（和裁到边上的袖子、衣角）化进背景里，不会是一刀切的直线。
+## rect_size 给了就按这个控件的矩形算边（立绘铺满裁切时用），不给按图自己的边算。
+static func edge_fade(rect_size := Vector2.ZERO) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = load("res://scripts/ui/shaders/edge_fade.gdshader")
+	m.set_shader_parameter("rect_size", rect_size)
+	return m
 
 
 ## 黑漆金边框：匾额、题签、资源条、普通按钮。
@@ -427,7 +440,8 @@ static func slip_button(text: String, width := 54.0, font_size := 26, lit := fal
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(l)
 	l.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	l.offset_top = 24
+	# 毛笔字体上面自带一截空，往上收一点，最后一个字才不会顶着签底
+	l.offset_top = 14
 	b.set_meta("label", l)
 	click_sound(b)
 	return b

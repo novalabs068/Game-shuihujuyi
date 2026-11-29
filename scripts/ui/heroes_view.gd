@@ -98,6 +98,9 @@ func _ready() -> void:
 	_portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_portrait.offset_left = -40
 	_portrait.offset_right = 10
+	_portrait.material = UiKit.edge_fade(Vector2.ONE)
+	_portrait.resized.connect(func() -> void:
+		(_portrait.material as ShaderMaterial).set_shader_parameter("rect_size", _portrait.size))
 	var marks := VBoxContainer.new()
 	marks.add_theme_constant_override("separation", 8)
 	marks.alignment = BoxContainer.ALIGNMENT_BEGIN

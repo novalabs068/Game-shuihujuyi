@@ -2,6 +2,6 @@
 shader_type canvas_item;
 
 void fragment() {
-	COLOR = texture(TEXTURE, UV) * COLOR;
+	// COLOR 一进来就已经是「贴图 × 顶点颜色」，再乘一次贴图会发黑
 	COLOR.a *= 1.0 - smoothstep(0.62, 0.98, UV.x);
 }

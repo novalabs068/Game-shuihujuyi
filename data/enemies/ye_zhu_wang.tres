@@ -1,5 +1,8 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
+[ext_resource type="Texture2D" path="res://art/faces/ye_zhu_wang.png" id="art_face"]
+[ext_resource type="Texture2D" path="res://art/busts/ye_zhu_wang.png" id="art_bust"]
+[ext_resource type="Texture2D" path="res://art/portraits/ye_zhu_wang.png" id="art_portrait"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/ye_zhu_wang.png" id="1_fap7x"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/ye_zhu_wang.png" id="1_qex26"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_fap7x"]
@@ -23,6 +26,9 @@ base_hp = 1000
 base_atk = 124
 base_def = 30
 base_spd = 96
+portrait = ExtResource("art_portrait")
+bust = ExtResource("art_bust")
+face = ExtResource("art_face")
 map_sprite = ExtResource("1_qex26")
 battle_sprite = ExtResource("1_fap7x")
 attack_style = &"claw"

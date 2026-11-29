@@ -124,12 +124,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/hua_rong.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hua_rong.png"
+        "prompt_or_source_record": "art/prompts/hua_rong.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hua_rong"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -158,12 +158,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/hua_rong.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hua_rong.png"
+        "prompt_or_source_record": "art/prompts/hua_rong.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hua_rong"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -192,12 +192,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/hua_rong.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hua_rong.png"
+        "prompt_or_source_record": "art/prompts/hua_rong.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hua_rong"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -736,12 +736,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/sun_erniang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/sun_erniang.png"
+        "prompt_or_source_record": "art/prompts/sun_erniang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/sun_erniang"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -770,12 +770,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/sun_erniang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/sun_erniang.png"
+        "prompt_or_source_record": "art/prompts/sun_erniang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/sun_erniang"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -804,12 +804,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/sun_erniang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/sun_erniang.png"
+        "prompt_or_source_record": "art/prompts/sun_erniang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/sun_erniang"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -838,12 +838,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/wu_song.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wu_song.png"
+        "prompt_or_source_record": "art/prompts/wu_song.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wu_song"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -872,12 +872,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/wu_song.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wu_song.png"
+        "prompt_or_source_record": "art/prompts/wu_song.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wu_song"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -906,12 +906,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/wu_song.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wu_song.png"
+        "prompt_or_source_record": "art/prompts/wu_song.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wu_song"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3137,12 +3137,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/wang_dingliu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wang_dingliu.png"
+        "prompt_or_source_record": "art/prompts/wang_dingliu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wang_dingliu"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3171,12 +3171,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/wang_dingliu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wang_dingliu.png"
+        "prompt_or_source_record": "art/prompts/wang_dingliu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wang_dingliu"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -3205,12 +3205,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/wang_dingliu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wang_dingliu.png"
+        "prompt_or_source_record": "art/prompts/wang_dingliu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/wang_dingliu"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5237,12 +5237,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/shan_zei_tou_mu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shan_zei_tou_mu.png"
+        "prompt_or_source_record": "art/prompts/shan_zei_tou_mu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shan_zei_tou_mu"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5271,12 +5271,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/shan_zei_tou_mu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shan_zei_tou_mu.png"
+        "prompt_or_source_record": "art/prompts/shan_zei_tou_mu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shan_zei_tou_mu"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5305,12 +5305,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/shan_zei_tou_mu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shan_zei_tou_mu.png"
+        "prompt_or_source_record": "art/prompts/shan_zei_tou_mu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shan_zei_tou_mu"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5747,12 +5747,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/lin_zhong_qiang_ren.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_qiang_ren.png"
+        "prompt_or_source_record": "art/prompts/lin_zhong_qiang_ren.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_qiang_ren"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5781,12 +5781,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/lin_zhong_qiang_ren.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_qiang_ren.png"
+        "prompt_or_source_record": "art/prompts/lin_zhong_qiang_ren.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_qiang_ren"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5815,12 +5815,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/lin_zhong_qiang_ren.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_qiang_ren.png"
+        "prompt_or_source_record": "art/prompts/lin_zhong_qiang_ren.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_qiang_ren"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5849,12 +5849,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/niu_er.txt + art/STYLE.md 提示词固定段；原图 art/inbox/niu_er.png"
+        "prompt_or_source_record": "art/prompts/niu_er.txt + art/STYLE.md 提示词固定段；原图 art/inbox/niu_er"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5883,12 +5883,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/niu_er.txt + art/STYLE.md 提示词固定段；原图 art/inbox/niu_er.png"
+        "prompt_or_source_record": "art/prompts/niu_er.txt + art/STYLE.md 提示词固定段；原图 art/inbox/niu_er"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -5917,12 +5917,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/niu_er.txt + art/STYLE.md 提示词固定段；原图 art/inbox/niu_er.png"
+        "prompt_or_source_record": "art/prompts/niu_er.txt + art/STYLE.md 提示词固定段；原图 art/inbox/niu_er"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -6418,12 +6418,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/li_kui.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_kui.png"
+        "prompt_or_source_record": "art/prompts/li_kui.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_kui"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -6452,12 +6452,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/li_kui.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_kui.png"
+        "prompt_or_source_record": "art/prompts/li_kui.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_kui"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -6486,12 +6486,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/li_kui.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_kui.png"
+        "prompt_or_source_record": "art/prompts/li_kui.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_kui"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -7108,12 +7108,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/xi_men_qing.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xi_men_qing.png"
+        "prompt_or_source_record": "art/prompts/xi_men_qing.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xi_men_qing"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -7142,12 +7142,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/xi_men_qing.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xi_men_qing.png"
+        "prompt_or_source_record": "art/prompts/xi_men_qing.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xi_men_qing"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -7176,12 +7176,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/xi_men_qing.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xi_men_qing.png"
+        "prompt_or_source_record": "art/prompts/xi_men_qing.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xi_men_qing"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -11715,12 +11715,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-27",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/hero_lieren_f.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hero_lieren_f.png"
+        "prompt_or_source_record": "art/prompts/hero_lieren_f.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hero_lieren_f"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -11749,12 +11749,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-27",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/hero_lieren_f.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hero_lieren_f.png"
+        "prompt_or_source_record": "art/prompts/hero_lieren_f.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hero_lieren_f"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -11783,12 +11783,12 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-27",
+        "created_at": "2026-11-29",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/hero_lieren_f.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hero_lieren_f.png"
+        "prompt_or_source_record": "art/prompts/hero_lieren_f.txt + art/STYLE.md 提示词固定段；原图 art/inbox/hero_lieren_f"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -13401,6 +13401,1546 @@
         "attribution": "",
         "prompt_or_source_record": "art/prompts/title_bg.txt；原图 art/inbox/title_bg.jpg（1280×720）",
         "prompt_file": "art/prompts/title_bg.txt"
+      }
+    },
+    {
+      "id": "du_fang_da_shou-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/du_fang_da_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/du_fang_da_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/du_fang_da_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "du_fang_da_shou-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/du_fang_da_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/du_fang_da_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/du_fang_da_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "du_fang_da_shou-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/du_fang_da_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/du_fang_da_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/du_fang_da_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "du_fang_zhuang_jia-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/du_fang_zhuang_jia.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/du_fang_zhuang_jia.txt + art/STYLE.md 提示词固定段；原图 art/inbox/du_fang_zhuang_jia"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "du_fang_zhuang_jia-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/du_fang_zhuang_jia.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/du_fang_zhuang_jia.txt + art/STYLE.md 提示词固定段；原图 art/inbox/du_fang_zhuang_jia"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "du_fang_zhuang_jia-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/du_fang_zhuang_jia.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/du_fang_zhuang_jia.txt + art/STYLE.md 提示词固定段；原图 art/inbox/du_fang_zhuang_jia"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bang_xian-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/bang_xian.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/bang_xian.txt + art/STYLE.md 提示词固定段；原图 art/inbox/bang_xian"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bang_xian-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/bang_xian.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/bang_xian.txt + art/STYLE.md 提示词固定段；原图 art/inbox/bang_xian"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "bang_xian-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/bang_xian.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/bang_xian.txt + art/STYLE.md 提示词固定段；原图 art/inbox/bang_xian"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "lin_zhong_gong_shou-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/lin_zhong_gong_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/lin_zhong_gong_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_gong_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "lin_zhong_gong_shou-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/lin_zhong_gong_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/lin_zhong_gong_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_gong_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "lin_zhong_gong_shou-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/lin_zhong_gong_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/lin_zhong_gong_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/lin_zhong_gong_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "xiang_ma-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/xiang_ma.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/xiang_ma.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xiang_ma"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "xiang_ma-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/xiang_ma.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/xiang_ma.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xiang_ma"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "xiang_ma-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/xiang_ma.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/xiang_ma.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xiang_ma"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "shui_kou_jian_shou-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/shui_kou_jian_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/shui_kou_jian_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shui_kou_jian_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "shui_kou_jian_shou-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/shui_kou_jian_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/shui_kou_jian_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shui_kou_jian_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "shui_kou_jian_shou-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/shui_kou_jian_shou.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/shui_kou_jian_shou.txt + art/STYLE.md 提示词固定段；原图 art/inbox/shui_kou_jian_shou"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "zhi_zhuan_po_pi-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/zhi_zhuan_po_pi.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/zhi_zhuan_po_pi.txt + art/STYLE.md 提示词固定段；原图 art/inbox/zhi_zhuan_po_pi"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "zhi_zhuan_po_pi-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/zhi_zhuan_po_pi.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/zhi_zhuan_po_pi.txt + art/STYLE.md 提示词固定段；原图 art/inbox/zhi_zhuan_po_pi"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "zhi_zhuan_po_pi-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/zhi_zhuan_po_pi.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/zhi_zhuan_po_pi.txt + art/STYLE.md 提示词固定段；原图 art/inbox/zhi_zhuan_po_pi"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "zhang_san-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/zhang_san.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/zhang_san.txt + art/STYLE.md 提示词固定段；原图 art/inbox/zhang_san"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "zhang_san-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/zhang_san.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/zhang_san.txt + art/STYLE.md 提示词固定段；原图 art/inbox/zhang_san"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "zhang_san-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/zhang_san.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/zhang_san.txt + art/STYLE.md 提示词固定段；原图 art/inbox/zhang_san"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "li_si-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/li_si.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/li_si.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_si"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "li_si-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/li_si.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/li_si.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_si"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "li_si-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/li_si.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/li_si.txt + art/STYLE.md 提示词固定段；原图 art/inbox/li_si"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "dong_chao-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/dong_chao.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/dong_chao.txt + art/STYLE.md 提示词固定段；原图 art/inbox/dong_chao"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "dong_chao-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/dong_chao.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/dong_chao.txt + art/STYLE.md 提示词固定段；原图 art/inbox/dong_chao"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "dong_chao-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/dong_chao.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/dong_chao.txt + art/STYLE.md 提示词固定段；原图 art/inbox/dong_chao"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "xue_ba-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/xue_ba.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/xue_ba.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xue_ba"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "xue_ba-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/xue_ba.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/xue_ba.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xue_ba"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "xue_ba-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/xue_ba.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/xue_ba.txt + art/STYLE.md 提示词固定段；原图 art/inbox/xue_ba"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "fu_an-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/fu_an.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/fu_an.txt + art/STYLE.md 提示词固定段；原图 art/inbox/fu_an"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "fu_an-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/fu_an.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/fu_an.txt + art/STYLE.md 提示词固定段；原图 art/inbox/fu_an"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "fu_an-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/fu_an.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/fu_an.txt + art/STYLE.md 提示词固定段；原图 art/inbox/fu_an"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ye_zhu-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/ye_zhu.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/ye_zhu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/ye_zhu"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ye_zhu-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/ye_zhu.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/ye_zhu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/ye_zhu"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ye_zhu-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/ye_zhu.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/ye_zhu.txt + art/STYLE.md 提示词固定段；原图 art/inbox/ye_zhu"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ye_zhu_wang-portrait",
+      "role": "人物立绘",
+      "path": "art/portraits/ye_zhu_wang.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "高 1024",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/ye_zhu_wang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/ye_zhu_wang"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ye_zhu_wang-bust",
+      "role": "卡片半身像",
+      "path": "art/busts/ye_zhu_wang.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "256x256",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/ye_zhu_wang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/ye_zhu_wang"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "ye_zhu_wang-face",
+      "role": "出手顺序头像",
+      "path": "art/faces/ye_zhu_wang.png",
+      "status": "prototype",
+      "technical": {
+        "dimensions": "128x128",
+        "alpha": true,
+        "facing": "right",
+        "filtering": "linear"
+      },
+      "visual_locks": [
+        "palette",
+        "line-weight",
+        "print-grain",
+        "proportions",
+        "facing"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_pipeline.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/ye_zhu_wang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/ye_zhu_wang"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "art_fix-characters",
+      "role": "像素小人（重画）",
+      "path": "art/pixel/characters, art/pixel/battle",
+      "status": "prototype",
+      "technical": {
+        "filtering": "nearest",
+        "alpha": true
+      },
+      "visual_locks": [
+        "palette"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_fix_slice.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/pixel_fix_a/b/c/d/f/f_sit.txt"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "art_fix-buildings",
+      "role": "像素建筑（重画与新增）",
+      "path": "art/pixel/buildings",
+      "status": "prototype",
+      "technical": {
+        "filtering": "nearest",
+        "alpha": true
+      },
+      "visual_locks": [
+        "palette"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_fix_slice.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/pixel_fix_buildings.txt, pixel_fix_houses.txt"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "art_fix-trees",
+      "role": "像素树木摆件",
+      "path": "art/pixel/props",
+      "status": "prototype",
+      "technical": {
+        "filtering": "nearest",
+        "alpha": true
+      },
+      "visual_locks": [
+        "palette"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_fix_slice.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/pixel_fix_trees.txt"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
+      }
+    },
+    {
+      "id": "art_fix-icons",
+      "role": "行囊图标",
+      "path": "art/icons",
+      "status": "prototype",
+      "technical": {
+        "filtering": "nearest",
+        "alpha": true
+      },
+      "visual_locks": [
+        "palette"
+      ],
+      "source": {
+        "kind": "ai-generated",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.22），经 tools/art_fix_slice.py 抠图裁切",
+        "creator": "",
+        "created_at": "2026-11-29",
+        "license": "待确认：Cursor 服务条款对生成图片的商用约定",
+        "attribution": "",
+        "prompt_or_source_record": "art/prompts/icons_items.txt"
+      },
+      "verification": {
+        "native_scale_reviewed": true,
+        "in_engine_reviewed": true,
+        "technical_checks_passed": true,
+        "approved_by": ""
       }
     }
   ]
