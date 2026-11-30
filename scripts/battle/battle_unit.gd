@@ -81,6 +81,8 @@ var reduction_turns := -1
 var buffs: Array[Buff] = []
 var next_time := 0.0
 var enraged := false
+## 撤退没走脱：接下来要错过几次出手（见 Flee）
+var lost_turns := 0
 ## 灼烧：每次轮到自己时掉 burn_damage 血，还剩 burn_turns 次
 var burn_damage := 0
 var burn_turns := 0
