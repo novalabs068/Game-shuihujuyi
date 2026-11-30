@@ -13,6 +13,11 @@ signal travel_requested(location_id: StringName)
 
 ## 五连一排竖卡，和按钮一起放进 720 高的屏幕
 const CARD_SIZE := Vector2(220, 330)
+## 五玉金卡整屏展示的字号：名字、绰号、「新入伙！」、绝招名都是毛笔字；绝招说明、带数字的提示用宋体
+const GOLD_NAME_SIZE := 138
+const GOLD_NICK_SIZE := 48
+const GOLD_NEW_SIZE := 48
+const GOLD_SKILL_SIZE := 32
 const REVEAL_DELAY := 0.12
 ## 五玉翻开前的全屏变色：先白光、再紫光，每次「涨上去、像要炸开、又退回来」（心跳一样），
 ## 最后涨到最高、突然全收回去静一下，再炸成金光。紫光比品级色更饱和，叠加在亮处也看得出颜色
@@ -1061,24 +1066,24 @@ func _showcase_gold(hero: UnitData, is_new: bool) -> void:
 
 	# 左边竖写名字，旁边小字绰号
 	var name_col := VBoxContainer.new()
-	name_col.add_theme_constant_override("separation", -10)
+	name_col.add_theme_constant_override("separation", -40)
 	name_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_col.position = Vector2(size.x * 0.12, size.y * 0.12)
 	name_col.modulate.a = 0.0
 	layer.add_child(name_col)
 	for ch in hero.display_name:
-		var l := UiKit.outlined(ch, 120, Color("fff0c0"))
+		var l := UiKit.brush_outlined(ch, GOLD_NAME_SIZE, Color("fff0c0"))
 		l.add_theme_constant_override("outline_size", 14)
 		l.add_theme_color_override("font_outline_color", Color("3a1a04"))
 		name_col.add_child(l)
 	var nick_col := VBoxContainer.new()
-	nick_col.add_theme_constant_override("separation", -4)
+	nick_col.add_theme_constant_override("separation", -14)
 	nick_col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	nick_col.position = name_col.position + Vector2(150, 30)
+	nick_col.position = name_col.position + Vector2(170, 30)
 	nick_col.modulate.a = 0.0
 	layer.add_child(nick_col)
 	for ch in hero.nickname:
-		nick_col.add_child(UiKit.outlined(ch, 40, gold))
+		nick_col.add_child(UiKit.brush_outlined(ch, GOLD_NICK_SIZE, gold))
 
 	# 右边：五玉、是否新入伙、绝招
 	var info := VBoxContainer.new()
@@ -1094,9 +1099,13 @@ func _showcase_gold(hero: UnitData, is_new: bool) -> void:
 	top.add_child(IdentitySeal.make(hero.rarity, 48))
 	var stones := MagatamaRow.for_tier(hero.tier, 34)
 	top.add_child(stones)
-	info.add_child(UiKit.outlined("新入伙！" if is_new else "已在麾下，化作将魂 +%d" % Gacha.DUPLICATE_SOULS, 40 if is_new else 26, gold if is_new else Color("e8d8b8")))
+	if is_new:
+		info.add_child(UiKit.brush_outlined("新入伙！", GOLD_NEW_SIZE, gold))
+	else:
+		info.add_child(UiKit.outlined("已在麾下，化作将魂 +%d" % Gacha.DUPLICATE_SOULS, 26, Color("e8d8b8")))
 	if hero.skill != null:
-		var skill_line := UiKit.outlined("「%s」%s" % [hero.skill.display_name, hero.skill.description], 20, Color("fff0d8"))
+		info.add_child(UiKit.brush_outlined("「%s」" % hero.skill.display_name, GOLD_SKILL_SIZE, Color("fff0d8")))
+		var skill_line := UiKit.outlined(hero.skill.description, 20, Color("fff0d8"))
 		skill_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		skill_line.custom_minimum_size.x = size.x * 0.28
 		info.add_child(skill_line)

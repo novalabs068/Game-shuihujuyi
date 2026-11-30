@@ -9,6 +9,8 @@ extends Control
 const GLOW_LIGHTEN := 0.3
 const EDGE_DARK := 0.9
 const FRAME_DARK := Color("1e140c")
+## 名字到这个字号才用毛笔字
+const BRUSH_MIN_PX := 26
 
 
 ## card_size 是整张卡的大小；lit 是点亮了几颗勾玉（刚抽到的传 0）；hidden 时立绘只剩黑影、名字写「？？？」。
@@ -88,7 +90,9 @@ static func make(hero: UnitData, card_size: Vector2, lit := 0, tag := "", tag_co
 	marks.add_child(MagatamaRow.make(UiKit.tier_magatama(hero.tier), lit, maxf(12, w * 0.085)))
 	foot.add_child(marks)
 	var name_color := Color("fff0c8") if hero.tier == UnitData.Tier.JIA else Color("f0e4cc")
-	var name := UiKit.outlined("？？？" if hidden else hero.display_name, name_px, name_color)
+	# 大卡（招募、开局挑好汉）的名字用毛笔字，放大 15%；小卡的字小，毛笔会糊，还用宋体
+	var shown_name := "？？？" if hidden else hero.display_name
+	var name := UiKit.brush_outlined(shown_name, int(name_px * 1.15), name_color) if name_px >= BRUSH_MIN_PX else UiKit.outlined(shown_name, name_px, name_color)
 	name.add_theme_constant_override("outline_size", maxi(4, name_px / 4))
 	name.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	foot.add_child(name)
