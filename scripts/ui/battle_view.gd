@@ -158,6 +158,13 @@ var _boss_bar: BossBar
 ## 正在播的这一招打几格、已经打到了谁（画穿透、连锁、横扫、全屏的特效用）
 var _area := SkillData.Area.SINGLE
 var _area_hits: Array[BattleUnit] = []
+## 跑到对手跟前、还没回来的人；这一轮出到第几下（连招正反手交替）
+var _away: Array[UnitCard] = []
+var _strikes := 0
+## 正在演的绝招：演出自己负责动作时（SkillShow.play 返回 true），后面的命中只播受击，不再一个个跑过去
+var _show_source: BattleUnit
+## 绝招给每一下普通出手换的样子（武松的虎影、时迁的快刀……），空着就是平常的
+var _strike_flavor: StringName = &""
 
 
 func _ready() -> void:
@@ -288,6 +295,8 @@ func _run() -> void:
 			_refresh()
 			var choice: int = FLEE_ACTION if _flee_wanted else await _action_chosen
 			_awaiting_input = false
+			# 演起来之前先收掉地上的范围格子，恢复压暗的敌人（要在结算之前，不然减速、灼烧会提前显示）
+			_refresh()
 			if choice == FLEE_ACTION:
 				_flee_wanted = false
 				if model.flee():
@@ -340,21 +349,26 @@ func _play(events: Array[Dictionary]) -> void:
 				_update_turn_order()
 			"action":
 				_set_banner("%s · %s" % [unit.display_name(), popup])
-				_area = e.get("area", SkillData.Area.SINGLE)
-				_area_hits.clear()
+				_begin_move(e.get("area", SkillData.Area.SINGLE))
 				wait = 0.0
 			"skill":
 				_set_banner("")
-				_area = e.get("area", SkillData.Area.SINGLE)
-				_area_hits.clear()
+				_begin_move(e.get("area", SkillData.Area.SINGLE))
 				if unit.data.is_boss and e.get("charged", false):
 					await _boss_ultimate(unit, e.get("cells", []))
 				await _skill_cutin(unit, popup)
+				var skill: SkillData = e.get("skill")
+				if skill != null:
+					var show := SkillShow.new(self, card, _targets_ahead(events, index, unit))
+					_strike_flavor = SkillShow.flavor(skill)
+					if await show.play(skill):
+						_show_source = unit
+				if not is_inside_tree():
+					return
 				wait = 0.0
 			"combo":
 				_set_banner("")
-				_area = SkillData.Area.SINGLE
-				_area_hits.clear()
+				_begin_move(SkillData.Area.SINGLE)
 				await _combo_cutin(unit, source, popup)
 				wait = 0.0
 			"charge":
@@ -393,32 +407,22 @@ func _play(events: Array[Dictionary]) -> void:
 				var fx: String = e.get("fx", "")
 				var magic: bool = e.get("magic", false)
 				_area_hits.append(unit)
-				# 一招打几个人：只在打第一个人时冲上去 / 射过去，后面的用范围特效连起来
+				var showing := source != null and source == _show_source
+				# 一招打几个人：只在打第一个人时跑过去 / 射过去，后面的用范围特效连起来
 				var follow_up := _area_hits.size() > 1 and _area != SkillData.Area.SINGLE
-				if follow_up or _area == SkillData.Area.ROW or _area == SkillData.Area.ALL:
+				if not showing and (follow_up or _area == SkillData.Area.ROW or _area == SkillData.Area.ALL):
 					_area_fx(unit)
-				if source != null and source != unit and not follow_up:
-					var style := source.data.attack_style
-					if style in RANGED_STYLES or not source.is_melee():
-						await _cards[source].shoot()
-						Sfx.play(&"arrow", -4.0, 0.1)
-						await Projectile.fly(self, _cards[source].muzzle_point(), card.hit_point(), style if style in RANGED_STYLES else &"throw")
-					else:
-						await _cards[source].lunge(card.position)
-					if fx == "":
-						_style_hit_fx(style, card, from_left)
-				# 群攻技能各有各的特效：爆炸、震地落在脚下，重劈对着胸口
-				if fx in ["heavy_cleave", "sword_slash"]:
-					FxSprite.spawn(self, fx, card.hit_point(), FX_SCALE * 0.8, not from_left)
-				elif fx != "":
+				if source != null and source != unit and not follow_up and not showing and _cards.has(source):
+					await _attack(source, card, _targets_ahead(events, index - 1, source))
+					if not is_inside_tree():
+						return
+				# 没有专门演出的群攻绝招：爆炸、震地落在脚下
+				if fx != "" and not showing and not fx in ["heavy_cleave", "sword_slash"]:
 					FxSprite.spawn(self, fx, card.feet_point(), 1.1, not from_left)
 					_shake_screen(6.0)
-				FxSprite.spawn(self, "crit_hit" if big else "hit_spark", card.hit_point(), FX_SCALE * (0.8 if big else 1.0), not from_left)
-				if magic:
-					FxSprite.spawn(self, "cursed", card.hit_point(), FX_SCALE * 0.5, false, 0)
+				InkFx.impact(self, card.hit_point(), big, InkFx.CYAN if magic else InkFx.RED)
 				card.show_hp(e.get("hp", unit.hp))
-				card.flash()
-				card.shake()
+				card.flash(big)
 				_hit_sound(source, big)
 				_ink_splash(card.hit_point(), from_left, big)
 				card.popup(popup, CRIT_RED if big else (MAGIC_CYAN if magic else UiKit.DAMAGE), big)
@@ -427,11 +431,14 @@ func _play(events: Array[Dictionary]) -> void:
 				if big:
 					_shake_screen(10.0)
 					_punch_zoom(card.hit_point())
-				await _hitstop(0.1 if big else 0.045)
-				wait = 0.16
+				await _hitstop(0.1 if big else (0.03 if showing else 0.06))
+				wait = 0.04 if showing else 0.14
 			"dodge":
-				if source != null and source != unit and source.is_melee():
-					await _cards[source].lunge(card.position)
+				_area_hits.append(unit)
+				if source != null and source != unit and source != _show_source and _area_hits.size() == 1 and _cards.has(source):
+					await _attack(source, card, [card])
+					if not is_inside_tree():
+						return
 				card.dodge()
 				card.popup(popup, Color("bfe3ff"), true)
 				Sfx.play(&"arrow", -8.0, 0.2)
@@ -470,6 +477,9 @@ func _play(events: Array[Dictionary]) -> void:
 				# 加速、增攻、护盾这类增益：脚下升起一道光
 				if popup in ["加速", "增攻"] or popup.begins_with("护盾"):
 					FxSprite.spawn(self, "blessing", card.feet_point(), FX_SCALE * 0.9, false, 0)
+				# 追击、阵法反击是另起的一下，重新跑过去打
+				if popup in ["追击", "尾应", "夹击"]:
+					_begin_move(SkillData.Area.SINGLE)
 				if popup != "":
 					card.popup(popup, UiKit.GOLD if popup in ["追击", "缴械", "计穷", "破绽", "尾应", "夹击", "扑空"] or popup.begins_with("韧性") else UiKit.TEXT, popup == "扑空")
 					wait = 0.15
@@ -478,6 +488,121 @@ func _play(events: Array[Dictionary]) -> void:
 		_refresh()
 		if wait > 0.0:
 			await get_tree().create_timer(wait).timeout
+	await _send_home()
+
+
+## 新的一招开始：清掉上一招的范围、连招和演出记录。
+func _begin_move(area: SkillData.Area) -> void:
+	_area = area
+	_area_hits.clear()
+	_strikes = 0
+	_show_source = null
+	_strike_flavor = &""
+
+
+## 跑出去打人的都跳回自己的格子。
+func _send_home() -> void:
+	_show_source = null
+	_strike_flavor = &""
+	if _away.is_empty() or not is_inside_tree():
+		return
+	var last: UnitCard = _away.pop_back()
+	for c in _away:
+		c.run_home()
+	_away.clear()
+	await last.run_home()
+
+
+## 让 card 跑到 feet 那里站住（绝招演出也用）。
+func engage(card: UnitCard, feet: Vector2) -> void:
+	if not card in _away:
+		_away.append(card)
+	await card.run_to(feet)
+
+
+## 一方还站着的人（绝招演出用）。
+func cards_of(side: BattleUnit.Side) -> Array[UnitCard]:
+	var found: Array[UnitCard] = []
+	for u in _cards:
+		if u.side == side and u.is_alive():
+			found.append(_cards[u])
+	return found
+
+
+## 现在选中的敌人。
+func target_card() -> UnitCard:
+	return _cards.get(_target)
+
+
+## 从第 index 条往后，source 这一招会打到（或放倒、减攻）谁，按先后、不重复。
+func _targets_ahead(events: Array[Dictionary], index: int, source: BattleUnit) -> Array[UnitCard]:
+	var found: Array[UnitCard] = []
+	for k in range(index + 1, events.size()):
+		var e := events[k]
+		if e["kind"] in ["turn", "action", "skill", "combo"] or e["popup"] in ["追击", "尾应", "夹击"]:
+			break
+		var u: BattleUnit = e["unit"]
+		var hit: bool = e["kind"] in ["damage", "dodge"] and e["source"] == source
+		var hexed: bool = e["kind"] == "info" and u.side != source.side and e["popup"] != ""
+		if (hit or hexed) and _cards.has(u) and not _cards[u] in found:
+			found.append(_cards[u])
+	return found
+
+
+## 打一下：近战跑到跟前按兵器出招，远程原地射过去；打到的那一刻返回。all 是这一下会打到的所有人（穿透的枪芒要拉到最后一个）。
+func _attack(source: BattleUnit, target: UnitCard, all: Array[UnitCard]) -> void:
+	var me := _cards[source]
+	var style := source.data.attack_style
+	if style in RANGED_STYLES or not source.is_melee():
+		var shot := Projectile.style_of(source.data)
+		if shot in [&"talisman", &"ink"]:
+			InkFx.ring(self, me.feet_point(), 90.0, Color(InkFx.CYAN, 0.8))
+		await me.shoot()
+		Sfx.play(&"arrow", -4.0, 0.1)
+		await Projectile.fly(self, me.muzzle_point(), target.hit_point(), shot)
+		return
+	await engage(me, me.spot_before(target))
+	var step := _strikes
+	_strikes += 1
+	if _strike_flavor != &"":
+		SkillShow.strike_shadow(self, me, _strike_flavor, step)
+	await me.strike(style, step, _swing_fx.bind(style, me, target, all, step))
+	me.settle(0.22)
+
+
+## 按兵器画招式的笔迹：刀剑一弯刀光、枪矛一道枪芒、重兵器自上而下一劈加震地、拳脚一团劲、爪牙三道爪痕。
+func _swing_fx(style: StringName, me: UnitCard, target: UnitCard, all: Array[UnitCard], step: int) -> void:
+	var f := me.facing()
+	var flip := f < 0
+	var at := target.hit_point()
+	match style:
+		&"thrust":
+			var far := at
+			for c in all:
+				if (c.hit_point().x - far.x) * f > 0:
+					far = c.hit_point()
+			InkFx.thrust(self, me.hit_point() + Vector2(20.0 * f, 6), far + Vector2(120.0 * f, 0), 30.0, InkFx.RED)
+		&"heavy":
+			InkFx.slash(self, at + Vector2(-150.0 * f, 40), 185.0, -1.75, 0.6, 78.0, InkFx.RED, flip, 0.95)
+			Sfx.play(&"arrow", -6.0, 0.2)
+			var ground := target.feet_point() - Vector2(40.0 * f, 0)
+			InkFx.cracks(self, ground, 120.0)
+			InkFx.ring(self, ground, 130.0, Color(InkFx.PAPER, 0.8))
+			InkFx.dust(self, ground, Vector2.UP, 12, 1.0)
+			get_tree().create_timer(0.07).timeout.connect(_shake_screen.bind(8.0))
+		&"fist":
+			InkFx.thrust(self, at - Vector2(90.0 * f, -10 if step % 2 == 0 else 30), at + Vector2(24.0 * f, 0), 26.0, InkFx.OCHRE)
+			InkFx.ring(self, at, 70.0, Color(InkFx.PAPER, 0.95), 1.0, 0.2, 16.0)
+		&"claw":
+			for k in 3:
+				var off := Vector2((k - 1) * 34.0 * f, (k - 1) * -8.0)
+				InkFx.slash(self, at + off + Vector2(-95.0 * f, 0), 110.0, -1.0, 0.95, 24.0, InkFx.RED, flip, 0.9)
+		_:
+			# 正手自上而下，反手自下而上
+			if step % 2 == 0:
+				InkFx.slash(self, at - Vector2(95.0 * f, 0), 135.0, -1.7, 1.2, 58.0, InkFx.RED, flip, 0.85)
+			else:
+				InkFx.slash(self, at - Vector2(95.0 * f, 0), 135.0, 1.6, -1.3, 58.0, InkFx.RED, flip, 0.85)
 
 
 ## 后面还有没有别人倒下（最后一个倒下的才放慢镜头）。
@@ -495,15 +620,16 @@ func _area_fx(unit: BattleUnit) -> void:
 	match _area:
 		SkillData.Area.LANE:
 			if _area_hits.size() == 2:
-				_streak(_cards[_area_hits[0]].hit_point(), card.hit_point(), Color(0.06, 0.04, 0.03, 0.9), 16.0)
+				InkFx.thrust(self, _cards[_area_hits[0]].hit_point(), card.hit_point() + (card.hit_point() - _cards[_area_hits[0]].hit_point()).normalized() * 70.0, 26.0, InkFx.RED)
 		SkillData.Area.CHAIN:
 			if _area_hits.size() >= 2:
 				_streak(_cards[_area_hits[_area_hits.size() - 2]].hit_point(), card.hit_point(), Color("9fe8ff"), 6.0, true)
 		SkillData.Area.ROW:
 			if _area_hits.size() == 1:
-				var y := card.feet_point().y
-				var from_x := size.x * (0.55 if unit.side == BattleUnit.Side.ENEMY else 0.05)
-				_streak(Vector2(from_x, y), Vector2(from_x + size.x * 0.4, y - 60), Color(0.95, 0.85, 0.6, 0.85), 26.0)
+				# 一排三路一笔扫过去：从后路扫到前路的一弯大刀光
+				var at := card.hit_point()
+				var f := 1.0 if unit.side == BattleUnit.Side.ENEMY else -1.0
+				InkFx.slash(self, at - Vector2(170.0 * f, -20), 260.0, -1.2, 1.2, 70.0, InkFx.RED, f < 0, 0.85)
 				_shake_screen(8.0)
 		SkillData.Area.ALL:
 			if _area_hits.size() == 1:
@@ -866,26 +992,6 @@ func _portrait(unit: BattleUnit, height: float, flip: bool) -> TextureRect:
 	return rect
 
 
-## 普攻按兵器出不同的命中特效：刀光、枪芒、重劈、拳劲、爪痕；远程的只有命中火花。
-func _style_hit_fx(style: StringName, card: UnitCard, from_left: bool) -> void:
-	match style:
-		&"thrust":
-			FxSprite.spawn(self, "thrust", card.hit_point(), FX_SCALE * 0.9, not from_left)
-		&"heavy":
-			FxSprite.spawn(self, "heavy_cleave", card.hit_point(), FX_SCALE * 0.7, not from_left)
-			_shake_screen(5.0)
-		&"fist":
-			FxSprite.spawn(self, "blunt_hit", card.hit_point(), FX_SCALE * 0.9, not from_left)
-		&"claw":
-			FxSprite.spawn(self, "claw_swipe", card.hit_point(), FX_SCALE, not from_left)
-		&"arrow", &"throw":
-			pass
-		_:
-			FxSprite.spawn(self, "sword_slash", card.hit_point(), FX_SCALE, not from_left)
-
-
-## 命中顿帧：时间几乎停一下再走（按真实时间算，2 倍速下也一样长）。
-## 命中声：斧棒拳脚是闷击，其余是刀光；暴击更响。
 ## 命中声按兵器分：刀剑枪矛「砍」、斧棒禅杖「砸」、拳脚爪牙「打」；暴击是金铁交鸣。
 func _hit_sound(source: BattleUnit, big: bool) -> void:
 	if big:
@@ -900,6 +1006,7 @@ func _hit_sound(source: BattleUnit, big: bool) -> void:
 	Sfx.play(sound, -3.0, 0.12)
 
 
+## 命中顿帧：时间几乎停一下再走（按真实时间算，2 倍速下也一样长）。
 func _hitstop(seconds: float) -> void:
 	Engine.time_scale = 0.05
 	await get_tree().create_timer(seconds, true, false, true).timeout

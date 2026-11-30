@@ -23,6 +23,7 @@ func _initialize() -> void:
 		"test_role_counters",
 		"test_grid_and_blocking",
 		"test_skill_areas",
+		"test_skill_shows",
 		"test_move_and_summon",
 		"test_boss_phases_and_morale",
 		"test_class_stats_and_martial_levels",
@@ -2509,4 +2510,24 @@ func test_simulated_win_rate() -> bool:
 			print("  %s Lv%d%s: win %d%%, avg %.1f rounds, avg %.1f stars" % [
 				label, level, "（只点普攻）" if naive else "", wins * 100 / SIM_BATTLES,
 				float(rounds) / maxi(wins, 1), float(stars) / maxi(wins, 1)])
+	return true
+
+
+## 绝招演出：登记的每个演出都有对应的函数，名字都是游戏里真有的绝招（改了绝招名要跟着改）。
+## SkillShow 牵着 BattleView（用到 autoload），这里只能读源码查。
+func test_skill_shows() -> bool:
+	var src := FileAccess.get_file_as_string("res://scripts/ui/skill_show.gd")
+	var table := src.substr(src.find("const SHOWS"), src.find("const WILLOW") - src.find("const SHOWS"))
+	var known := ""
+	for dir: String in ["heroes", "enemies", "martial"]:
+		for f in DirAccess.get_files_at("res://data/" + dir):
+			if f.ends_with(".tres"):
+				known += FileAccess.get_file_as_string("res://data/%s/%s" % [dir, f])
+	var re := RegEx.create_from_string("\"([^\"]+)\": &\"(\\w+)\"")
+	var rows := re.search_all(table)
+	check(rows.size() > 30, "绝招演出表读得到")
+	for m in rows:
+		check(known.contains("display_name = \"%s\"" % m.get_string(1)), "绝招「%s」存在" % m.get_string(1))
+		if m.get_string(2) != "tiger":
+			check(src.contains("func _show_%s()" % m.get_string(2)), "演出 %s 有函数" % m.get_string(2))
 	return true
