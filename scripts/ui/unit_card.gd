@@ -400,12 +400,17 @@ func _pause_idle() -> void:
 
 
 ## 在头顶飘一行字，例如伤害数字。暴击的字更大、先放大再落下。
+## 纯文字（闪避、缴械、吼——）用毛笔，带数字的（伤害、「护盾 +30」）用宋体，数字才好认。
 ## 字以「克 」开头时（打在弱点上），数字旁边先盖一方朱红的「克」字小印。
 func popup(text: String, color: Color, big := false) -> void:
 	if text.begins_with("克 "):
 		text = text.substr(2)
 		_seal_popup("克")
-	var l := UiKit.label(text, 52 if big else 36, color)
+	var l: Label
+	if _has_digit(text):
+		l = UiKit.label(text, 52 if big else 36, color)
+	else:
+		l = UiKit.brush_label(text, 60 if big else 42, color)
 	l.add_theme_constant_override("outline_size", 10)
 	l.add_theme_color_override("font_outline_color", Color.BLACK)
 	l.z_index = 20
@@ -422,13 +427,20 @@ func popup(text: String, color: Color, big := false) -> void:
 	t.tween_callback(l.queue_free)
 
 
+static func _has_digit(text: String) -> bool:
+	for ch in text:
+		if ch >= "0" and ch <= "9":
+			return true
+	return false
+
+
 ## 头顶盖一方小印（克），先大后小砸下来，停一下再淡掉。
 func _seal_popup(ch: String) -> void:
 	var seal := PanelContainer.new()
 	seal.add_theme_stylebox_override("panel", UiKit.box(PLATE_RED, PLATE_PAPER, 2, 4))
 	seal.z_index = 21
 	seal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var l := UiKit.label(ch, 26, PLATE_PAPER)
+	var l := UiKit.brush_label(ch, 30, PLATE_PAPER)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	seal.add_child(l)
 	get_parent().add_child(seal)

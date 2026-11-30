@@ -293,6 +293,14 @@ static func outlined(text: String, font_size: int, color: Color) -> Label:
 	return l
 
 
+## 带黑描边的毛笔字：战斗里的招式名、头目名这类大字。26 号以下别用，小了笔画会糊。
+## 毛笔字看着比宋体小一圈，同样的地方字号要大 15% 左右。
+static func brush_outlined(text: String, font_size: int, color: Color) -> Label:
+	var l := outlined(text, font_size, color)
+	l.add_theme_font_override("font", brush_font())
+	return l
+
+
 # ======== 古风零件 ========
 
 ## 九宫格零件：图、四边不拉伸的边距（左、上、右、下，图上像素）、里面内容离边的距离

@@ -30,6 +30,13 @@ const DEPTH_Y := Vector2(276, 488)
 const DEPTH_RANGE := Vector2(0.72, 0.92)
 ## 顶栏和底栏在天气、前景之上
 const BAR_LAYER := 7
+## 战斗大字的字号（都是毛笔字）：破绽、头目名、绝招名、组合技名、顶部横幅；横幅里整句的提示用宋体
+const BIG_TEXT_SIZE := 110
+const BOSS_NAME_SIZE := 74
+const SKILL_NAME_SIZE := 88
+const COMBO_NAME_SIZE := 78
+const BANNER_SIZE := 34
+const BANNER_HINT_SIZE := 30
 ## 特效放大倍数（pixelfx 按 24×38 的小人画的，我们的人物大得多）
 const FX_SCALE := 2.6
 ## 远程普攻：不冲上去，原地出手，箭或石子飞过去
@@ -256,7 +263,7 @@ func _run() -> void:
 		await _boss_entrance(_boss_bar.unit)
 	# 准备回合：开局效果一条一条亮出来
 	if not model.opening_events.is_empty():
-		_banner.text = "准备回合"
+		_set_banner("准备回合")
 		await get_tree().create_timer(0.35).timeout
 		await _play(model.opening_events)
 	while model.result == BattleModel.Result.ONGOING:
@@ -313,16 +320,16 @@ func _play(events: Array[Dictionary]) -> void:
 		var wait := 0.08
 		match kind:
 			"turn":
-				_banner.text = ""
+				_set_banner("")
 				card.set_active(true)
 				_update_turn_order()
 			"action":
-				_banner.text = "%s · %s" % [unit.display_name(), popup]
+				_set_banner("%s · %s" % [unit.display_name(), popup])
 				_area = e.get("area", SkillData.Area.SINGLE)
 				_area_hits.clear()
 				wait = 0.0
 			"skill":
-				_banner.text = ""
+				_set_banner("")
 				_area = e.get("area", SkillData.Area.SINGLE)
 				_area_hits.clear()
 				if unit.data.is_boss and e.get("charged", false):
@@ -330,25 +337,25 @@ func _play(events: Array[Dictionary]) -> void:
 				await _skill_cutin(unit, popup)
 				wait = 0.0
 			"combo":
-				_banner.text = ""
+				_set_banner("")
 				_area = SkillData.Area.SINGLE
 				_area_hits.clear()
 				await _combo_cutin(unit, source, popup)
 				wait = 0.0
 			"charge":
-				_banner.text = "%s 蓄力！地上的红格就是要砸的地方" % unit.display_name()
+				_set_banner("%s 蓄力！地上的红格就是要砸的地方" % unit.display_name(), true)
 				FxSprite.spawn(self, "cursed", card.feet_point(), FX_SCALE, false, 0)
 				card.popup(popup, CRIT_RED, true)
 				Sfx.play(&"skill_drum", -6.0)
 				_refresh()
 				wait = 0.8
 			"prep":
-				_banner.text = "准备回合 · %s" % log_text.get_slice("：", 0)
+				_set_banner("准备回合 · %s" % log_text.get_slice("：", 0))
 				FxSprite.spawn(self, "blessing", card.feet_point(), FX_SCALE * 0.9, false, 0)
 				card.popup(popup, UiKit.GOLD)
 				wait = 0.55
 			"banner":
-				_banner.text = "「%s」" % popup
+				_set_banner("「%s」" % popup)
 				if popup in ["破绽", "破阵", "士气受挫"]:
 					await _big_text(popup, UiKit.GOLD if popup == "破绽" else CRIT_RED)
 				else:
@@ -356,7 +363,7 @@ func _play(events: Array[Dictionary]) -> void:
 				_shake_screen(10.0)
 				wait = 0.4
 			"phase":
-				_banner.text = "「%s」" % popup
+				_set_banner("「%s」" % popup)
 				await _big_text(popup, CRIT_RED)
 				_shake_screen(14.0)
 				wait = 0.3
@@ -585,15 +592,23 @@ func _finishing_blow(card: UnitCard) -> void:
 	back.chain().tween_callback(vignette.queue_free)
 
 
+## 顶部横幅。招式名、「准备回合」这类短字用毛笔；hint 是要一眼看懂的整句提示，用宋体。
+func _set_banner(text: String, hint := false) -> void:
+	_banner.add_theme_font_override("font", UiKit.cjk_font() if hint else UiKit.brush_font())
+	_banner.add_theme_font_size_override("font_size", BANNER_HINT_SIZE if hint else BANNER_SIZE)
+	_banner.text = text
+
+
 ## 屏幕正中砸下两个大字（破绽、破阵、第二阶段……），带金色裂纹。
 func _big_text(text: String, color: Color) -> void:
-	var l := UiKit.outlined(text, 96, color)
+	var l := UiKit.brush_outlined(text, BIG_TEXT_SIZE, color)
 	l.add_theme_constant_override("outline_size", 14)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.z_index = 32
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.size = Vector2(size.x, 130)
-	l.position = Vector2(0, size.y * 0.3)
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.size = Vector2(size.x, 170)
+	l.position = Vector2(0, size.y * 0.3 - 20)
 	l.pivot_offset = l.size / 2
 	l.scale = Vector2(2.0, 2.0)
 	l.modulate.a = 0.0
@@ -640,17 +655,18 @@ func _boss_entrance(boss: BattleUnit) -> void:
 	fig.modulate.a = 0.0
 	layer.add_child(fig)
 	var name_text := "\n".join(Array(boss.display_name().split("")))
-	var title := UiKit.outlined(name_text, 64, Color("f4e8cc"))
+	var title := UiKit.brush_outlined(name_text, BOSS_NAME_SIZE, Color("f4e8cc"))
 	title.add_theme_constant_override("outline_size", 10)
-	title.add_theme_constant_override("line_spacing", -10)
+	# 收紧行距：七个字的名字（「西门府恶奴来旺」）也不会伸出屏幕
+	title.add_theme_constant_override("line_spacing", -24)
 	title.position = Vector2(size.x * 0.3, size.y * 0.08)
 	title.visible_ratio = 0.0
 	layer.add_child(title)
 	var seal := PanelContainer.new()
 	seal.add_theme_stylebox_override("panel", UiKit.box(ENEMY_RED, PAPER, 3, 6))
-	var mark := UiKit.label("头目", 30, PAPER)
+	var mark := UiKit.brush_label("头目", 34, PAPER)
 	seal.add_child(mark)
-	seal.position = Vector2(size.x * 0.3 - 90, size.y * 0.6)
+	seal.position = Vector2(size.x * 0.3 - 112, size.y * 0.6)
 	seal.modulate.a = 0.0
 	layer.add_child(seal)
 	Sfx.play(&"skill_drum", 0.0)
@@ -729,11 +745,12 @@ func _skill_cutin(unit: BattleUnit, skill_name: String) -> void:
 	var stroke := _brush_stroke(Vector2(size.x * 0.62, 150), not from_left)
 	stroke.position = Vector2(size.x * (0.34 if from_left else 0.04), size.y * 0.42)
 	layer.add_child(stroke)
-	var title := UiKit.outlined(skill_name, 76, Color("f4e8cc"))
+	var title := UiKit.brush_outlined(skill_name, SKILL_NAME_SIZE, Color("f4e8cc"))
 	title.add_theme_constant_override("outline_size", 10)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	title.size = stroke.size
-	title.position = stroke.position + Vector2(0, (stroke.size.y - 110) / 2)
+	title.position = stroke.position
 	title.visible_ratio = 0.0
 	layer.add_child(title)
 
@@ -793,11 +810,12 @@ func _combo_cutin(a: BattleUnit, b: BattleUnit, combo_name: String) -> void:
 	left.position = Vector2(-left.size.x, size.y - fig_h)
 	right.position = Vector2(size.x, size.y - fig_h)
 
-	var title := UiKit.outlined("「%s」" % combo_name, 68, Color("f4e8cc"))
+	var title := UiKit.brush_outlined("「%s」" % combo_name, COMBO_NAME_SIZE, Color("f4e8cc"))
 	title.add_theme_constant_override("outline_size", 10)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.size = Vector2(size.x, 90)
-	title.position = Vector2(0, size.y * 0.5 - 45)
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.size = Vector2(size.x, band.size.y)
+	title.position = Vector2(0, band.position.y)
 	title.visible_ratio = 0.0
 	layer.add_child(title)
 
@@ -1369,7 +1387,7 @@ func _set_lit(b: Button, on: bool) -> void:
 
 
 func _build_center() -> void:
-	_banner = UiKit.outlined("", 30, UiKit.GOLD)
+	_banner = UiKit.brush_outlined("", BANNER_SIZE, UiKit.GOLD)
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.z_index = BAR_LAYER
@@ -1519,7 +1537,7 @@ func _open_stats() -> void:
 ## 三星条件达成的用朱笔画个圈，再写奖励；最下面一排木牌按钮，「继续」是朱漆的。
 func _show_result() -> void:
 	var won := model.result == BattleModel.Result.WIN
-	_banner.text = ""
+	_set_banner("")
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.015, 0.01, 0.0)
 	dim.z_index = 40
