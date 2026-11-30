@@ -99,7 +99,7 @@ chests = Array[ExtResource("3_dj3mg")]([SubResource("Resource_noksl"), SubResour
 region = &"huangnigang"
 roam_spots = Array[Vector2i]([Vector2i(38, 8), Vector2i(86, 13), Vector2i(34, 29), Vector2i(67, 39), Vector2i(63, 25), Vector2i(79, 3), Vector2i(88, 43), Vector2i(64, 13), Vector2i(93, 34), Vector2i(90, 23), Vector2i(27, 11), Vector2i(102, 4), Vector2i(133, 24), Vector2i(107, 21)])
 roam_groups = Array[ExtResource("11_ksm75")]([ExtResource("12_ia4ip"), ExtResource("13_jjdj3"), ExtResource("14_fddys"), ExtResource("15_bp5sn")])
-roam_bonus = Array[int]([2, 4, 2, 3, 3, 4, 5, 3, 5, 5, 1, 5, 7, 5])
+roam_bonus = Array[int]([3, 5, 3, 4, 4, 5, 6, 4, 6, 6, 1, 6, 9, 6])
 doors = Dictionary[Vector2i, String]({
 Vector2i(0, 21): "huangnigang",
 Vector2i(0, 22): "huangnigang",

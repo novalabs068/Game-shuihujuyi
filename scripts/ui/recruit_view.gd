@@ -247,7 +247,7 @@ func _ready() -> void:
 	buttons.add_child(_single)
 	_multi = UiKit.plaque_button("五　连", Vector2(220, 68), true, 34)
 	_multi.tooltip_text = "用 %d 枚聚义令" % Gacha.MULTI
-	_multi.pressed.connect(_recruit.bind(Gacha.MULTI))
+	_multi.pressed.connect(_on_multi)
 	buttons.add_child(_multi)
 	_press_feel(_single)
 	_press_feel(_multi)
@@ -341,8 +341,26 @@ func _show_sources() -> void:
 	panel.travel_requested.connect(func(id: StringName) -> void: travel_requested.emit(id))
 
 
-func _recruit(count: int) -> void:
-	var results := GameState.recruit(count, _rng)
+## 五连；第一次先四选一（四位都招到过的老存档就不选了）。
+func _on_multi() -> void:
+	if _revealing or GameState.tokens < Gacha.MULTI:
+		return
+	if GameState.has_flag("first_ten_pull") or StarterPick.open_choices().is_empty():
+		_recruit(Gacha.MULTI)
+		return
+	var panel := StarterPick.new()
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# 手机返回键：关掉，先不抽
+	panel.set_meta("close_on_back", panel.queue_free)
+	panel.closed.connect(panel.queue_free)
+	panel.picked.connect(func(id: StringName) -> void:
+		panel.queue_free()
+		_recruit(Gacha.MULTI, id))
+
+
+func _recruit(count: int, pick: StringName = &"") -> void:
+	var results := GameState.recruit(count, _rng, pick)
 	if results.is_empty():
 		return
 	_revealing = true

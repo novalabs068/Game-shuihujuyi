@@ -315,8 +315,8 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 		where = sd.battle_bg if sd.battle_bg != &"" else sd.region
 	screen.background = _battle_background(where)
 	screen.place = String(where)
-	# 擂台比武、投名状开打前回满、打完不记伤；别的仗血量都接着上一仗
-	var arena := bonus.has("arena_round") or bonus.has("trial")
+	# 擂台比武、投名状、开局小仗：开打前回满、打完不记伤；别的仗血量都接着上一仗
+	var arena := bonus.has("arena_round") or bonus.has("trial") or bonus.has("opening")
 	if not arena:
 		screen.start_hp = GameState.vitality.duplicate()
 	screen.allow_retry = arena
@@ -344,7 +344,7 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 			var parts := PackedStringArray()
 			if r["silver"] > 0:
 				parts.append("修为 +%d" % r["silver"])
-			if bonus.has("text"):
+			if bonus.get("text", "") != "":
 				parts.append(GameState.fill_text(String(bonus["text"])))
 			# 悬赏给指定品质的装备；普通遇敌有机会掉一件凡品
 			var drop: EquipData = null
@@ -395,7 +395,7 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 			notice = "　".join(parts)
 			GameState.save_game()
 		elif not won:
-			notice = "败下阵来，全队都受了重伤。先歇歇脚、吃点药再走。"
+			notice = "" if arena else "败下阵来，全队都受了重伤。先歇歇脚、吃点药再走。"
 			GameState.save_game()
 		leave.call(notice))
 	_set_screen(screen)

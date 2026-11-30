@@ -134,6 +134,30 @@ func _ready() -> void:
 	_center_camera(true)
 	if notice != "":
 		_flash(notice)
+	_play_opening.call_deferred()
+
+
+## 开局小仗还没演完（引导等它演完再出来）。
+func _opening_pending() -> bool:
+	return scene_data.id == Opening.SCENE and GameState.has_flag(Opening.FLAG_ON) and not GameState.has_flag(Opening.FLAG_THANKED)
+
+
+## 开局小仗（见 Opening）：新档第一次进东京，说几句就开打；打赢回来，老汉道谢、茶博士指路。
+func _play_opening() -> void:
+	if not _opening_pending():
+		return
+	_busy = true
+	var speakers := {"泼皮": load("res://data/enemies/po_pi.tres"), "我": GameState.protagonist()}
+	if not GameState.has_flag(Opening.FLAG_DONE):
+		await _dialogue.run(PackedStringArray(Opening.BEFORE), speakers)
+		battle_requested.emit(Opening.stage(), Opening.bonus())
+		return
+	await _dialogue.run(PackedStringArray(Opening.AFTER), speakers)
+	GameState.set_flag(Opening.FLAG_THANKED)
+	GameState.save_game()
+	_busy = false
+	# 这时引导才出来
+	_build_guide(_guide_targets)
 
 
 func _process(delta: float) -> void:
@@ -638,6 +662,7 @@ func _build_ui() -> void:
 		for u in team:
 			row.add_child(_team_face(u))
 		foot.add_child(strip)
+	_guide_targets = guide_targets
 	_build_guide(guide_targets)
 	_build_track()
 
@@ -667,17 +692,21 @@ func _build_ui() -> void:
 
 ## 新手引导：顶栏下面一条提示，对应的按钮一闪一闪。
 const GUIDE_TEXTS := {
-	1: "新手引导 1/5：点右上角「招募」，用开局送的聚义令来两次五连，招几位好汉。",
-	2: "新手引导 2/5：点「编队」，挑 3 位好汉出战（主角当统领，不上阵）。",
+	1: "新手引导 1/5：点右上角「招募」，用刚得的聚义令来两次五连，招几位好汉。",
+	2: "新手引导 2/5：点「编队」，挑 3 位好汉，和你一起上阵。",
 	3: "新手引导 3/5：去打一仗。点地面走动，碰到游荡的小怪就开打；走到地图边上的路口，就能上路去别的地方。",
 	4: "新手引导 4/5：打赢了！点「好汉」看看：重复抽到的好汉会变成将魂，攒够了点亮勾玉；还能换装备、看天赋和组合技。",
 	5: "新手引导 5/5：点「江湖榜」，里面列着眼下能做的事：悬赏、列传、宝箱、没去过的地方。看完之后，江湖就随你闯了！",
 }
 
 
+## 引导每一步对应哪个按钮
+var _guide_targets: Dictionary = {}
+
+
 func _build_guide(targets: Dictionary) -> void:
 	var step := GameState.tutorial_step()
-	if step == 0:
+	if step == 0 or _opening_pending():
 		return
 	# 宣纸字条，前面盖一方「引」字印
 	var bar := PanelContainer.new()
@@ -1195,6 +1224,9 @@ func _remember() -> void:
 
 ## 碰上小怪：记下主角站的位置，开打；打赢后 main 会把它记成已打败。
 func _fight(r: SceneRoamer) -> void:
+	if QuickWin.can(r.stage, GameState.level):
+		_quick_win(r)
+		return
 	_busy = true
 	_path.clear()
 	_player.moving = false
@@ -1203,6 +1235,24 @@ func _fight(r: SceneRoamer) -> void:
 	_flash("%s 冲了上来！" % r.stage.enemies[0].display_name)
 	await get_tree().create_timer(0.5).timeout
 	battle_requested.emit(r.stage, {})
+
+
+## 秒胜：不进战斗，对方望风而逃（规则见 QuickWin）。
+func _quick_win(r: SceneRoamer) -> void:
+	_roamers.erase(r)
+	var t := r.actor.create_tween()
+	t.tween_property(r.actor, "modulate:a", 0.0, 0.4)
+	t.tween_callback(r.actor.queue_free)
+	GameState.pending_roamer = [scene_data.id, r.index]
+	GameState.finish_roamer(true)
+	var gain := QuickWin.rewards(r.stage)
+	var parts := PackedStringArray(["%s望风而逃　经验 +%d　银两 +%d" % [r.stage.enemies[0].display_name, gain["exp"], gain["silver"]]])
+	parts.append_array(GameState.add_rewards(gain["exp"], gain["silver"]))
+	for text in [OddJobs.on_battle_won(r.stage), GameState.city_on_battle_won(r.stage)]:
+		if text != "":
+			parts.append(text)
+	GameState.save_game()
+	_flash("　".join(parts))
 
 
 # --- 歇脚 ---

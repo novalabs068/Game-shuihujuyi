@@ -33,6 +33,14 @@ static func pull(pool: Array[UnitData], count: int, pulls_since_jia: int, rng: R
 	return {"heroes": heroes, "pulls_since_jia": since}
 
 
+## 新手四选一：第一次五连里排在最前的那张甲换成玩家挑的好汉（pick）。
+static func put_pick(heroes: Array, pick: UnitData) -> void:
+	for i in heroes.size():
+		if (heroes[i] as UnitData).tier == UnitData.Tier.JIA:
+			heroes[i] = pick
+			return
+
+
 static func _roll_tier(rng: RandomNumberGenerator) -> UnitData.Tier:
 	var r := rng.randi_range(1, 100)
 	var acc := 0

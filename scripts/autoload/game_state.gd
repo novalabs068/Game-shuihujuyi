@@ -8,7 +8,7 @@ const SAVE_VERSION := 2
 ## 队伍是统领（主角）+ 最多这么多位好汉，四人一起上场
 const MAX_HEROES := 3
 ## 新开局送的聚义令，够两次五连
-const STARTING_TOKENS := 10
+const STARTING_TOKENS := 0
 const DEFAULT_MAP := "ch1"
 const PROTAGONIST_ID := &"protagonist"
 const GENDER_MALE := &"male"
@@ -316,6 +316,8 @@ func new_game(p_name: String, origin: OriginData, p_gender: StringName = GENDER_
 	tokens = STARTING_TOKENS
 	_learn_origin_martial()
 	set_flag("tut_on")
+	# 开局先打一仗，赢了才给聚义令（见 Opening）
+	set_flag(Opening.FLAG_ON)
 	_protagonist = null
 	save_game()
 
@@ -465,8 +467,8 @@ func owns(id: StringName) -> bool:
 
 
 ## 用聚义令招募 count 次（1 或 Gacha.MULTI）。返回每一抽的结果 [{hero, is_new}]；聚义令不够时返回空。
-## 队伍没满时，新招到的好汉按品级从高到低自动补进去；第一次五连保证出一个甲（旗子沿用旧名 first_ten_pull，旧存档抽过十连的不再送）。
-func recruit(count: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
+## 队伍没满时，新招到的好汉按品级从高到低自动补进去；第一次五连保证出一个甲，pick 非空时就是这一位（四选一，见 StarterPick；旗子沿用旧名 first_ten_pull，旧存档抽过十连的不再送）。
+func recruit(count: int, rng: RandomNumberGenerator, pick: StringName = &"") -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
 	if tokens < count:
 		return results
@@ -475,6 +477,8 @@ func recruit(count: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	if count >= Gacha.MULTI:
 		set_flag("first_ten_pull")
 	var outcome := Gacha.pull(GameDB.heroes, count, pulls_since_jia, rng, first_ten)
+	if first_ten and pick != &"":
+		Gacha.put_pick(outcome["heroes"], GameDB.hero(pick))
 	pulls_since_jia = outcome["pulls_since_jia"]
 	var drawn: Array[UnitData] = []
 	drawn.assign(outcome["heroes"])
@@ -1305,7 +1309,8 @@ func tutorial_step() -> int:
 		return 1
 	if team_ids.size() <= 1:
 		return 2
-	if record["wins"] == 0:
+	# 开局小仗不算这一步的「打一仗」
+	if record["wins"] <= (1 if has_flag(Opening.FLAG_DONE) else 0):
 		return 3
 	if not has_flag("tut_heroes"):
 		return 4

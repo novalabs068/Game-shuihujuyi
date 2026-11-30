@@ -40,18 +40,20 @@ static func is_road(sd: SceneData) -> bool:
 
 ## 这个地区眼下的 3 张小悬赏；不够就补新的。要打的敌人已经不在这一带的旧悬赏撤掉重贴。
 static func jobs_for(region: StringName) -> Array:
+	var loc: LocationData = GameDB.maps[GameState.DEFAULT_MAP].location(region)
 	var pool := enemy_pool(region)
 	var ids := pool.map(func(u: UnitData) -> String: return String(u.id))
 	var jobs: Array = (GameState.jobs.get(String(region), []) as Array).filter(func(j: Dictionary) -> bool: return j["enemy"] in ids)
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	while jobs.size() < PER_REGION and not pool.is_empty():
-		jobs.append(_make(pool, jobs, rng))
+		jobs.append(_make(pool, jobs, rng, not QuickWin.outgrown(loc.level_max, GameState.level)))
 	GameState.jobs[String(region)] = jobs
 	return jobs
 
 
-static func _make(pool: Array[UnitData], existing: Array, rng: RandomNumberGenerator) -> Dictionary:
+## with_token：会不会给聚义令（这一带的怪都能秒胜了就不给，免得刷）
+static func _make(pool: Array[UnitData], existing: Array, rng: RandomNumberGenerator, with_token := true) -> Dictionary:
 	# 尽量不和已有的几张重样
 	var taken := existing.map(func(j: Dictionary) -> String: return j["enemy"])
 	var choices := pool.filter(func(e: UnitData) -> bool: return not String(e.id) in taken)
@@ -62,7 +64,7 @@ static func _make(pool: Array[UnitData], existing: Array, rng: RandomNumberGener
 	return {
 		"enemy": String(enemy.id), "name": enemy.display_name, "need": need, "have": 0,
 		"silver": need * SILVER_PER_KILL, "exp": need * EXP_PER_KILL,
-		"tokens": 1 if rng.randf() < TOKEN_CHANCE else 0,
+		"tokens": 1 if with_token and rng.randf() < TOKEN_CHANCE else 0,
 	}
 
 

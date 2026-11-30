@@ -102,7 +102,7 @@ var place := ""
 var start_hp: Dictionary = {}
 ## 打输了能不能点「再打一次」：列传、擂台、投名状可以；野外和悬赏不行（不然伤和输都不算数）。赢了一律不能重打
 var allow_retry := false
-## 随时能退、没有代价：列传、擂台、投名状
+## 随时能退、没有代价：列传、擂台、投名状、开局小仗
 var free_exit := false
 var model: BattleModel
 

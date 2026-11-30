@@ -64,6 +64,9 @@ func _initialize() -> void:
 		"test_bounties_and_events_data",
 		"test_gacha",
 		"test_flee",
+		"test_starter_pick",
+		"test_quick_win",
+		"test_opening",
 		"test_stars",
 		"test_equipment",
 		"test_story_script_parse",
@@ -2353,6 +2356,81 @@ func test_flee() -> bool:
 			check_eq(other.lost_turns, 0, "只轮空一次")
 	check(lost_checked, "试过没走脱的情况")
 	check(absf(won / float(tries) - 0.6) < 0.08, "成算接近六成（%d / %d）" % [won, tries])
+	return true
+
+
+## 四选一：第一次五连里必有挑中的那位，别的牌不动。
+func test_starter_pick() -> bool:
+	var pool: Array[UnitData] = []
+	for i in 4:
+		var h := unit_data(StringName("p%d" % i), [100, 10, 10, 100])
+		h.tier = i as UnitData.Tier
+		pool.append(h)
+	var pick := unit_data(&"pick", [100, 10, 10, 100])
+	pick.tier = UnitData.Tier.JIA
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	for n in 200:
+		var drawn: Array = Gacha.pull(pool, Gacha.MULTI, 0, rng, true)["heroes"]
+		var before := drawn.duplicate()
+		Gacha.put_pick(drawn, pick)
+		check_eq(drawn.count(pick), 1, "挑中的正好一张")
+		var changed := 0
+		for i in drawn.size():
+			if drawn[i] != before[i]:
+				changed += 1
+		check_eq(changed, 1, "只换一张")
+	return true
+
+
+## 秒胜：差 15 级以上的普通小怪才行；头目、精英不行；奖励和照常打赢一样。
+func test_quick_win() -> bool:
+	var st := StageData.new()
+	st.enemies = [unit_data(&"e", [100, 10, 10, 100]), unit_data(&"f", [100, 10, 10, 100])] as Array[UnitData]
+	st.enemy_level = 5
+	check(not QuickWin.can(st, 19), "差 14 级照常打")
+	check(QuickWin.can(st, 20), "差 15 级秒胜")
+	check_eq(QuickWin.rewards(st)["exp"], 2 * 5 * Encounters.EXP_PER_LEVEL, "经验和打赢一样")
+	check(QuickWin.outgrown(12, 27) and not QuickWin.outgrown(12, 26), "东京 27 级起算刷不动")
+	st.enemies[1].is_boss = true
+	check(not QuickWin.can(st, 60), "有头目照常打")
+	st.enemies[1].is_boss = false
+	st.enemies[1] = Encounters.make_elite(st.enemies[1], &"iron")
+	check(not QuickWin.can(st, 60), "有精英照常打")
+	return true
+
+
+## 开局小仗：五种出身的统领一个人打，自动战斗胜率都够高。
+func test_opening() -> bool:
+	check_eq(Opening.bonus()["tokens"], 10, "打赢给 10 枚聚义令")
+	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
+	for res in GameDB.load_dir("res://data/origins/"):
+		var o := res as OriginData
+		var lead: UnitData = o.unit.duplicate(true)
+		lead.id = BattleModel.COMMANDER_ID
+		lead.rarity = UnitData.Rarity.PROTAGONIST
+		lead.role = o.martial.role
+		lead.skill = o.martial.skill_at(1)
+		var s := Roles.protagonist_stats(lead.role)
+		lead.base_hp = s[0]
+		lead.base_atk = s[1]
+		lead.base_def = s[2]
+		lead.base_res = s[3]
+		lead.base_spd = s[4]
+		lead.base_agi = s[5]
+		var wins := 0
+		for n in 100:
+			var m := BattleModel.new(Opening.stage(), [lead] as Array[UnitData], 1, [] as Array[ComboData], n)
+			var turns := 0
+			while m.result == BattleModel.Result.ONGOING and turns < SIM_TURN_LIMIT:
+				m.start_next_turn()
+				if m.current != null:
+					m.act_ai()
+				turns += 1
+			if m.result == BattleModel.Result.WIN:
+				wins += 1
+		print("  开局小仗 %s：胜率 %d%%" % [o.display_name, wins])
+		check(wins >= 90, "%s 一个人打得赢开局小仗（%d%%）" % [o.display_name, wins])
 	return true
 
 
