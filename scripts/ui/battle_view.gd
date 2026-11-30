@@ -11,6 +11,8 @@ signal retry_requested
 signal finished(won: bool)
 
 const AUTO_ACTION := -1
+## 撤退（走不走得脱见 Flee）
+const FLEE_ACTION := -2
 ## 棋盘站位：每方 2 排 × 3 路。我方在左：前排（离敌人近）脚底 x 在 GRID_FRONT_X、后排在 GRID_BACK_X；
 ## 上中下三路脚底 y 在 LANE_Y，越上越远（往中间收一点、画小一点）。敌方左右镜像。
 const GRID_FRONT_X := 490.0
@@ -98,6 +100,10 @@ var background: Texture2D
 var place := ""
 ## 开战时我方每人剩的气血（id → 0～1，见 Vitality）；空的就是满血
 var start_hp: Dictionary = {}
+## 打输了能不能点「再打一次」：列传、擂台、投名状可以；野外和悬赏不行（不然伤和输都不算数）。赢了一律不能重打
+var allow_retry := false
+## 随时能退、没有代价：列传、擂台、投名状
+var free_exit := false
 var model: BattleModel
 
 signal _action_chosen(action: int)
@@ -106,6 +112,9 @@ var _cards: Dictionary[BattleUnit, UnitCard] = {}
 var _target_marker: Label
 var _target: BattleUnit
 var _awaiting_input := false
+## 点了撤退：轮到我方的人时就试着走
+var _flee_wanted := false
+var _flee_panel: Control
 var _auto := false
 var _fast := false
 
@@ -274,12 +283,18 @@ func _run() -> void:
 		if actor == null:
 			continue
 		var events: Array[Dictionary]
-		if actor.side == BattleUnit.Side.PLAYER and not _auto:
+		if actor.side == BattleUnit.Side.PLAYER and (_flee_wanted or not _auto):
 			_awaiting_input = true
 			_refresh()
-			var choice: int = await _action_chosen
+			var choice: int = FLEE_ACTION if _flee_wanted else await _action_chosen
 			_awaiting_input = false
-			if choice == AUTO_ACTION:
+			if choice == FLEE_ACTION:
+				_flee_wanted = false
+				if model.flee():
+					exit_requested.emit()
+					return
+				events = model.flee_events
+			elif choice == AUTO_ACTION:
 				events = model.act_ai()
 			else:
 				events = model.act(choice as BattleModel.Action, _target, _move_cell)
@@ -948,6 +963,54 @@ func _on_command() -> void:
 	_awaiting_input = true
 	_refresh()
 
+## 点「退」：能随时退的仗直接退；别的先问一句，说清几成把握、走不脱会怎样。
+func _ask_flee() -> void:
+	if free_exit:
+		exit_requested.emit()
+		return
+	if _flee_panel != null or _flee_wanted or model.result != BattleModel.Result.ONGOING:
+		return
+	_flee_panel = PanelContainer.new()
+	_flee_panel.add_theme_stylebox_override("panel", UiKit.note_box())
+	_flee_panel.z_index = 30
+	_flee_panel.custom_minimum_size.x = 560
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 14)
+	_flee_panel.add_child(margin)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	margin.add_child(v)
+	var text := UiKit.label(Flee.confirm_text(model.flee_fails), 22, UiKit.INK)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	v.add_child(text)
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 24)
+	v.add_child(row)
+	var stay := UiKit.plaque_button("接着打")
+	stay.pressed.connect(_close_flee)
+	row.add_child(stay)
+	var go := UiKit.plaque_button("撤退")
+	go.pressed.connect(func() -> void:
+		_close_flee()
+		if _awaiting_input:
+			_choose(FLEE_ACTION)
+		else:
+			_flee_wanted = true)
+	row.add_child(go)
+	add_child(_flee_panel)
+	await get_tree().process_frame
+	if _flee_panel != null:
+		_flee_panel.position = (size - _flee_panel.size) / 2
+
+
+func _close_flee() -> void:
+	if _flee_panel != null:
+		_flee_panel.queue_free()
+		_flee_panel = null
+
+
 func _choose(action: int) -> void:
 	if _awaiting_input:
 		_move_mode = false
@@ -1342,7 +1405,7 @@ func _build_top_bar() -> void:
 	log_button.pressed.connect(func() -> void: _log_panel.visible = not _log_panel.visible)
 	buttons.add_child(log_button)
 	var quit_button := _small_round("退")
-	quit_button.pressed.connect(func() -> void: exit_requested.emit())
+	quit_button.pressed.connect(_ask_flee)
 	buttons.add_child(quit_button)
 	# 记住上一次选的速度
 	_set_fast(Prefs.get_value("battle", "fast", false))
@@ -1536,6 +1599,7 @@ func _open_stats() -> void:
 ## 输了，淡墨的繁体「败」字慢慢晕开。下面展开一卷宣纸手卷（靛青锦边、木轴），
 ## 三星条件达成的用朱笔画个圈，再写奖励；最下面一排木牌按钮，「继续」是朱漆的。
 func _show_result() -> void:
+	_close_flee()
 	var won := model.result == BattleModel.Result.WIN
 	_set_banner("")
 	var dim := ColorRect.new()
@@ -1691,9 +1755,10 @@ func _result_scroll(won: bool, top: float) -> void:
 	var stats_button := _plaque_button("战斗统计", false)
 	stats_button.pressed.connect(_open_stats)
 	buttons.add_child(stats_button)
-	var retry := _plaque_button("再打一次", false)
-	retry.pressed.connect(func() -> void: retry_requested.emit())
-	buttons.add_child(retry)
+	if allow_retry and not won:
+		var retry := _plaque_button("再打一次", false)
+		retry.pressed.connect(func() -> void: retry_requested.emit())
+		buttons.add_child(retry)
 	var back := _plaque_button("继续", true)
 	back.pressed.connect(func() -> void: finished.emit(won))
 	buttons.add_child(back)

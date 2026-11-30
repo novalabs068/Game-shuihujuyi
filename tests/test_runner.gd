@@ -63,6 +63,7 @@ func _initialize() -> void:
 		"test_rewards",
 		"test_bounties_and_events_data",
 		"test_gacha",
+		"test_flee",
 		"test_stars",
 		"test_equipment",
 		"test_story_script_parse",
@@ -2321,6 +2322,37 @@ func test_gacha() -> bool:
 		var pct: float = counts[t] / 1000.0
 		check(absf(pct - Gacha.RATES[t]) < 1.0, "tier %d rate %.1f%% close to %d%%" % [t, pct, Gacha.RATES[t]])
 	check_eq(Gacha._pick(pool, UnitData.Tier.DING, rng).tier, UnitData.Tier.BING, "an empty 丁 falls back to 丙")
+	return true
+
+
+## 撤退：成算逐次涨到必成；没走脱，其余人各错过一次出手；敌人的回合不能撤。
+func test_flee() -> bool:
+	check(is_equal_approx(Flee.chance(0), 0.6), "第一次六成")
+	check(is_equal_approx(Flee.chance(1), 0.8), "第二次八成")
+	check(is_equal_approx(Flee.chance(2), 1.0), "第三次必定走脱")
+	var won := 0
+	var tries := 400
+	var lost_checked := false
+	for n in tries:
+		var team: Array[UnitData] = [unit_data(&"a", [1000, 10, 10, 200]), unit_data(&"b", [1000, 10, 10, 190])]
+		var st := StageData.new()
+		st.enemies = [unit_data(&"e", [1000, 10, 10, 10])] as Array[UnitData]
+		var m := BattleModel.new(st, team, 1, [] as Array[ComboData], n)
+		m.start_next_turn()
+		if m.flee():
+			won += 1
+			check_eq(m.result, BattleModel.Result.ONGOING, "走脱了胜负未分")
+		elif not lost_checked:
+			lost_checked = true
+			check_eq(m.flee_fails, 1, "记一次失手")
+			check(not m.flee_events.is_empty(), "失手有事件可播")
+			var other: BattleUnit = m.units[1]
+			check_eq(other.lost_turns, 1, "队友错过一次出手")
+			m.start_next_turn()
+			check(m.current == null, "队友这一次轮空")
+			check_eq(other.lost_turns, 0, "只轮空一次")
+	check(lost_checked, "试过没走脱的情况")
+	check(absf(won / float(tries) - 0.6) < 0.08, "成算接近六成（%d / %d）" % [won, tries])
 	return true
 
 

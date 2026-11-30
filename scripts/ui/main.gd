@@ -190,6 +190,8 @@ func _start_story_battle(stage: StageData, resume_at: int, story: StoryData) -> 
 	screen.background = _battle_background(StringName(where))
 	screen.place = where
 	screen.start_hp = GameState.vitality.duplicate()
+	screen.allow_retry = true
+	screen.free_exit = true
 	screen.retry_requested.connect(_start_story_battle.bind(stage, resume_at, story))
 	screen.exit_requested.connect(func() -> void:
 		GameState.record_battle(screen.model)
@@ -317,6 +319,8 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 	var arena := bonus.has("arena_round") or bonus.has("trial")
 	if not arena:
 		screen.start_hp = GameState.vitality.duplicate()
+	screen.allow_retry = arena
+	screen.free_exit = arena
 	screen.retry_requested.connect(_start_battle.bind(stage, destination, progress, bonus, return_scene))
 	var leave := func(notice: String) -> void:
 		_go_home(notice)

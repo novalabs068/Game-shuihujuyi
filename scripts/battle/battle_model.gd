@@ -114,6 +114,11 @@ var command_used := false
 ## formation 是玩家选的阵法（Formations 的 id，空 = 不摆阵）。placement 是我方每人站的格子（和 team 对应，
 ## Vector2i(排, 路)；空着、不合法或重复的按阵法的阵位顺序、再按职业自动摆）。
 ## levels 是我方每人的等级（和 team 对应，统领、好汉各自的等级）；没给的人用 hero_level。
+## 撤退失手了几次，和最近一次失手的事件（给画面播）
+var flee_fails := 0
+var flee_events: Array[Dictionary] = []
+
+
 func _init(p_stage: StageData, team: Array[UnitData], hero_level: int, p_combos: Array[ComboData], seed_value: int = -1, formation: StringName = &"", placement: Array = [], levels: Array = []) -> void:
 	stage = p_stage
 	combos = p_combos
@@ -429,9 +434,36 @@ func start_next_turn() -> Array[Dictionary]:
 		_emit("info", actor, "眩晕", "%s 被眩晕，跳过本回合" % actor.display_name())
 		_finish_turn(actor)
 		return _events
+	if actor.lost_turns > 0:
+		actor.lost_turns -= 1
+		_emit("info", actor, "乱", "%s 乱了阵脚，错过这次出手" % actor.display_name())
+		_finish_turn(actor)
+		return _events
 	current = actor
 	_emit("turn", actor, "", "")
 	return _events
+
+
+## 轮到的人带着全队撤退（成算见 Flee）。走脱了返回 true，这一仗由画面收场（result 仍是 ONGOING）；
+## 没走脱：这次出手没了，其余活着的人（召唤物除外）各错过下一次出手。事件放在 flee_events。
+func flee() -> bool:
+	_events = []
+	flee_events = []
+	var actor := current
+	if actor == null or actor.side != BattleUnit.Side.PLAYER:
+		return false
+	if rng.randf() < Flee.chance(flee_fails):
+		return true
+	flee_fails += 1
+	current = null
+	_emit("info", actor, "没走脱", "没能走脱，全队乱了阵脚")
+	for u in alive(BattleUnit.Side.PLAYER):
+		if u != actor and not u.is_summon():
+			u.lost_turns += 1
+	_extra_action = false
+	_finish_turn(actor)
+	flee_events = _events
+	return false
 
 
 ## cell 只给 MOVE（补位）用：走到哪一格。
