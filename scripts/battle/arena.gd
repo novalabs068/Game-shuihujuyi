@@ -33,6 +33,11 @@ static func best() -> int:
 	return int(GameState.record.get("arena", 0))
 
 
+## 下一关现在让不让打（擂台、高关都按境界开，见 Unlocks）。
+static func next_open() -> bool:
+	return GameState.unlocked(Unlocks.ARENA_HIGH if best() + 1 >= Unlocks.ARENA_HIGH_FROM else Unlocks.ARENA)
+
+
 ## 第 n 关（从 1 数）的战斗。
 static func stage(n: int) -> StageData:
 	var spec: Array = ROUNDS[n - 1]

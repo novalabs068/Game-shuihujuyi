@@ -51,7 +51,7 @@ static func sources() -> Array[Dictionary]:
 			out.append({"kind": "列传", "text": "%s列传·%s" % [GameDB.hero(story.hero).display_name, story.title], "detail": "在%s" % map.location(story.location).display_name, "gain": "%d 枚" % story.tokens, "location": story.location, "level": story.recommended_level})
 	# 擂台：下一个给聚义令的关
 	for n: int in Arena.FIRST_TOKENS:
-		if n > Arena.best():
+		if n > Arena.best() and Arena.next_open():
 			out.append({"kind": "擂台", "text": "擂台第 %d 关首胜" % n, "detail": "东京街市的擂台", "gain": "%d 枚" % Arena.FIRST_TOKENS[n], "location": &"dongjing", "level": Arena.stage(n).enemy_level})
 			break
 	# 小悬赏：能一直做

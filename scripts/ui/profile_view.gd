@@ -300,6 +300,8 @@ func _add_realm(right: VBoxContainer) -> void:
 	elif rank == 1:
 		talent_text += "（%s强化）" % Renown.realm_name(Renown.TALENT_ENHANCE_REALM)
 	right.add_child(_line("天赋", talent_text))
+	if not GameState.unlocked(Unlocks.COMMAND):
+		return
 	var cmd_row := HBoxContainer.new()
 	cmd_row.add_theme_constant_override("separation", 10)
 	right.add_child(cmd_row)
@@ -309,7 +311,7 @@ func _add_realm(right: VBoxContainer) -> void:
 	cmd_row.add_child(head)
 	var chosen := GameState.battle_command()
 	for id: StringName in Commands.ALL:
-		var unlocked := realm >= Commands.unlock_realm(id)
+		var unlocked := id in GameState.commands_at(realm)
 		# 带着的号令是一方朱印，没带的是铜扣，没解锁的褪色
 		var b := UiKit.seal_button(Commands.display_name(id), 66, 21) if id == chosen else UiKit.copper_button(Commands.display_name(id), 66, 21)
 		b.disabled = not unlocked

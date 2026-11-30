@@ -8,7 +8,7 @@ const SAVE_VERSION := 2
 ## 队伍是统领（主角）+ 最多这么多位好汉，四人一起上场
 const MAX_HEROES := 3
 ## 新开局送的聚义令，够两次五连
-const STARTING_TOKENS := 10
+const STARTING_TOKENS := 0
 const DEFAULT_MAP := "ch1"
 const PROTAGONIST_ID := &"protagonist"
 const GENDER_MALE := &"male"
@@ -135,6 +135,8 @@ func sworn(id: StringName) -> bool:
 
 
 func can_swear(id: StringName) -> bool:
+	if not unlocked(Unlocks.SWEAR):
+		return false
 	return owns(id) and not sworn(id) and Bonds.level(bond_of(id)) >= Bonds.SWEAR_LEVEL
 
 
@@ -241,7 +243,7 @@ func set_formation(id: StringName) -> void:
 
 ## 现在出战用的阵法（选的那个没解锁就用默认的）。
 func current_formation() -> StringName:
-	return formation if formation_unlocked(formation) else Formations.DEFAULT
+	return formation if unlocked(Unlocks.FORMATION) and formation_unlocked(formation) else Formations.DEFAULT
 
 
 # --- 技能书 ---
@@ -301,7 +303,8 @@ func add_bond(id: StringName, points: int) -> String:
 	var before := Bonds.level(bond_of(id))
 	bonds[id] = bond_of(id) + points
 	var after := Bonds.level(bond_of(id))
-	if after == before:
+	# 羁绊还没开：点数照攒，不提示
+	if after == before or not unlocked(Unlocks.BOND):
 		return ""
 	return "与%s的羁绊升到了「%s」" % [GameDB.hero(id).display_name, Bonds.NAMES[after]]
 
@@ -316,6 +319,9 @@ func new_game(p_name: String, origin: OriginData, p_gender: StringName = GENDER_
 	tokens = STARTING_TOKENS
 	_learn_origin_martial()
 	set_flag("tut_on")
+	# 开局先打一仗，赢了才给聚义令（见 Opening）
+	set_flag(Opening.FLAG_ON)
+	set_flag(Unlocks.FLAG)
 	_protagonist = null
 	save_game()
 
@@ -414,6 +420,11 @@ func renown() -> int:
 	})
 
 
+## 这样功能开了没有（新档按境界开，旧档全开，见 Unlocks）。
+func unlocked(feature: StringName) -> bool:
+	return Unlocks.open(feature, realm, has_flag(Unlocks.FLAG))
+
+
 ## 名望够了，可以去纳下一阶的投名状。
 func can_try_trial() -> bool:
 	return Renown.can_try(realm, renown())
@@ -430,23 +441,39 @@ func pass_trial(n: int) -> String:
 		parts.append("领悟统领天赋「%s」" % Renown.role_talent(protagonist_role()).display_name)
 	elif n == Renown.TALENT_ENHANCE_REALM:
 		parts.append("统领天赋「%s」强化" % Renown.role_talent(protagonist_role()).display_name)
-	for id in Commands.unlocked(n):
-		if Commands.unlock_realm(id) == n:
+	# 号令在新档里第三阶才开，之前阶数的号令到那时一起报
+	var had := commands_at(n - 1)
+	for id in commands_at(n):
+		if not id in had:
 			parts.append("学会号令「%s」" % Commands.display_name(id))
+	if has_flag(Unlocks.FLAG) and Unlocks.announce(n) != "":
+		parts.append(Unlocks.announce(n))
+	# 名器开了：早就达成的一起发
+	var mingqi := claim_mingqi()
+	if mingqi != "":
+		parts.append(mingqi)
 	save_game()
 	return "　".join(parts)
 
 
+## 第 r 阶境界能用的号令（新档要等号令开了才有）。
+func commands_at(r: int) -> Array[StringName]:
+	if not Unlocks.open(Unlocks.COMMAND, r, has_flag(Unlocks.FLAG)):
+		var none: Array[StringName] = []
+		return none
+	return Commands.unlocked(r)
+
+
 ## 这一仗带哪个号令：选过且已解锁的就用它，否则带最后解锁的那个；还没解锁返回空。
 func battle_command() -> StringName:
-	var list := Commands.unlocked(realm)
+	var list := commands_at(realm)
 	if list.is_empty():
 		return &""
 	return command if command in list else list.back()
 
 
 func set_command(id: StringName) -> void:
-	if id in Commands.unlocked(realm):
+	if id in commands_at(realm):
 		command = id
 		save_game()
 
@@ -465,8 +492,8 @@ func owns(id: StringName) -> bool:
 
 
 ## 用聚义令招募 count 次（1 或 Gacha.MULTI）。返回每一抽的结果 [{hero, is_new}]；聚义令不够时返回空。
-## 队伍没满时，新招到的好汉按品级从高到低自动补进去；第一次五连保证出一个甲（旗子沿用旧名 first_ten_pull，旧存档抽过十连的不再送）。
-func recruit(count: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
+## 队伍没满时，新招到的好汉按品级从高到低自动补进去；第一次五连保证出一个甲，pick 非空时就是这一位（四选一，见 StarterPick；旗子沿用旧名 first_ten_pull，旧存档抽过十连的不再送）。
+func recruit(count: int, rng: RandomNumberGenerator, pick: StringName = &"") -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
 	if tokens < count:
 		return results
@@ -475,6 +502,8 @@ func recruit(count: int, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	if count >= Gacha.MULTI:
 		set_flag("first_ten_pull")
 	var outcome := Gacha.pull(GameDB.heroes, count, pulls_since_jia, rng, first_ten)
+	if first_ten and pick != &"":
+		Gacha.put_pick(outcome["heroes"], GameDB.hero(pick))
 	pulls_since_jia = outcome["pulls_since_jia"]
 	var drawn: Array[UnitData] = []
 	drawn.assign(outcome["heroes"])
@@ -507,6 +536,8 @@ func souls_of(id: StringName) -> int:
 
 
 func can_star_up(hero: UnitData) -> bool:
+	if not unlocked(Unlocks.STAR):
+		return false
 	var star := star_of(hero.id)
 	return owns(hero.id) and star < Stars.max_stars(hero) and souls_of(hero.id) >= Stars.cost(star)
 
@@ -742,6 +773,8 @@ func martial_cap() -> int:
 
 
 func can_train(id: StringName) -> bool:
+	if not unlocked(Unlocks.TRAIN):
+		return false
 	var lv := martial_level(id)
 	return id in martials and lv < martial_cap() and xiuwei >= MartialData.level_cost(lv)
 
@@ -908,6 +941,8 @@ func story_progress(hero_id: StringName) -> Array[int]:
 ## 每件只发一次（标记 mingqi_<id>）。返回提示，没有新的返回空。
 func claim_mingqi() -> String:
 	var parts := PackedStringArray()
+	if not unlocked(Unlocks.MINGQI):
+		return ""
 	for e: EquipData in GameDB.equipment.values():
 		if e.quality != EquipData.Quality.MING or e.source == "" or has_flag("mingqi_" + String(e.id)):
 			continue
@@ -1305,7 +1340,8 @@ func tutorial_step() -> int:
 		return 1
 	if team_ids.size() <= 1:
 		return 2
-	if record["wins"] == 0:
+	# 开局小仗不算这一步的「打一仗」
+	if record["wins"] <= (1 if has_flag(Opening.FLAG_DONE) else 0):
 		return 3
 	if not has_flag("tut_heroes"):
 		return 4

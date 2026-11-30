@@ -452,7 +452,7 @@ chests = Array[ExtResource("3_0saps")]([SubResource("Resource_8p0n8"), SubResour
 region = &"dongjing"
 roam_spots = Array[Vector2i]([Vector2i(40, 44), Vector2i(47, 45), Vector2i(36, 52), Vector2i(47, 52), Vector2i(61, 48), Vector2i(74, 51), Vector2i(79, 34), Vector2i(64, 34), Vector2i(78, 72), Vector2i(94, 8), Vector2i(82, 15), Vector2i(54, 10), Vector2i(89, 34), Vector2i(2, 14), Vector2i(30, 10), Vector2i(89, 46), Vector2i(106, 18), Vector2i(68, 61), Vector2i(6, 50), Vector2i(31, 71), Vector2i(18, 25), Vector2i(15, 41), Vector2i(12, 11)])
 roam_groups = Array[ExtResource("30_kd10j")]([ExtResource("31_3iqnh"), ExtResource("32_1t6yh"), ExtResource("33_ky2xd"), ExtResource("34_croi7")])
-roam_bonus = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 8, 10, 8, 7, 7, 12, 8, 7, 11, 6, 10, 8, 9, 9, 10])
+roam_bonus = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 4, 5, 4, 3, 3, 6, 4, 3, 5, 3, 5, 4, 4, 4, 5])
 doors = Dictionary[Vector2i, String]({
 Vector2i(0, 19): "road_weizhou_dongjing",
 Vector2i(0, 20): "road_weizhou_dongjing",
