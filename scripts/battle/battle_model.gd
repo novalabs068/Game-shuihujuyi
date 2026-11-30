@@ -735,6 +735,7 @@ func _do_skill(actor: BattleUnit, wanted: BattleUnit, skill: SkillData = null) -
 		actor.skill_cooldown_total = actor.skill_cooldown
 	_emit("skill", actor, s.display_name, "%s 使用「%s」" % [actor.display_name(), s.display_name])
 	# 给画面用：这一招的范围、是不是蓄满的大招、砸哪几格
+	_events.back()["skill"] = s
 	_events.back()["area"] = s.effective_area()
 	_events.back()["charged"] = _charge_mult > 1.0
 	_events.back()["cells"] = cells.duplicate()
