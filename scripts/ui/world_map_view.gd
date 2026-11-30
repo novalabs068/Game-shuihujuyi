@@ -416,7 +416,7 @@ func _show_panel(loc: LocationData) -> void:
 		for story in GameDB.stories:
 			if story.location == loc.id and GameState.story_available(story):
 				_panel_buttons.add_child(UiKit.label("%s列传·%s（到了那里才能开始）" % [GameDB.hero(story.hero).display_name, story.title], 17, UiKit.CINNABAR))
-		if GameState.has_flag("visited_" + String(loc.id)):
+		if GameState.has_flag("visited_" + String(loc.id)) and GameState.unlocked(Unlocks.JIAMA):
 			var go := UiKit.button("使用甲马（%d）" % GameState.jiama, Vector2(200, 52), 22)
 			go.disabled = GameState.jiama <= 0
 			go.tooltip_text = "用一张甲马，直接到%s" % loc.display_name if GameState.jiama > 0 else "没有甲马：集市能买，招到戴宗后他每天写"

@@ -88,13 +88,15 @@ func _refresh() -> void:
 				GameState.sell_item(uid)
 				_refresh()))
 	else:
-		var wares := GameDB.equipment.values().filter(func(e: EquipData) -> bool: return e.quality == EquipData.Quality.FAN)
+		var wares := GameDB.equipment.values().filter(func(e: EquipData) -> bool: return e.quality == EquipData.Quality.FAN \
+			and GameState.unlocked(Unlocks.MOUNT if e.slot == EquipData.Slot.MOUNT else Unlocks.EQUIP))
 		wares.sort_custom(func(a: EquipData, b: EquipData) -> bool: return a.slot < b.slot)
 		# 甲马放最前面：每天限买几张
 		var left := GameState.jiama_shop_left()
-		_list.add_child(_jiama_row(left, GameState.silver >= Jiama.PRICE and left > 0, func() -> void:
-			GameState.buy_jiama()
-			_refresh()))
+		if GameState.unlocked(Unlocks.JIAMA):
+			_list.add_child(_jiama_row(left, GameState.silver >= Jiama.PRICE and left > 0, func() -> void:
+				GameState.buy_jiama()
+				_refresh()))
 		# 药紧跟着：受了伤最先要找的
 		for id: StringName in Vitality.MEDICINES:
 			var price := Vitality.medicine_price(id)

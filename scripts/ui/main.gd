@@ -238,7 +238,8 @@ func _finish_story(story: StoryData) -> void:
 		GameState.souls[story.hero] = GameState.souls_of(story.hero) + story.souls
 		parts.append("%s将魂 +%d" % [hero.display_name, story.souls])
 	var bond_up := GameState.add_bond(story.hero, Bonds.STORY_POINTS)
-	parts.append("与%s的羁绊 +%d" % [hero.display_name, Bonds.STORY_POINTS])
+	if GameState.unlocked(Unlocks.BOND):
+		parts.append("与%s的羁绊 +%d" % [hero.display_name, Bonds.STORY_POINTS])
 	if bond_up != "":
 		parts.append(bond_up)
 	var mingqi := GameState.claim_mingqi()

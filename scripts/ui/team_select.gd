@@ -174,6 +174,7 @@ func _build_board() -> Control:
 	forms.add_theme_constant_override("h_separation", 6)
 	forms.add_theme_constant_override("v_separation", 6)
 	box.add_child(forms)
+	forms.visible = GameState.unlocked(Unlocks.FORMATION)
 	for id: StringName in Formations.ALL:
 		var b := UiKit.tab_button(Formations.display_name(id), 19)
 		b.custom_minimum_size = Vector2(100, 36)

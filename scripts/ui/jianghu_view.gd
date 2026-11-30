@@ -266,7 +266,7 @@ static func todo_items() -> Array[Dictionary]:
 		var more := int(city.get("stock", 0))
 		out.append({"kind": "城中悬赏", "text": "%s：%s" % [name_of.call(region), OddJobs.describe(cjob)], "detail": "赏%s%s" % [CityJobs.reward_text(cjob), "，另有 ×%d" % more if more > 0 else ""], "location": region, "level": map.location(region).level_min})
 	# 擂台
-	if Arena.best() < Arena.round_count():
+	if Arena.best() < Arena.round_count() and Arena.next_open():
 		var next := Arena.best() + 1
 		out.append({"kind": "擂台", "text": "擂台第 %d 关" % next, "detail": "在东京街市，首胜赏%s" % Arena.first_reward_text(next), "location": &"dongjing", "level": Arena.stage(next).enemy_level})
 	# 初到：第一次去一个地点给聚义令（眼下所在的地方要离开再回来才算，不列出）

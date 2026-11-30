@@ -65,6 +65,7 @@ func _ready() -> void:
 	var books := UiKit.plaque_button("技能书", Vector2(140, 48), false, 24)
 	books.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	books.pressed.connect(_open_books)
+	books.visible = GameState.unlocked(Unlocks.BOOKS)
 	top.add_child(books)
 	var back := UiKit.back_button()
 	back.pressed.connect(func() -> void: back_requested.emit())
@@ -212,7 +213,7 @@ func _make_row(hero: UnitData) -> PanelContainer:
 
 
 func _refresh_list() -> void:
-	_yiqi_label.text = "义气 %d" % GameState.yiqi
+	_yiqi_label.text = "义气 %d" % GameState.yiqi if GameState.unlocked(Unlocks.STAR) else ""
 	for hero in _rows:
 		var row := _rows[hero]
 		var owned := _owned(hero)
@@ -288,7 +289,7 @@ func _show_detail() -> void:
 		var lv0 := GameState.level
 		info.add_child(_label("%d 级　生命 %d　攻击 %d　防御 %d　法抗 %d　速度 %d　敏捷 %d" % [lv0, _at(effective.base_hp, lv0), _at(effective.base_atk, lv0), _at(effective.base_def, lv0), _at(effective.res(), lv0), effective.base_spd, effective.agi()], 17))
 		info.add_child(_wrapped("主修「%s」第 %d 重：统领上阵放它的绝招%s" % [m.display_name, GameState.martial_level(m.id), "（外门武学，威力七成）" if m.role != hero.role else ""] if m != null else "还没有主修武学", GOLD_INK))
-		info.add_child(_wrapped("统领和好汉一起上场；统领倒下全队攻击 -%d%%。职业开局定下不变；换主修只换绝招，在「武学」里花修为修炼。境界、名望、号令在主角页。" % roundi(BattleModel.MORALE_LOSS * 100), DIM))
+		info.add_child(_wrapped("统领和好汉一起上场；统领倒下全队攻击 -%d%%。职业开局定下不变；换主修只换绝招%s。境界、名望%s在主角页。" % [roundi(BattleModel.MORALE_LOSS * 100), "，在「武学」里花修为修炼" if GameState.unlocked(Unlocks.TRAIN) else "", "、号令" if GameState.unlocked(Unlocks.COMMAND) else ""], DIM))
 	elif owned:
 		var lv := GameState.level_of(hero.id)
 		info.add_child(_label("%d 级　生命 %d　攻击 %d　防御 %d　法抗 %d　速度 %d　敏捷 %d" % [lv, _at(effective.base_hp, lv, effective), _at(effective.base_atk, lv, effective), _at(effective.base_def, lv, effective), _at(effective.res(), lv, effective), effective.base_spd, effective.agi()], 17))
@@ -302,7 +303,7 @@ func _show_detail() -> void:
 		var bonus := PackedStringArray()
 		if star > 1 and not protagonist:
 			bonus.append("勾玉：生命、攻击、防御、法抗 +%d%%" % roundi(Stars.STAT_BONUS * (star - 1) * 100))
-		if Bonds.level(GameState.bond_of(hero.id)) > 0 and not protagonist:
+		if Bonds.level(GameState.bond_of(hero.id)) > 0 and not protagonist and GameState.unlocked(Unlocks.BOND):
 			bonus.append("羁绊：+%d%%" % roundi(Bonds.STAT_BONUS * Bonds.level(GameState.bond_of(hero.id)) * 100))
 		if not effective.gear_effects.is_empty():
 			bonus.append("特效：" + "、".join(effective.gear_effects.map(func(e: StringName) -> String: return EquipData.EFFECTS[e][0])))
@@ -311,7 +312,7 @@ func _show_detail() -> void:
 	else:
 		info.add_child(_label("未招募", 26, DIM))
 
-	if owned and not protagonist:
+	if owned and not protagonist and GameState.unlocked(Unlocks.BOND):
 		info.add_child(_label("羁绊　%s　（带他打赢一场 +%d，打完他的一段列传 +%d）" % [Bonds.progress_text(GameState.bond_of(hero.id)), Bonds.BATTLE_POINTS, Bonds.STORY_POINTS], 17, GOLD_INK))
 	if not protagonist:
 		var progress := GameState.story_progress(hero.id)
@@ -348,7 +349,7 @@ func _show_detail() -> void:
 		talent.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		_detail.add_child(talent)
 	for e: EquipData in GameDB.equipment.values():
-		if e.quality == EquipData.Quality.MING and e.owner == hero.id:
+		if e.quality == EquipData.Quality.MING and e.owner == hero.id and GameState.unlocked(Unlocks.MINGQI):
 			var got := GameState.has_flag("mingqi_" + String(e.id))
 			var where := "已得到" if got else "出处：%s" % e.source_text
 			_detail.add_child(_label("%s「%s」：%s　%s" % [e.quality_name(), e.display_name, e.summary(), where], 17, UiKit.QUALITY_INK[EquipData.Quality.MING] if got else DIM))
@@ -357,7 +358,7 @@ func _show_detail() -> void:
 		_detail.add_child(_wrapped("秘籍《%s》%s" % [held.display_name, held.summary()], UiKit.QUALITY_INK[mini(held.quality, EquipData.Quality.MING)]))
 	if not protagonist:
 		var own_miji := GameDB.miji_of_hero(hero.id)
-		if own_miji != null:
+		if own_miji != null and GameState.unlocked(Unlocks.MIJI):
 			var taught := GameState.has_flag("miji_" + String(hero.id))
 			_detail.add_child(_wrapped("独门秘籍《%s》%s　%s" % [own_miji.display_name, own_miji.summary(), "已传授" if taught else "结义时传授"], GOLD_INK if taught else DIM))
 		for combo in GameDB.combos:
@@ -370,7 +371,7 @@ func _show_detail() -> void:
 			_detail.add_child(_wrapped("已结义　组合技「%s」：%s" % [sworn.display_name, sworn.description], GOLD_INK))
 		elif GameState.can_swear(hero.id):
 			_detail.add_child(_wrapped("羁绊已到「%s」，点下面的「结义」义结金兰，解锁「%s」：%s" % [Bonds.NAMES[Bonds.SWEAR_LEVEL], sworn.display_name, sworn.description], GOLD_INK))
-		elif owned:
+		elif owned and GameState.unlocked(Unlocks.SWEAR):
 			_detail.add_child(_wrapped("羁绊到「%s」后可以结义，解锁「%s」：%s" % [Bonds.NAMES[Bonds.SWEAR_LEVEL], sworn.display_name, sworn.description], DIM))
 
 
@@ -385,14 +386,16 @@ func _show_detail() -> void:
 		gear_row.add_theme_constant_override("v_separation", 8)
 		_bottom.add_child(gear_row)
 		for slot in EquipData.Slot.values():
-			gear_row.add_child(_slot_button(hero, slot))
-		gear_row.add_child(_scroll_button(hero))
+			if GameState.unlocked(Unlocks.MOUNT if slot == EquipData.Slot.MOUNT else Unlocks.EQUIP):
+				gear_row.add_child(_slot_button(hero, slot))
+		if GameState.unlocked(Unlocks.MIJI):
+			gear_row.add_child(_scroll_button(hero))
 	if protagonist:
 		return
 
 	var souls := GameState.souls_of(hero.id)
 	if owned:
-		var need := "勾玉已全部点亮" if star >= Stars.max_stars(hero) else "点亮下一颗需要 %d" % Stars.cost(star)
+		var need := "攒着，境界到「%s」就能升星" % Renown.realm_name(Unlocks.realm_of(Unlocks.STAR)) if not GameState.unlocked(Unlocks.STAR) else "勾玉已全部点亮" if star >= Stars.max_stars(hero) else "点亮下一颗需要 %d" % Stars.cost(star)
 		_bottom.add_child(_label("将魂 %d（%s）" % [souls, need], 20))
 	else:
 		_bottom.add_child(_label("将魂 %d / %d，攒够了就能直接招募" % [souls, Stars.RECRUIT_SOULS], 20))
@@ -407,6 +410,7 @@ func _show_detail() -> void:
 		up.pressed.connect(func() -> void:
 			if GameState.star_up(hero):
 				_done("%s 点亮了第 %d 颗勾玉！" % [hero.display_name, Stars.lit(GameState.star_of(hero.id))]))
+		up.visible = GameState.unlocked(Unlocks.STAR)
 		buttons.add_child(up)
 		buttons.add_child(_medicine_button(hero))
 		if GameState.can_swear(hero.id):
@@ -423,6 +427,8 @@ func _show_detail() -> void:
 			if GameState.recruit_with_souls(hero):
 				_done("%s 加入了！" % hero.display_name))
 		buttons.add_child(join)
+	if not GameState.unlocked(Unlocks.STAR):
+		return
 	var price := Stars.soul_price(hero) * SOUL_STEP
 	var buy := UiKit.button("义气 %d 换 %d 将魂" % [price, SOUL_STEP], Vector2(190, 56), 19)
 	buy.disabled = GameState.yiqi < price
@@ -597,12 +603,15 @@ func _open_martials() -> void:
 		var sk := m.skill_at(lv)
 		var outer := "（外门，威力七成）" if m.role != my_role else ""
 		info.add_child(_label("%s%s · 第 %d 重　「%s」%s" % [UiKit.ROLE_NAMES[m.role], outer, lv, sk.display_name if sk != null else "", _area_text(sk) if sk != null else ""], 17))
-		if lv < MartialData.MAX_LEVEL and lv >= GameState.martial_cap():
+		if not GameState.unlocked(Unlocks.TRAIN):
+			info.add_child(_label("境界到「%s」就能修炼" % Renown.realm_name(Unlocks.realm_of(Unlocks.TRAIN)), 16, DIM))
+		elif lv < MartialData.MAX_LEVEL and lv >= GameState.martial_cap():
 			info.add_child(_label("境界不够：升到下一阶境界才能接着修（主角页「投名状」）", 16, DIM))
 		elif lv < MartialData.MAX_LEVEL:
 			info.add_child(_label("修到第 %d 重：%s（修为 %d）" % [lv + 1, MartialData.level_text(lv + 1), MartialData.level_cost(lv)], 16, GOLD_INK))
 		var train := UiKit.button("修炼", Vector2(90, 46), 20)
 		train.disabled = not GameState.can_train(id)
+		train.visible = GameState.unlocked(Unlocks.TRAIN)
 		train.pressed.connect(func() -> void:
 			if GameState.train_martial(id):
 				close.call()

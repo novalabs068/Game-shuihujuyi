@@ -64,6 +64,7 @@ func _initialize() -> void:
 		"test_bounties_and_events_data",
 		"test_gacha",
 		"test_flee",
+		"test_unlocks",
 		"test_starter_pick",
 		"test_quick_win",
 		"test_opening",
@@ -2397,6 +2398,19 @@ func test_quick_win() -> bool:
 	st.enemies[1].is_boss = false
 	st.enemies[1] = Encounters.make_elite(st.enemies[1], &"iron")
 	check(not QuickWin.can(st, 60), "有精英照常打")
+	return true
+
+
+## 境界开功能：新档按阶开，旧档全开，每阶都有新开的（终阶除外）。
+func test_unlocks() -> bool:
+	for f: StringName in Unlocks.FEATURES:
+		check(Unlocks.open(f, 0, false), "旧档全开：%s" % f)
+		check(not Unlocks.open(f, 0, true), "新档无名时没开：%s" % f)
+		check(Unlocks.open(f, Unlocks.realm_of(f), true), "到阶就开：%s" % f)
+		check(not Unlocks.open(f, Unlocks.realm_of(f) - 1, true), "差一阶不开：%s" % f)
+	for r in range(1, 5):
+		check(Unlocks.announce(r) != "", "第 %d 阶有新开的" % r)
+	check_eq(Unlocks.announce(1), "新开：装备、升星、甲马", "初露锋芒")
 	return true
 
 

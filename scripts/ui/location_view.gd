@@ -695,7 +695,7 @@ const GUIDE_TEXTS := {
 	1: "新手引导 1/5：点右上角「招募」，用刚得的聚义令来两次五连，招几位好汉。",
 	2: "新手引导 2/5：点「编队」，挑 3 位好汉，和你一起上阵。",
 	3: "新手引导 3/5：去打一仗。点地面走动，碰到游荡的小怪就开打；走到地图边上的路口，就能上路去别的地方。",
-	4: "新手引导 4/5：打赢了！点「好汉」看看：重复抽到的好汉会变成将魂，攒够了点亮勾玉；还能换装备、看天赋和组合技。",
+	4: "新手引导 4/5：打赢了！点「好汉」看看每个人的绝招和组合技。扬了名、升了境界，装备、升星这些会一样样开。",
 	5: "新手引导 5/5：点「江湖榜」，里面列着眼下能做的事：悬赏、列传、宝箱、没去过的地方。看完之后，江湖就随你闯了！",
 }
 
@@ -1487,6 +1487,8 @@ func _talk(npc: NpcData) -> void:
 			market.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			await market.closed
 			market.queue_free()
+		&"arena" when not GameState.unlocked(Unlocks.ARENA):
+			_flash("擂台只请有名号的人：境界到「%s」再来" % Renown.realm_name(Unlocks.realm_of(Unlocks.ARENA)))
 		&"arena":
 			var arena := ArenaPanel.new()
 			add_child(arena)

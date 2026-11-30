@@ -61,6 +61,9 @@ func _ready() -> void:
 		var button: Button
 		if n <= best:
 			button = UiKit.button("再打", Vector2(110, 44), 20)
+		elif n >= Unlocks.ARENA_HIGH_FROM and not GameState.unlocked(Unlocks.ARENA_HIGH):
+			button = UiKit.button("%s可打" % Renown.realm_name(Unlocks.realm_of(Unlocks.ARENA_HIGH)), Vector2(150, 44), 17)
+			button.disabled = true
 		elif n == best + 1:
 			button = UiKit.button("挑战", Vector2(110, 44), 20)
 		else:
