@@ -4590,7 +4590,7 @@
     },
     {
       "id": "map-jianghu",
-      "role": "江湖大地图（空底图 + 69 处小景拼合后切成 3×3 块和一张缩小的整图；46 处没画的小景拿现成的顶替）",
+      "role": "江湖大地图（空底图 + 69 处小景拼合后切成 3×3 块和一张缩小的整图）",
       "path": "art/maps/jianghu/",
       "status": "prototype",
       "technical": {
