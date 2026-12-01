@@ -100,6 +100,21 @@ func alert(on: bool) -> void:
 	_alert.visible = on
 
 
+## 头顶一直挂一个字的记号（等着讲列传的好汉用）。
+func mark(text: String, p_color: Color) -> void:
+	var tag := Label.new()
+	tag.text = text
+	tag.add_theme_font_override("font", UiKit.cjk_font())
+	tag.add_theme_font_size_override("font_size", 22)
+	tag.add_theme_color_override("font_color", p_color)
+	tag.add_theme_constant_override("outline_size", 8)
+	tag.add_theme_color_override("font_outline_color", Color.BLACK)
+	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tag.size = Vector2(60, 30)
+	tag.position = Vector2(-30, -(sprite.get_height() * sprite_scale if sprite != null else LIFT + RADIUS) - 34)
+	add_child(tag)
+
+
 func _is_character() -> bool:
 	return sprite != null and sprite_scale == CHARACTER_SCALE
 

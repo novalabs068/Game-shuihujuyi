@@ -17,6 +17,8 @@ signal recruit_requested
 signal jianghu_requested
 ## 左下「行囊」：看身上带的东西
 signal bag_requested
+## 和等在场景里的好汉说话，要看他的列传
+signal story_requested(story: StoryData)
 
 ## 像素瓦片放大倍数：16 像素的瓦片在画面上是 48 像素一格
 const PIXEL_SCALE := 3
@@ -72,6 +74,8 @@ const REED_CHANCE := 0.12
 const LOESS_REGIONS: Array[StringName] = [&"huangnigang", &"shizipo"]
 const PROP_DIR := "res://art/pixel/props/"
 const CAMERA_FOLLOW := 8.0
+## 等着讲列传的好汉，名字和头顶记号的金色
+const STORY_GOLD := Color("ffe08a")
 
 var scene_data: SceneData
 ## 进场景时先提示一句，比如支线战斗打赢后的结果
@@ -86,6 +90,8 @@ var _actors: Node2D
 var _gates: Array[Sprite2D] = []
 var _player: MapActor
 var _npc_at: Dictionary[Vector2i, NpcData] = {}
+## 等着讲列传的好汉站的格子
+var _story_at: Dictionary[Vector2i, StoryData] = {}
 var _chest_at: Dictionary[Vector2i, ChestData] = {}
 var _chest_actors: Dictionary[Vector2i, MapActor] = {}
 var _astar := AStarGrid2D.new()
@@ -496,7 +502,11 @@ func _spawn_objects() -> void:
 		if prop.texture.resource_path.ends_with("city_gate.png"):
 			_gates.append(sprite)
 	_add_door_signs()
+	var stories := _stories_here()
 	for npc in scene_data.npcs:
+		# 等着讲列传的好汉另外站（见 _spawn_stories），平常那个不重复出现
+		if npc.unit != null and stories.any(func(s: StoryData) -> bool: return s.hero == npc.unit.id):
+			continue
 		# 已经随行的好汉不再站在场景里
 		if npc.unit != null and npc.unit.id in GameState.team_ids:
 			continue
@@ -522,6 +532,7 @@ func _spawn_objects() -> void:
 		_chest_at[chest.cell] = chest
 		_chest_actors[chest.cell] = actor
 		_astar.set_point_solid(chest.cell, true)
+	_spawn_stories(stories)
 	var me := GameState.protagonist()
 	_player = MapActor.new()
 	_player.sprite = me.map_sprite if me != null else null
@@ -537,6 +548,37 @@ func _spawn_objects() -> void:
 	GameState.pending_roamer = []
 	_actors.add_child(_player)
 	_spawn_roamers(memory["cleared"])
+
+
+## 这张场景里现在能看的列传。
+func _stories_here() -> Array[StoryData]:
+	return GameDB.stories.filter(func(s: StoryData) -> bool: return s.scene == scene_data.id and GameState.story_available(s))
+
+
+## 能看的列传：好汉站在场景里等着（在不在队里都站），名字写金色、头上有记号，和他说话就开始。
+func _spawn_stories(stories: Array[StoryData]) -> void:
+	var back: Variant = GameState.scene_state(scene_data.id)["cell"]
+	var player_cell: Vector2i = back if back != null else scene_data.spawn_cell
+	for story in stories:
+		var hero := GameDB.hero(story.hero)
+		var cell := story.cell
+		# 主角正好站在这一格（比如刚在这里招到人）：好汉站到旁边
+		if cell == player_cell:
+			for d: Vector2i in EDGE_SIDES:
+				if _astar.is_in_boundsv(cell + d) and not _astar.is_point_solid(cell + d):
+					cell += d
+					break
+		var actor := MapActor.new()
+		actor.sprite = hero.map_sprite
+		actor.sprite_scale = MapActor.CHARACTER_SCALE
+		actor.setup(hero.face, hero.display_name.right(1), Color("6b4f8a"), hero.display_name + "·列传")
+		actor.caption_color = STORY_GOLD
+		actor.position = _feet(cell)
+		actor.facing_left = true
+		_actors.add_child(actor)
+		actor.mark("列", STORY_GOLD)
+		_story_at[cell] = story
+		_astar.set_point_solid(cell, true)
 
 
 ## 都城的城墙（地形 M）：横墙一段一张正面图，跟人物一起按前后排；竖墙从上往下看是走道，
@@ -837,7 +879,7 @@ func _build_track() -> void:
 	v.add_child(more)
 
 
-## 小地图：一格画成 MINI_CELL 见方的色块，以主角为中心；朱点是自己，墨点是小怪，石青点是人物。
+## 小地图：一格画成 MINI_CELL 见方的色块，以主角为中心；朱点是自己，墨点是小怪，石青点是人物，金点是等着讲列传的好汉。
 const MINI_SIZE := 150.0
 const MINI_CELL := 5.0
 const MINI_COLORS := {
@@ -917,6 +959,9 @@ func _draw_minimap() -> void:
 			_minimap.draw_rect(Rect2(c + Vector2(dx, dy) * MINI_CELL - offset, Vector2(MINI_CELL, MINI_CELL)), color)
 	for cell in _npc_at:
 		_minimap.draw_circle(c + (Vector2(cell) + Vector2(0.5, 0.5) - here) * MINI_CELL, 3.0, UiKit.INDIGO)
+	for cell in _story_at:
+		_minimap.draw_circle(c + (Vector2(cell) + Vector2(0.5, 0.5) - here) * MINI_CELL, 4.5, Color("1f1712"))
+		_minimap.draw_circle(c + (Vector2(cell) + Vector2(0.5, 0.5) - here) * MINI_CELL, 3.4, UiKit.GOLD)
 	for r in _roamers:
 		if r.actor.visible:
 			_minimap.draw_circle(c + (r.actor.position - _player.position) / _tile * MINI_CELL, 3.2, Color("1f1712"))
@@ -976,6 +1021,8 @@ func _gui_input(event: InputEvent) -> void:
 	var cell := _cell_at(click.position - _world.position)
 	if _npc_at.has(cell):
 		_approach(cell, _talk.bind(_npc_at[cell]))
+	elif _story_at.has(cell):
+		_approach(cell, _meet.bind(_story_at[cell]))
 	elif _chest_at.has(cell):
 		_approach(cell, _open_chest.bind(_chest_at[cell]))
 	elif _gate_target(click.position - _world.position) != Grid.NONE:
@@ -1532,6 +1579,27 @@ func _talk(npc: NpcData) -> void:
 				GameState.scene_state(scene_data.id)["cell"] = _cell_at(_player.position)
 				battle_requested.emit(b.stage, b.battle_bonus())
 				return
+	_busy = false
+
+
+## 遇到等着讲列传的好汉：问一句要不要现在看，答应了才开始。
+func _meet(story: StoryData) -> void:
+	_busy = true
+	var hero := GameDB.hero(story.hero)
+	var ask := EventData.new()
+	ask.title = "%s列传·%s" % [hero.display_name, story.title]
+	ask.text = "%s在这里等你，有一段故事要与你同走。\n推荐 %d 级（你现在 %d 级）" % [hero.display_name, story.recommended_level, GameState.level]
+	var yes := EventChoice.new()
+	yes.label = "随他去"
+	var later := EventChoice.new()
+	later.label = "改日再来"
+	ask.choices = [yes, later]
+	var picked := await _event_panel.ask(ask)
+	_event_panel.close()
+	if picked == yes:
+		_remember()
+		story_requested.emit(story)
+		return
 	_busy = false
 
 
