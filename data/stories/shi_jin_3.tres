@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_data.gd" id="2_s"]
+
+[resource]
+script = ExtResource("2_s")
+id = &"shi_jin_3"
+hero = &"shi_jin"
+order = 3
+title = "赤松林"
+location = &"yezhulin"
+recommended_level = 34
+with_heroes = Array[StringName]([&"lu_zhishen"])
+read_after = &"lu_zhishen_3"
+script_path = "res://data/stories/shi_jin/3_chi_song_lin.txt"
+tokens = 4
+silver = 60
+souls = 10

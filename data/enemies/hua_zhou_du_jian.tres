@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/portraits/qin_bing.png" id="t0"]
+[ext_resource type="Texture2D" path="res://art/busts/qin_bing.png" id="t1"]
+[ext_resource type="Texture2D" path="res://art/faces/qin_bing.png" id="t2"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/qin_bing.png" id="t3"]
+[ext_resource type="Texture2D" path="res://art/pixel/battle/qin_bing.png" id="t4"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="s"]
+
+[sub_resource type="Resource" id="sk"]
+script = ExtResource("s")
+display_name = "破阵枪"
+description = "单体 180% 伤害，无视防御。"
+effect = 11
+power = 1.8
+cooldown = 4
+
+[resource]
+script = ExtResource("u")
+id = &"hua_zhou_du_jian"
+display_name = "华州兵马都监"
+nickname = "Boss"
+role = 0
+base_hp = 900
+base_atk = 134
+base_def = 30
+portrait = ExtResource("t0")
+bust = ExtResource("t1")
+face = ExtResource("t2")
+map_sprite = ExtResource("t3")
+battle_sprite = ExtResource("t4")
+skill = SubResource("sk")
+is_boss = true
+enrage_name = "恼羞成怒"
+enrage_atk_bonus = 0.5

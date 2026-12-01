@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit"]
+[ext_resource type="Resource" path="res://data/enemies/guan_bing_gong_shou.tres" id="2_e0"]
+[ext_resource type="Resource" path="res://data/enemies/hua_yin_du_tou.tres" id="2_e1"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="3_stage"]
+
+[resource]
+script = ExtResource("3_stage")
+id = "shi_jin_zhong_qiu"
+title = "史家庄中秋夜"
+enemies = Array[ExtResource("1_unit")]([ExtResource("2_e0"), ExtResource("2_e1"), ExtResource("2_e0")])
+enemy_level = 27
+recommended_level = 27
+enemy_power = 0.87

@@ -7,7 +7,7 @@ const EQUIP := {
 	&"ba_leng_shui_mo_bian": "bang", &"bin_tie_lian_huan_jian": "bang",
 	&"bai_la_qiang": "qiang", &"mo_tian_chang_qiang": "qiang", &"zhang_ba_she_mao": "qiang",
 	&"po_zhen_tie_zhui": "qiang", &"shuai_zi_da_qi": "qiang", &"ye_xing_gou_suo": "lian", &"xing_dou_shuang_lian": "lian",
-	&"shao_hua_san_jian_dao": "qiang", &"da_hu_qiang_bang": "bang", &"shan_dian_duan_bang": "bang", &"cai_yuan_tie_chu": "bang",
+	&"shao_hua_san_jian_dao": "bang", &"da_hu_qiang_bang": "bang", &"shan_dian_duan_bang": "bang", &"cai_yuan_tie_chu": "bang",
 	&"huang_ni_gang_jiu_dan": "bang", &"pi_li_lang_ya_bang": "chui", &"liu_xing_tong_chui": "chui", &"jin_lun_pao": "chui",
 	&"hei_xuan_feng_shuang_fu": "fu", &"chuan_yang_diao_gong": "gong", &"hao_ling_xiang_jian": "gong",
 	&"qing_feng_jian": "jian", &"song_wen_gu_tong_jian": "jian",

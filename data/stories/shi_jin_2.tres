@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_data.gd" id="2_s"]
+
+[resource]
+script = ExtResource("2_s")
+id = &"shi_jin_2"
+hero = &"shi_jin"
+order = 2
+title = "火烧史家庄"
+location = &"weizhou"
+recommended_level = 27
+script_path = "res://data/stories/shi_jin/2_shao_hua.txt"
+tokens = 3
+silver = 50
+souls = 10
