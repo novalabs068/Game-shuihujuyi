@@ -113,9 +113,9 @@ door_arrivals = Dictionary[Vector2i, Vector2i]({
 Vector2i(0, 22): Vector2i(74, 76),
 Vector2i(0, 23): Vector2i(74, 76),
 Vector2i(0, 24): Vector2i(74, 76),
-Vector2i(134, 26): Vector2i(37, 3),
-Vector2i(134, 27): Vector2i(37, 3),
-Vector2i(134, 28): Vector2i(37, 3)
+Vector2i(134, 26): Vector2i(3, 36),
+Vector2i(134, 27): Vector2i(3, 36),
+Vector2i(134, 28): Vector2i(3, 36)
 })
 music = &"jiaoye"
 battle_bg = &"liangshan"

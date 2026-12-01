@@ -111,9 +111,9 @@ Vector2i(105, 31): "shizipo",
 Vector2i(105, 32): "shizipo"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
-Vector2i(0, 28): Vector2i(38, 76),
-Vector2i(0, 29): Vector2i(38, 76),
-Vector2i(0, 30): Vector2i(38, 76),
+Vector2i(0, 28): Vector2i(108, 59),
+Vector2i(0, 29): Vector2i(108, 59),
+Vector2i(0, 30): Vector2i(108, 59),
 Vector2i(105, 30): Vector2i(73, 3),
 Vector2i(105, 31): Vector2i(73, 3),
 Vector2i(105, 32): Vector2i(73, 3)

@@ -292,20 +292,20 @@ roam_spots = Array[Vector2i]([Vector2i(46, 49), Vector2i(68, 49), Vector2i(55, 5
 roam_groups = Array[ExtResource("21_nn56r")]([ExtResource("22_7ljpb"), ExtResource("23_3px0h"), ExtResource("24_ytdab"), ExtResource("25_353km")])
 roam_bonus = Array[int]([0, 0, 0, 3, 3, 7, 7, 10, 10, 10, 9, 12, 7, 10, 10, 10, 9, 7, 8])
 doors = Dictionary[Vector2i, String]({
-Vector2i(37, 79): "road_weizhou_shizipo",
-Vector2i(38, 79): "road_weizhou_shizipo",
-Vector2i(39, 79): "road_weizhou_shizipo",
-Vector2i(111, 58): "road_weizhou_dongjing",
-Vector2i(111, 59): "road_weizhou_dongjing",
-Vector2i(111, 60): "road_weizhou_dongjing"
+Vector2i(37, 79): "road_weizhou_dongjing",
+Vector2i(38, 79): "road_weizhou_dongjing",
+Vector2i(39, 79): "road_weizhou_dongjing",
+Vector2i(111, 58): "road_weizhou_shizipo",
+Vector2i(111, 59): "road_weizhou_shizipo",
+Vector2i(111, 60): "road_weizhou_shizipo"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
-Vector2i(37, 79): Vector2i(3, 29),
-Vector2i(38, 79): Vector2i(3, 29),
-Vector2i(39, 79): Vector2i(3, 29),
-Vector2i(111, 58): Vector2i(3, 30),
-Vector2i(111, 59): Vector2i(3, 30),
-Vector2i(111, 60): Vector2i(3, 30)
+Vector2i(37, 79): Vector2i(3, 30),
+Vector2i(38, 79): Vector2i(3, 30),
+Vector2i(39, 79): Vector2i(3, 30),
+Vector2i(111, 58): Vector2i(3, 29),
+Vector2i(111, 59): Vector2i(3, 29),
+Vector2i(111, 60): Vector2i(3, 29)
 })
 overlays = Dictionary[String, Texture2D]({
 "=": ExtResource("9_qwwqm"),

@@ -6,6 +6,7 @@ extends SceneTree
 ##
 ## 原来的地点场景存在 tools/scene_cores/（每次都从它们重新生成，可以反复跑），生成结果写进 data/scenes/。
 ## 地形用噪声铺：树林、水塘、空地各成片；路口之间的土路按噪声弯弯曲曲；最后把走不到的空地填成树，
+## 注意：东京、渭州生成以后手调过（城门、城墙），大地图搬位置用的是 tools/world_move.gd（只改接路口、只生成新路），别整体重跑。
 ## 保证从出生点能走到每个路口、每个小怪、每个宝箱。同一个场景每次生成都一样（随机种子按场景 id 定）。
 
 const CORES := "res://tools/scene_cores/"
@@ -13,9 +14,10 @@ const OUT := "res://data/scenes/"
 ## 地点场景至少这么大（原来的城镇放在正中，四周至少留这么多野外）
 const LOCATION_SIZE := Vector2i(112, 80)
 const MIN_WILD := Vector2i(22, 18)
-## 野外路图的高度；宽度按大地图上这条路的长短算
+## 野外路图的高度；宽度按大地图上这条路的长短算（每 ROAD_PIXELS_PER_CELL 像素一格）
 const ROAD_HEIGHT := 46
-const ROAD_WIDTH_RANGE := Vector2i(84, 150)
+const ROAD_WIDTH_RANGE := Vector2i(100, 150)
+const ROAD_PIXELS_PER_CELL := 8.0
 ## 外圈一层树当围墙，路口在围墙上开口
 const BORDER := 2
 const GAP := 3
@@ -52,7 +54,7 @@ func _road_id(road: RoadData) -> String:
 
 func _plan_road(road: RoadData) -> void:
 	var rng := _rng(_road_id(road))
-	var w := clampi(int(road.length() / 3.2), ROAD_WIDTH_RANGE.x, ROAD_WIDTH_RANGE.y)
+	var w := clampi(int(road.length() / ROAD_PIXELS_PER_CELL), ROAD_WIDTH_RANGE.x, ROAD_WIDTH_RANGE.y)
 	road_plan[road] = {
 		"id": _road_id(road),
 		"size": Vector2i(w, ROAD_HEIGHT),

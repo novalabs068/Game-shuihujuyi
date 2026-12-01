@@ -249,17 +249,17 @@ doors = Dictionary[Vector2i, String]({
 Vector2i(0, 39): "road_yezhulin_cangzhou",
 Vector2i(0, 40): "road_yezhulin_cangzhou",
 Vector2i(0, 41): "road_yezhulin_cangzhou",
-Vector2i(62, 79): "road_cangzhou_liangshan",
-Vector2i(63, 79): "road_cangzhou_liangshan",
-Vector2i(64, 79): "road_cangzhou_liangshan"
+Vector2i(62, 79): "road_yanggu_cangzhou",
+Vector2i(63, 79): "road_yanggu_cangzhou",
+Vector2i(64, 79): "road_yanggu_cangzhou"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
 Vector2i(0, 39): Vector2i(146, 30),
 Vector2i(0, 40): Vector2i(146, 30),
 Vector2i(0, 41): Vector2i(146, 30),
-Vector2i(62, 79): Vector2i(3, 29),
-Vector2i(63, 79): Vector2i(3, 29),
-Vector2i(64, 79): Vector2i(3, 29)
+Vector2i(62, 79): Vector2i(146, 15),
+Vector2i(63, 79): Vector2i(146, 15),
+Vector2i(64, 79): Vector2i(146, 15)
 })
 music = &"jiaoye"
 overlays = Dictionary[String, Texture2D]({

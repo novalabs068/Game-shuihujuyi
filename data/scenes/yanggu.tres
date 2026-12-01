@@ -271,26 +271,26 @@ roam_spots = Array[Vector2i]([Vector2i(43, 43), Vector2i(63, 43), Vector2i(77, 4
 roam_groups = Array[ExtResource("19_mx25k")]([ExtResource("20_keksb"), ExtResource("21_n3owp"), ExtResource("22_hjd6q")])
 roam_bonus = Array[int]([0, 0, 3, 3, 3, 7, 7, 11, 9, 9, 11, 10, 9, 10, 8, 9, 8, 8])
 doors = Dictionary[Vector2i, String]({
-Vector2i(0, 30): "road_jingyanggang_yanggu",
-Vector2i(0, 31): "road_jingyanggang_yanggu",
-Vector2i(0, 32): "road_jingyanggang_yanggu",
-Vector2i(111, 16): "road_yanggu_liangshan",
-Vector2i(111, 17): "road_yanggu_liangshan",
-Vector2i(111, 18): "road_yanggu_liangshan",
-Vector2i(111, 43): "road_yanggu_erlongshan",
-Vector2i(111, 44): "road_yanggu_erlongshan",
-Vector2i(111, 45): "road_yanggu_erlongshan"
+Vector2i(0, 30): "road_dongjing_yanggu",
+Vector2i(0, 31): "road_dongjing_yanggu",
+Vector2i(0, 32): "road_dongjing_yanggu",
+Vector2i(111, 16): "road_yanggu_cangzhou",
+Vector2i(111, 17): "road_yanggu_cangzhou",
+Vector2i(111, 18): "road_yanggu_cangzhou",
+Vector2i(111, 43): "road_yanggu_jingyanggang",
+Vector2i(111, 44): "road_yanggu_jingyanggang",
+Vector2i(111, 45): "road_yanggu_jingyanggang"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
-Vector2i(0, 30): Vector2i(81, 15),
-Vector2i(0, 31): Vector2i(81, 15),
-Vector2i(0, 32): Vector2i(81, 15),
-Vector2i(111, 16): Vector2i(3, 20),
-Vector2i(111, 17): Vector2i(3, 20),
-Vector2i(111, 18): Vector2i(3, 20),
-Vector2i(111, 43): Vector2i(3, 20),
-Vector2i(111, 44): Vector2i(3, 20),
-Vector2i(111, 45): Vector2i(3, 20)
+Vector2i(0, 30): Vector2i(96, 18),
+Vector2i(0, 31): Vector2i(96, 18),
+Vector2i(0, 32): Vector2i(96, 18),
+Vector2i(111, 16): Vector2i(3, 17),
+Vector2i(111, 17): Vector2i(3, 17),
+Vector2i(111, 18): Vector2i(3, 17),
+Vector2i(111, 43): Vector2i(3, 28),
+Vector2i(111, 44): Vector2i(3, 28),
+Vector2i(111, 45): Vector2i(3, 28)
 })
 overlays = Dictionary[String, Texture2D]({
 "=": ExtResource("8_877a0"),
