@@ -913,14 +913,18 @@ func story_done(story: StoryData) -> bool:
 	return has_flag(story.flag())
 
 
-## 能玩的列传：招到了这位好汉、前一段打完了、这一段还没打。
+## 能玩的列传：招到了这位好汉、前一段打完了、这一段还没打；合传还要招到另外几位。
 func story_available(story: StoryData) -> bool:
-	if not owns(story.hero) or story_done(story):
-		return false
-	for s in GameDB.stories:
-		if s.hero == story.hero and s.order < story.order and not story_done(s):
-			return false
-	return true
+	return owns(story.hero) and not story_done(story) and story.reached(GameDB.stories, story_done) and story.missing_heroes(owns).is_empty()
+
+
+## 只差合传的另外几位好汉：返回还没招到的名字，别的情况返回空。
+func story_waiting_for(story: StoryData) -> PackedStringArray:
+	var names := PackedStringArray()
+	if owns(story.hero) and not story_done(story) and story.reached(GameDB.stories, story_done):
+		for id in story.missing_heroes(owns):
+			names.append(GameDB.hero(id).display_name)
+	return names
 
 
 ## 某位好汉的列传：[已完成段数, 总段数]

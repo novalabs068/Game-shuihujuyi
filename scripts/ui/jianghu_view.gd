@@ -229,6 +229,14 @@ func _go_button(location: StringName, min_size: Vector2, font_size: int) -> Butt
 	return go
 
 
+## 合传的提醒：建议先看的那一段还没看时说一声。
+static func _read_after_tip(story: StoryData) -> String:
+	for s in GameDB.stories:
+		if s.id == story.read_after and not GameState.story_done(s):
+			return "，建议先看%s列传·%s" % [GameDB.hero(s.hero).display_name, s.title]
+	return ""
+
+
 ## 现在能做的事，按种类排好：{kind, text, detail, location, level}。location 为空表示不用赶路。
 static func todo_items() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
@@ -237,10 +245,15 @@ static func todo_items() -> Array[Dictionary]:
 	var name_of := func(id: StringName) -> String: return map.location(id).display_name
 	# 列传：能玩的段，和还没招到人的列传
 	var teased: Array[StringName] = []
-	for story in GameDB.stories:
+	# 合传排在后面：要先看的那一段会排在它前头
+	var stories := GameDB.stories.filter(func(s: StoryData) -> bool: return not s.is_joint())
+	stories.append_array(GameDB.stories.filter(func(s: StoryData) -> bool: return s.is_joint()))
+	for story: StoryData in stories:
 		var hero := GameDB.hero(story.hero)
 		if GameState.story_available(story):
-			out.append({"kind": "列传", "text": "%s列传·%s" % [hero.display_name, story.title], "detail": "在%s" % name_of.call(story.location), "location": story.location, "level": story.recommended_level})
+			out.append({"kind": "列传", "text": "%s列传·%s" % [hero.display_name, story.title], "detail": "在%s" % name_of.call(story.location) + _read_after_tip(story), "location": story.location, "level": story.recommended_level})
+		elif not GameState.story_waiting_for(story).is_empty():
+			out.append({"kind": "列传", "text": "招到%s后，可以看%s列传·%s" % ["、".join(GameState.story_waiting_for(story)), hero.display_name, story.title], "detail": "合传：要有这几位好汉", "location": &"", "level": 0})
 		elif not GameState.owns(story.hero) and not story.hero in teased:
 			teased.append(story.hero)
 			var count := GameDB.stories.filter(func(s: StoryData) -> bool: return s.hero == story.hero).size()

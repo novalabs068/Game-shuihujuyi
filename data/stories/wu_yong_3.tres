@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_data.gd" id="2_s"]
+
+[resource]
+script = ExtResource("2_s")
+id = &"wu_yong_3"
+hero = &"wu_yong"
+order = 3
+title = "火烧石碣湖"
+location = &"liangshan"
+recommended_level = 50
+script_path = "res://data/stories/wu_yong/3_shi_jie_hu.txt"
+tokens = 4
+silver = 60
+souls = 10

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="MartialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/martial_data.gd" id="1_m"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+
+[sub_resource type="Resource" id="Resource_sk"]
+script = ExtResource("2_s")
+display_name = "七星连筹"
+description = "连锁：一计接一计，在敌阵里连跳 3 次，第一下 100% 法术伤害，每跳打七五折；中计的人计穷 1 回合，放不了绝招和组合技。"
+effect = 21
+power = 1.0
+turns = 1
+area = 3
+cooldown = 4
+
+[resource]
+script = ExtResource("1_m")
+id = &"qi_xing_lian_chou"
+display_name = "七星连筹"
+flavor = "吴用平生所学写成的一卷书：七步连环，每一步都替对方先想好了。"
+source = "吴用列传完结时，吴用传授"
+role = 3
+skill = SubResource("Resource_sk")
+side_effects = Array[StringName]([&"nimble"])

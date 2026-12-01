@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/busts/chao_gai.png" id="1_vslho"]
+[ext_resource type="Texture2D" path="res://art/faces/chao_gai.png" id="2_y1rv2"]
+[ext_resource type="Texture2D" path="res://art/portraits/chao_gai.png" id="4_7do1a"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="5_whc5x"]
+
+[resource]
+script = ExtResource("5_whc5x")
+id = &"chao_gai"
+display_name = "晁盖"
+role = 0
+base_hp = 560
+base_atk = 142
+base_def = 24
+portrait = ExtResource("4_7do1a")
+bust = ExtResource("1_vslho")
+face = ExtResource("2_y1rv2")

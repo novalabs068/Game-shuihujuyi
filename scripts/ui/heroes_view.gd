@@ -321,8 +321,13 @@ func _show_detail() -> void:
 			if not owned:
 				tip += "（招到他才能玩）"
 			elif progress[0] < progress[1]:
-				var next := GameDB.stories.filter(func(s: StoryData) -> bool: return s.hero == hero.id and not GameState.story_done(s))[0] as StoryData
+				# 先说能看的；都不能看就说第一段没看的（可能是在等合传的人）
+				var todo := GameDB.stories.filter(func(s: StoryData) -> bool: return s.hero == hero.id and not GameState.story_done(s))
+				var ready := todo.filter(func(s: StoryData) -> bool: return GameState.story_available(s))
+				var next := (ready[0] if not ready.is_empty() else todo[0]) as StoryData
 				tip += "　下一段「%s」在%s，推荐 %d 级" % [next.title, GameDB.maps[GameState.DEFAULT_MAP].location(next.location).display_name, next.recommended_level]
+				if ready.is_empty() and not GameState.story_waiting_for(next).is_empty():
+					tip += "（合传，要先招到%s）" % "、".join(GameState.story_waiting_for(next))
 			else:
 				tip += "　已完结"
 			info.add_child(_label(tip, 17, GOLD_INK))
