@@ -203,17 +203,79 @@ level_max = 69
 encounter_groups = Array[ExtResource("2_cfjxm")]([ExtResource("8_g0lbk"), ExtResource("4_3xsx7")])
 scene_id = "erlongshan"
 
+[sub_resource type="Resource" id="loc_huazhou"]
+script = ExtResource("1_juigf")
+id = &"huazhou"
+display_name = "华州"
+description = "关中的州城，城外便是西岳华山。太守姓贺，是蔡太师的门人，为官贪滥。"
+map_position = Vector2(900, 1400)
+danger = 2
+level_min = 16
+level_max = 34
+encounter_groups = Array[ExtResource("2_cfjxm")]([ExtResource("6_573kp"), ExtResource("8_bor2l")])
+scene_id = "huazhou"
+has_market = true
+has_inn = true
+
+[sub_resource type="Resource" id="loc_shijia"]
+script = ExtResource("1_juigf")
+id = &"shijia"
+display_name = "史家村"
+description = "华阴县界上的大村子，三四百户都姓史。史太公的儿子刺了一身青龙，人称九纹龙史大郎。"
+map_position = Vector2(1640, 1720)
+danger = 2
+level_min = 12
+level_max = 29
+encounter_groups = Array[ExtResource("2_cfjxm")]([ExtResource("14_4shyt"), ExtResource("7_680is")])
+scene_id = "shijia"
+
+[sub_resource type="Resource" id="loc_shaohua"]
+script = ExtResource("1_juigf")
+id = &"shaohua"
+display_name = "少华山"
+description = "山势陡峭，离史家村不远。神机军师朱武、跳涧虎陈达、白花蛇杨春在山上扎下寨子。"
+map_position = Vector2(800, 1800)
+danger = 2
+level_min = 20
+level_max = 38
+encounter_groups = Array[ExtResource("2_cfjxm")]([ExtResource("8_g0lbk"), ExtResource("7_680is")])
+scene_id = "shaohua"
+
 [sub_resource type="Resource" id="road_weizhou_shizipo"]
 script = ExtResource("18_0brh0")
 a = &"weizhou"
 b = &"shizipo"
 points = PackedVector2Array(430, 1230, 414.8, 1256.1, 409.1, 1268.7, 404.9, 1291.8, 407, 1302.1, 420.7, 1318.7, 446.1, 1329, 462.4, 1331.5, 500.4, 1330.6, 543.5, 1321.7, 566.1, 1314.3, 612.7, 1294.5, 636.4, 1282.6, 684.1, 1256, 732, 1228.4, 756, 1215.2, 804, 1191.4, 828, 1181.2, 876, 1164.9, 924, 1153.7, 948, 1149.9, 996, 1144.7, 1044, 1142, 1068, 1141.2, 1116, 1140.2, 1140, 1139.8, 1188, 1139.1, 1236, 1138, 1260, 1137.2, 1308, 1134.9, 1332, 1133.5, 1380, 1130, 1428, 1125.6, 1452, 1123.1, 1500, 1117.4, 1524, 1114.1, 1572.1, 1106.4, 1620.3, 1096.8, 1644.4, 1091.2, 1692.9, 1078.2, 1741.7, 1063.1, 1766.2, 1054.9, 1815.5, 1037.5, 1840.3, 1028.4, 1890, 1010)
 
-[sub_resource type="Resource" id="road_weizhou_dongjing"]
+[sub_resource type="Resource" id="road_weizhou_huazhou"]
 script = ExtResource("18_0brh0")
 a = &"weizhou"
+b = &"huazhou"
+points = PackedVector2Array(430, 1230, 414.8, 1256.2, 409.1, 1268.9, 404.9, 1292.7, 412.3, 1313.3, 420.7, 1322.3, 446.1, 1337.4, 480.6, 1349.4, 500.4, 1354.7, 543.5, 1364.6, 589.3, 1374.6, 612.7, 1379.7, 660.2, 1389.7, 708.1, 1398.3, 732, 1401.6, 780, 1405.4, 828, 1405.2, 852, 1404, 900, 1400)
+
+[sub_resource type="Resource" id="road_shaohua_huazhou"]
+script = ExtResource("18_0brh0")
+a = &"shaohua"
+b = &"huazhou"
+points = PackedVector2Array(800, 1800, 841.5, 1797.4, 861.4, 1794.7, 897.4, 1784.3, 926.6, 1765.5, 947.1, 1737.9, 953.8, 1721.2, 960.3, 1682.8, 958.4, 1639.8, 955, 1617.1, 944.7, 1570.3, 932, 1522.2, 918.9, 1473.6, 912.5, 1449.1, 900, 1400)
+
+[sub_resource type="Resource" id="road_huazhou_shijia"]
+script = ExtResource("18_0brh0")
+a = &"huazhou"
+b = &"shijia"
+points = PackedVector2Array(900, 1400, 948, 1416.3, 972, 1424.3, 1020, 1439.8, 1068, 1454.5, 1092, 1461.8, 1140, 1476.6, 1164, 1484.6, 1212, 1502.7, 1260, 1524.9, 1284, 1537.7, 1331.9, 1566.4, 1379.8, 1597.7, 1403.7, 1613.5, 1451.4, 1643.7, 1475.2, 1657.4, 1522.5, 1681, 1569.7, 1699.4, 1593.1, 1706.9, 1640, 1720)
+
+[sub_resource type="Resource" id="road_shaohua_shijia"]
+script = ExtResource("18_0brh0")
+a = &"shaohua"
+b = &"shijia"
+points = PackedVector2Array(800, 1800, 849.1, 1821, 873.7, 1831.1, 922.5, 1849.8, 971.2, 1866.2, 995.4, 1873.5, 1043.7, 1886.1, 1091.9, 1896.2, 1115.9, 1900.2, 1164, 1905.5, 1212, 1906.2, 1236, 1904.4, 1284, 1895.6, 1331.9, 1879.8, 1355.9, 1869.5, 1403.7, 1845, 1451.4, 1817.7, 1475.2, 1803.8, 1522.5, 1777, 1569.7, 1752.6, 1593.1, 1741.4, 1640, 1720)
+
+[sub_resource type="Resource" id="road_shijia_dongjing"]
+script = ExtResource("18_0brh0")
+a = &"shijia"
 b = &"dongjing"
-points = PackedVector2Array(430, 1230, 414.8, 1256.2, 409.1, 1268.9, 404.9, 1292.7, 407, 1303.5, 420.7, 1322.4, 446.1, 1337.7, 462.4, 1344.2, 500.4, 1356.1, 543.5, 1368.1, 566.1, 1374.7, 612.7, 1390.2, 636.4, 1399.2, 684.1, 1419.3, 732, 1441.2, 756, 1452.1, 804, 1472.7, 828, 1481.8, 876, 1497.2, 924, 1508.4, 948, 1512.5, 996, 1518.1, 1020, 1520, 1068, 1522.2, 1116, 1523.3, 1140, 1523.5, 1188, 1523.8, 1236, 1523.6, 1260, 1523.5, 1308, 1522.8, 1332, 1522.2, 1380, 1520.4, 1428, 1517.6, 1452, 1516, 1500, 1512.3, 1524, 1510.7, 1572, 1509, 1620, 1510.9, 1644, 1514, 1692, 1525.2, 1716, 1533.6, 1764, 1555.5, 1812, 1582.6, 1836, 1597.3, 1884, 1626.7, 1932, 1653.7, 1956, 1665.5, 2004, 1684.9, 2028, 1692.4, 2076, 1703.3, 2124, 1709.8, 2148, 1711.9, 2196, 1714.3, 2220, 1714.9, 2268, 1715.5, 2316, 1715.5, 2340, 1715.4, 2388, 1714.5, 2412, 1713.6, 2460.1, 1710.8, 2508.4, 1705.6, 2532.5, 1701.8, 2581.2, 1691.7, 2630.2, 1677.9, 2654.9, 1669.7, 2704.7, 1651.1, 2729.7, 1641, 2780, 1620)
+points = PackedVector2Array(1640, 1720, 1689.1, 1730.7, 1713.7, 1735.7, 1762.5, 1744.8, 1811.2, 1752, 1835.4, 1754.8, 1883.7, 1759, 1931.9, 1761.5, 1955.9, 1762.3, 2004, 1763.3, 2052, 1763.7, 2076, 1763.9, 2124, 1763.9, 2172, 1764, 2196, 1763.9, 2244, 1763.8, 2267.9, 1763.7, 2315.8, 1763.2, 2363.6, 1762, 2387.4, 1760.9, 2434.6, 1757.4, 2481.3, 1751, 2504.4, 1746.4, 2550.2, 1734.1, 2595.7, 1717.3, 2618.3, 1707.3, 2663.9, 1684.8, 2710, 1659.7, 2733.2, 1646.7, 2780, 1620)
 
 [sub_resource type="Resource" id="road_shizipo_dongjing"]
 script = ExtResource("18_0brh0")
@@ -325,20 +387,6 @@ display_name = "延安府"
 level = 1
 map_position = Vector2(1050, 680)
 
-[sub_resource type="Resource" id="far_huazhou"]
-script = ExtResource("30_far")
-id = &"huazhou"
-display_name = "华州"
-level = 1
-map_position = Vector2(900, 1400)
-
-[sub_resource type="Resource" id="far_shaohua"]
-script = ExtResource("30_far")
-id = &"shaohua"
-display_name = "少华山"
-level = 2
-map_position = Vector2(800, 1800)
-
 [sub_resource type="Resource" id="far_huayin"]
 script = ExtResource("30_far")
 id = &"huayin"
@@ -352,13 +400,6 @@ id = &"huashan"
 display_name = "华山"
 level = 2
 map_position = Vector2(1200, 1800)
-
-[sub_resource type="Resource" id="far_shijia"]
-script = ExtResource("30_far")
-id = &"shijia"
-display_name = "史家村"
-level = 3
-map_position = Vector2(1640, 1720)
 
 [sub_resource type="Resource" id="far_fangzhou"]
 script = ExtResource("30_far")
@@ -701,12 +742,12 @@ script = ExtResource("2_nn1cj")
 id = "ch1"
 title = "江湖"
 texture = ExtResource("20_rc4vw")
-locations = Array[ExtResource("1_juigf")]([SubResource("Resource_2yr8w"), SubResource("Resource_g0lbk"), SubResource("Resource_08vw3"), SubResource("Resource_ibthg"), SubResource("Resource_bor2l"), SubResource("Resource_f4jke"), SubResource("Resource_4shyt"), SubResource("Resource_q6bkc"), SubResource("Resource_62d41"), SubResource("Resource_wch8f"), SubResource("Resource_0brh0"), SubResource("loc_yuncheng"), SubResource("loc_dongxi"), SubResource("loc_shijie")])
+locations = Array[ExtResource("1_juigf")]([SubResource("Resource_2yr8w"), SubResource("Resource_g0lbk"), SubResource("Resource_08vw3"), SubResource("Resource_ibthg"), SubResource("Resource_bor2l"), SubResource("Resource_f4jke"), SubResource("Resource_4shyt"), SubResource("Resource_q6bkc"), SubResource("Resource_62d41"), SubResource("Resource_wch8f"), SubResource("Resource_0brh0"), SubResource("loc_yuncheng"), SubResource("loc_dongxi"), SubResource("loc_shijie"), SubResource("loc_huazhou"), SubResource("loc_shijia"), SubResource("loc_shaohua")])
 start_location = &"dongjing"
 encounter_chance = 0.35
 encounter_stage_id = "road_guards"
 size = Vector2(6144, 3072)
 tile_dir = "res://art/maps/jianghu/"
 tile_size = Vector2i(2048, 1024)
-roads = Array[ExtResource("18_0brh0")]([SubResource("road_weizhou_shizipo"), SubResource("road_weizhou_dongjing"), SubResource("road_shizipo_dongjing"), SubResource("road_shizipo_kuaihuolin"), SubResource("road_dongjing_huangnigang"), SubResource("road_dongjing_yezhulin"), SubResource("road_yezhulin_cangzhou"), SubResource("road_dongjing_yanggu"), SubResource("road_yanggu_cangzhou"), SubResource("road_yanggu_jingyanggang"), SubResource("road_huangnigang_yuncheng"), SubResource("road_yuncheng_liangshan"), SubResource("road_yuncheng_dongxi"), SubResource("road_dongxi_shijie"), SubResource("road_liangshan_shijie"), SubResource("road_jingyanggang_liangshan"), SubResource("road_jingyanggang_erlongshan"), SubResource("road_liangshan_erlongshan")])
-distant = Array[ExtResource("30_far")]([SubResource("far_xixia"), SubResource("far_yanan"), SubResource("far_huazhou"), SubResource("far_shaohua"), SubResource("far_huayin"), SubResource("far_huashan"), SubResource("far_shijia"), SubResource("far_fangzhou"), SubResource("far_daizhou"), SubResource("far_wutai"), SubResource("far_weisheng"), SubResource("far_mengzhou"), SubResource("far_feiyunpu"), SubResource("far_wugong"), SubResource("far_waguan"), SubResource("far_daming"), SubResource("far_yanjing"), SubResource("far_jizhouN"), SubResource("far_erxian"), SubResource("far_cuiping"), SubResource("far_yinma"), SubResource("far_enzhou"), SubResource("far_lingzhou"), SubResource("far_zengtou"), SubResource("far_gaotang"), SubResource("far_dongchang"), SubResource("far_shouzhang"), SubResource("far_dongping"), SubResource("far_dulong"), SubResource("far_jizhou"), SubResource("far_anle"), SubResource("far_taishan"), SubResource("far_taian"), SubResource("far_duiying"), SubResource("far_taohuacun"), SubResource("far_taohua"), SubResource("far_qingzhou"), SubResource("far_qfshan"), SubResource("far_qfzhai"), SubResource("far_baihu"), SubResource("far_dengzhou"), SubResource("far_dengyun"), SubResource("far_yishui"), SubResource("far_yiling"), SubResource("far_yizhou"), SubResource("far_xuzhou"), SubResource("far_mangdang"), SubResource("far_wuwei"), SubResource("far_jiangzhou"), SubResource("far_bailong"), SubResource("far_jieyang"), SubResource("far_jiankang"), SubResource("far_runzhou"), SubResource("far_hangzhou"), SubResource("far_muzhou")])
+roads = Array[ExtResource("18_0brh0")]([SubResource("road_weizhou_shizipo"), SubResource("road_weizhou_huazhou"), SubResource("road_shaohua_huazhou"), SubResource("road_huazhou_shijia"), SubResource("road_shaohua_shijia"), SubResource("road_shijia_dongjing"), SubResource("road_shizipo_dongjing"), SubResource("road_shizipo_kuaihuolin"), SubResource("road_dongjing_huangnigang"), SubResource("road_dongjing_yezhulin"), SubResource("road_yezhulin_cangzhou"), SubResource("road_dongjing_yanggu"), SubResource("road_yanggu_cangzhou"), SubResource("road_yanggu_jingyanggang"), SubResource("road_huangnigang_yuncheng"), SubResource("road_yuncheng_liangshan"), SubResource("road_yuncheng_dongxi"), SubResource("road_dongxi_shijie"), SubResource("road_liangshan_shijie"), SubResource("road_jingyanggang_liangshan"), SubResource("road_jingyanggang_erlongshan"), SubResource("road_liangshan_erlongshan")])
+distant = Array[ExtResource("30_far")]([SubResource("far_xixia"), SubResource("far_yanan"), SubResource("far_huayin"), SubResource("far_huashan"), SubResource("far_fangzhou"), SubResource("far_daizhou"), SubResource("far_wutai"), SubResource("far_weisheng"), SubResource("far_mengzhou"), SubResource("far_feiyunpu"), SubResource("far_wugong"), SubResource("far_waguan"), SubResource("far_daming"), SubResource("far_yanjing"), SubResource("far_jizhouN"), SubResource("far_erxian"), SubResource("far_cuiping"), SubResource("far_yinma"), SubResource("far_enzhou"), SubResource("far_lingzhou"), SubResource("far_zengtou"), SubResource("far_gaotang"), SubResource("far_dongchang"), SubResource("far_shouzhang"), SubResource("far_dongping"), SubResource("far_dulong"), SubResource("far_jizhou"), SubResource("far_anle"), SubResource("far_taishan"), SubResource("far_taian"), SubResource("far_duiying"), SubResource("far_taohuacun"), SubResource("far_taohua"), SubResource("far_qingzhou"), SubResource("far_qfshan"), SubResource("far_qfzhai"), SubResource("far_baihu"), SubResource("far_dengzhou"), SubResource("far_dengyun"), SubResource("far_yishui"), SubResource("far_yiling"), SubResource("far_yizhou"), SubResource("far_xuzhou"), SubResource("far_mangdang"), SubResource("far_wuwei"), SubResource("far_jiangzhou"), SubResource("far_bailong"), SubResource("far_jieyang"), SubResource("far_jiankang"), SubResource("far_runzhou"), SubResource("far_hangzhou"), SubResource("far_muzhou")])

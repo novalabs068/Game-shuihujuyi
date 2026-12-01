@@ -42,6 +42,9 @@ const REGION_TREES := {
 	&"yuncheng": [["bai_yang", 0.35], ["tao_hua", 0.12], ["lao_huai", 0.15]],
 	&"dongxi": [["yu_shu", 0.3], ["tao_hua", 0.15], ["zhu_cong", 0.2]],
 	&"shijie": [["yu_shu", 0.2], ["bai_yang", 0.2]],
+	&"huazhou": [["bai_yang", 0.3], ["zao_shu", 0.25]],
+	&"shijia": [["lao_huai", 0.25], ["yu_shu", 0.2], ["zao_shu", 0.15]],
+	&"shaohua": [["ku_shu", 0.06], ["lao_huai", 0.12]],
 }
 ## 各地区草地上零星的小东西（不挡路）：[图名, 每格出现的几率]
 const REGION_SCATTER := {
@@ -59,6 +62,9 @@ const REGION_SCATTER := {
 	&"yuncheng": [["guan_mu", 0.014]],
 	&"dongxi": [["guan_mu", 0.018]],
 	&"shijie": [["guan_mu", 0.014]],
+	&"huazhou": [["ku_cao", 0.01], ["guan_mu", 0.01]],
+	&"shijia": [["guan_mu", 0.016]],
+	&"shaohua": [["huang_shi", 0.02], ["guan_mu", 0.015]],
 }
 ## 水边两格以内的草地，每格长一丛芦苇的几率
 const REED_CHANCE := 0.12

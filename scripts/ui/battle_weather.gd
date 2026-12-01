@@ -16,6 +16,8 @@ const BY_PLACE := {
 	"dongjing": &"petals",
 	"kuaihuolin": &"petals",
 	"dongxi": &"petals",
+	"huazhou": &"wind",
+	"shaohua": &"leaves",
 }
 
 

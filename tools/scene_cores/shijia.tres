@@ -1,0 +1,235 @@
+[gd_resource type="Resource" script_class="SceneData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/pixel/props/chest_closed.png" id="1_b8apa"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/chest_open.png" id="2_jc58f"]
+[ext_resource type="Script" path="res://scripts/data/chest_data.gd" id="3_7u2g1"]
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="4_upxu7"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/gao_shi_lan.png" id="5_e8og3"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/wang_si.png" id="6_naf2u"]
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="7_s7k7e"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="8_nklg6"]
+[ext_resource type="Resource" path="res://data/enemies/lian_gun_zhuang_ke.tres" id="9_brnkg"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="10_xwxau"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="11_w8eol"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/lian_gun_zhuang_ke.png" id="12_tv3f6"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/lie_hu.png" id="13_bljip"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/fence.png" id="14_mipdk"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/willow.png" id="15_qqy1q"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/well.png" id="16_tb66s"]
+[ext_resource type="Script" path="res://scripts/data/prop_data.gd" id="17_pnvci"]
+[ext_resource type="Texture2D" path="res://art/pixel/buildings/zhai_yuan.png" id="18_fje6p"]
+[ext_resource type="Texture2D" path="res://art/pixel/buildings/min_zhai_a.png" id="19_2g0xg"]
+[ext_resource type="Texture2D" path="res://art/pixel/buildings/min_zhai_b.png" id="20_1pbps"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/nong_she.png" id="21_jow40"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/da_huai_shu.png" id="22_6n72e"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/cao_duo.png" id="23_l4ard"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/bing_qi_jia.png" id="24_7x8ct"]
+[ext_resource type="Resource" path="res://data/encounters/ye_lang_qun.tres" id="25_5xtnr"]
+[ext_resource type="Resource" path="res://data/encounters/lin_zhong_jie_dao.tres" id="26_hmeni"]
+[ext_resource type="Script" path="res://scripts/data/scene_data.gd" id="27_f0yeq"]
+[ext_resource type="Texture2D" path="res://art/tiles/xiangguosi.png" id="28_xu8ps"]
+
+[sub_resource type="Resource" id="Resource_yjg2m"]
+script = ExtResource("3_7u2g1")
+id = &"sj2_zhuang_hou"
+cell = Vector2i(27, 9)
+reward_text = "聚义令 ×2"
+tokens = 2
+silver = 50
+medicine = &"jin_chuang_yao"
+medicine_count = 2
+
+[sub_resource type="Resource" id="Resource_ppm80"]
+script = ExtResource("3_7u2g1")
+id = &"sj2_cai_di"
+cell = Vector2i(33, 39)
+reward_text = "聚义令 ×1"
+tokens = 1
+silver = 40
+
+[sub_resource type="Resource" id="Resource_xfp80"]
+script = ExtResource("4_upxu7")
+id = &"gao_shi_lan"
+display_name = "告示栏"
+sprite = ExtResource("5_e8og3")
+cell = Vector2i(24, 29)
+lines = PackedStringArray("华阴县的告示：少华山强人出没，各村自备梆子枪棒，夜里早闭门户。")
+action = &"bounties"
+still = true
+
+[sub_resource type="Resource" id="Resource_ljvun"]
+script = ExtResource("4_upxu7")
+id = &"wang_si"
+display_name = "庄客王四"
+sprite = ExtResource("6_naf2u")
+cell = Vector2i(27, 20)
+lines = PackedStringArray("王四：小人王四，庄上人都叫我「赛伯当」，最会答应官府、应对客人。", "王四：太公年老，庄上的事都是史大郎做主。他不爱务农，只爱刺枪使棒。")
+hide_flag = "story_shi_jin_2"
+
+[sub_resource type="Resource" id="Resource_2wt2k"]
+script = ExtResource("10_xwxau")
+id = "shijia_da_mai_chang"
+title = "打麦场点棒"
+enemies = Array[ExtResource("8_nklg6")]([ExtResource("9_brnkg"), ExtResource("9_brnkg")])
+enemy_level = 14
+recommended_level = 14
+
+[sub_resource type="Resource" id="Resource_l67rt"]
+script = ExtResource("7_s7k7e")
+label = "拿起一条棒，和他们点几棒"
+result_text = "你一棒挑飞了领头那人的棍，收棒站住。庄客们齐声喝彩，端来一大碗酒：「好棒法！改日大郎在家，也请你和他走几合！」"
+tokens = 1
+experience = 300
+battle = SubResource("Resource_2wt2k")
+
+[sub_resource type="Resource" id="Resource_n8ydj"]
+script = ExtResource("7_s7k7e")
+label = "只在旁边看一会儿"
+result_text = "你看他们使了一路，记下了两个架势。庄客们使得兴起，连太阳落山也没觉得。"
+experience = 200
+
+[sub_resource type="Resource" id="Resource_i1gae"]
+script = ExtResource("11_w8eol")
+id = &"da_mai_chang"
+title = "打麦场点棒"
+text = "练棍的庄客收住棒，朝你一拱手：「{后生}是走江湖的，可肯和俺们点几棒？点到就住，不伤和气。」"
+choices = Array[ExtResource("7_s7k7e")]([SubResource("Resource_l67rt"), SubResource("Resource_n8ydj")])
+once = true
+
+[sub_resource type="Resource" id="Resource_wo7k5"]
+script = ExtResource("4_upxu7")
+id = &"lian_gun"
+display_name = "练棍庄客"
+sprite = ExtResource("12_tv3f6")
+cell = Vector2i(33, 21)
+lines = PackedStringArray("练棍庄客：俺们庄上三四百户都姓史，农闲了就在这打麦场上使棒。")
+event = SubResource("Resource_i1gae")
+
+[sub_resource type="Resource" id="Resource_nt2wt"]
+script = ExtResource("4_upxu7")
+id = &"li_ji"
+display_name = "猎户李吉"
+sprite = ExtResource("13_bljip")
+cell = Vector2i(46, 23)
+lines = PackedStringArray("李吉：往常我也常提些野味来庄上卖，如今少华山上添了一伙强人，扎下山寨，不敢上山打猎了。", "李吉：为头的叫神机军师朱武，第二个跳涧虎陈达，第三个白花蛇杨春。华阴县禁不住他们，出三千贯赏钱，召人去拿。谁敢去惹他？")
+hide_flag = "story_shi_jin_2"
+
+[sub_resource type="Resource" id="Resource_y64m2"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("18_fje6p")
+cell = Vector2i(31, 14)
+
+[sub_resource type="Resource" id="Resource_pg2v8"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("19_2g0xg")
+cell = Vector2i(19, 13)
+
+[sub_resource type="Resource" id="Resource_8maq0"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("20_1pbps")
+cell = Vector2i(42, 13)
+
+[sub_resource type="Resource" id="Resource_74cg7"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("21_jow40")
+cell = Vector2i(13, 14)
+
+[sub_resource type="Resource" id="Resource_5km8a"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("21_jow40")
+cell = Vector2i(8, 20)
+
+[sub_resource type="Resource" id="Resource_borrw"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("21_jow40")
+cell = Vector2i(52, 20)
+
+[sub_resource type="Resource" id="Resource_xex4c"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("21_jow40")
+cell = Vector2i(37, 34)
+
+[sub_resource type="Resource" id="Resource_vkai1"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("22_6n72e")
+cell = Vector2i(49, 15)
+
+[sub_resource type="Resource" id="Resource_76p5e"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("23_l4ard")
+cell = Vector2i(18, 21)
+
+[sub_resource type="Resource" id="Resource_08no2"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("23_l4ard")
+cell = Vector2i(42, 21)
+
+[sub_resource type="Resource" id="Resource_dbbo3"]
+script = ExtResource("17_pnvci")
+texture = ExtResource("24_7x8ct")
+cell = Vector2i(37, 19)
+
+[resource]
+script = ExtResource("27_f0yeq")
+id = "shijia"
+title = "史家村"
+tileset_texture = ExtResource("28_xu8ps")
+tile_block = 4
+layout = "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+T..........................................................T
+T..T.................................T...T.................T
+T............T.............................T...............T
+T........T.....T...T...........T...........................T
+T..................................T.......................T
+T..................T.........................T.............T
+T...............................T..........................T
+T.............................T......T...T.................T
+T..........................................................T
+T..........................................................T
+T.................HHH....................HHH...............T
+T.................HHH.......HHHHHHH......HHH...............T
+T...........HHH...HHH.......HHHHHHH......HHH...............T
+T...........HHH.............HHHHHHH........................T
+T.T...T.T.....................,,,...............hhh........T
+T.........T...................,,,..........................T
+T...T.......T............W....,,,..........................T
+,,,.............T....,,,,,,,,,,,,,,,,,,,...................T
+,,,....HHH...........,,,,,,,,,,,,,,,hhh,...........HHH.....T
+,,,....HHH.....T.....,,,,,,,,,,,,,,,,,,,...........HHH.....T
+,,,...............h..,,,,,,,,,,,,,,,,,,,..h................T
+E,,,,,,,,,,,,,,,.....,,,,,,,,,,,,,,,,,,,...................T
+E,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...................T
+E,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,........T
+T.............,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,...T
+T..................,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,
+T................................................,,,,,,,,,,E
+T....................................................,,,,,,E
+T................................................T........,E
+T....==============.....................................T..T
+T.....FFFFFFFFFFFF..FFFFFFFFFFF....................T.......T
+T.....FFFFFFFFFFFF..FFFFFFFFFFF............................T
+T.....FFFFFFFFFFFF..FFFFFFFFFFF.....HHH............T.......T
+T.....FFFFFFFFFFFF..FFFFFFFFFFF.....HHH....................T
+T.....FFFFFFFFFFFF..FFFFFFFFFFF....................T.....T.T
+T.....FFFFFFFFFFFF..FFFFFFFFFFF............................T
+T..........................................................T
+T.........T......T...T...............T..........T......T...T
+T...T..........T...........................T.............T.T
+T..........................................................T
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+spawn_cell = Vector2i(57, 28)
+npcs = Array[ExtResource("4_upxu7")]([SubResource("Resource_xfp80"), SubResource("Resource_ljvun"), SubResource("Resource_wo7k5"), SubResource("Resource_nt2wt")])
+chests = Array[ExtResource("3_7u2g1")]([SubResource("Resource_yjg2m"), SubResource("Resource_ppm80")])
+region = &"shijia"
+roam_spots = Array[Vector2i]([Vector2i(14, 25), Vector2i(48, 26), Vector2i(44, 34), Vector2i(6, 27), Vector2i(54, 33), Vector2i(8, 8), Vector2i(50, 8)])
+roam_groups = Array[ExtResource("10_xwxau")]([ExtResource("25_5xtnr"), ExtResource("26_hmeni")])
+roam_bonus = Array[int]([0, 0, 3, 3, 3, 5, 5])
+music = &"jiaoye"
+overlays = Dictionary[String, Texture2D]({
+"=": ExtResource("14_mipdk"),
+"T": ExtResource("15_qqy1q"),
+"W": ExtResource("16_tb66s")
+})
+props = Array[ExtResource("17_pnvci")]([SubResource("Resource_y64m2"), SubResource("Resource_pg2v8"), SubResource("Resource_8maq0"), SubResource("Resource_74cg7"), SubResource("Resource_5km8a"), SubResource("Resource_borrw"), SubResource("Resource_xex4c"), SubResource("Resource_vkai1"), SubResource("Resource_76p5e"), SubResource("Resource_08no2"), SubResource("Resource_dbbo3")])
+chest_closed = ExtResource("1_b8apa")
+chest_open = ExtResource("2_jc58f")
