@@ -1,6 +1,7 @@
 class_name StoryData
 extends Resource
-## 好汉列传的一段。招到这位好汉、打完前一段后，在 location 解锁。
+## 好汉列传的一段。招到这位好汉、打完前一段后解锁：
+## 好汉站在 location 的场景里，走过去和他说话开始。
 ## 剧情写在 script_path 指向的文本文件里，格式见 StoryScript。
 
 @export var id: StringName
@@ -9,6 +10,9 @@ extends Resource
 @export var order := 1
 @export var title: String
 @export var location: StringName
+## 这一段能看的时候，好汉站在哪张场景的哪一格等着；走过去和他说话才开始（见 LocationView）
+@export var scene: String
+@export var cell: Vector2i
 @export var recommended_level := 1
 ## 合传：除了 hero，还要招到这几位才能看（例：吴用「智取生辰纲」要有杨志）。
 ## 合传是支线，没看也不挡后面的段。

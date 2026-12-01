@@ -102,7 +102,7 @@ func _go_home(notice := "") -> void:
 	_show_scene(home, notice)
 
 
-## 江湖大地图：只能看、在所在地点用店铺和列传，不能点了就走（地点之间要从场景的路口走过去）。
+## 江湖大地图：只能看、在所在地点用店铺，不能点了就走（地点之间要从场景的路口走过去）。
 func _show_map(notice := "", focus_location: StringName = &"") -> void:
 	var screen := WorldMapView.new()
 	screen.notice = notice
@@ -113,7 +113,6 @@ func _show_map(notice := "", focus_location: StringName = &"") -> void:
 	screen.team_requested.connect(_show_team_select)
 	screen.recruit_requested.connect(_show_recruit)
 	screen.heroes_requested.connect(_show_heroes)
-	screen.story_requested.connect(_start_story)
 	screen.jianghu_requested.connect(_show_jianghu)
 	screen.profile_requested.connect(_show_profile)
 	screen.jiama_requested.connect(func(id: StringName) -> void:
@@ -274,6 +273,7 @@ func _show_scene(scene_id: String, notice := "") -> void:
 	screen.exit_requested.connect(_show_map.bind("", &""))
 	screen.map_requested.connect(_show_map.bind("", &""))
 	screen.scene_requested.connect(_show_scene)
+	screen.story_requested.connect(_start_story)
 	screen.battle_requested.connect(func(stage: StageData, bonus: Dictionary) -> void:
 		_start_battle(stage, &"", 0.0, bonus, scene_id))
 	screen.team_requested.connect(_show_team_select)

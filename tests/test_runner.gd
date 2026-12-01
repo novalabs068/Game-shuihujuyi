@@ -2245,6 +2245,35 @@ func test_story_script_parse() -> bool:
 	return true
 
 
+## 列传好汉站的那一格：场景在这个地区、四周空着不堵路、走得到，不挨着别的人物、宝箱、门、小怪和别的列传。
+func _check_story_spot(story: StoryData, stories: Array) -> void:
+	var path := "res://data/scenes/%s.tres" % story.scene
+	check(ResourceLoader.exists(path), "%s scene exists" % story.title)
+	var sc: SceneData = load(path)
+	check_eq(sc.region, story.location, "%s scene region" % story.title)
+	var astar := AStarGrid2D.new()
+	astar.region = Rect2i(Vector2i.ZERO, sc.size())
+	astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	astar.update()
+	for y in sc.size().y:
+		for x in sc.size().x:
+			astar.set_point_solid(Vector2i(x, y), not sc.is_walkable(Vector2i(x, y)))
+	for npc in sc.npcs:
+		# 场景里本来就站着这位好汉的，讲列传时换成他，不算挡着
+		if npc.unit == null or npc.unit.id != story.hero:
+			astar.set_point_solid(npc.cell, true)
+	for chest in sc.chests:
+		astar.set_point_solid(chest.cell, true)
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var near := story.cell + Vector2i(dx, dy)
+			check(sc.is_walkable(near) and not astar.is_point_solid(near) and not sc.doors.has(near), "%s: %s around the hero is free" % [story.title, near])
+	check(not astar.get_id_path(sc.spawn_cell, story.cell).is_empty(), "%s hero reachable" % story.title)
+	check(not story.cell in sc.roam_spots and story.cell != sc.spawn_cell, "%s hero not on spawn" % story.title)
+	for other: StoryData in stories:
+		check(other == story or other.scene != story.scene or other.cell != story.cell, "%s and %s stand apart" % [story.title, other.title])
+
+
 func test_story_data() -> bool:
 	var bg_ops := StoryScript.parse("@bg weizhou\n甲：一\n@bg wutaishan\n乙：二\n@battle x\n@bg dongjing")
 	check_eq(StoryScript.background_before(bg_ops, 4), "wutaishan", "battle uses the latest background")
@@ -2258,6 +2287,7 @@ func test_story_data() -> bool:
 		check(FileAccess.file_exists(story.script_path), "%s script exists" % story.title)
 		check(ResourceLoader.exists("res://data/heroes/%s.tres" % story.hero), "%s hero exists" % story.title)
 		check(map.location(story.location) != null, "%s location exists" % story.title)
+		_check_story_spot(story, stories)
 		var ops := StoryScript.load_file(story.script_path)
 		var battles := 0
 		for op in ops:

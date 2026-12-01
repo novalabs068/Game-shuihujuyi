@@ -251,7 +251,7 @@ static func todo_items() -> Array[Dictionary]:
 	for story: StoryData in stories:
 		var hero := GameDB.hero(story.hero)
 		if GameState.story_available(story):
-			out.append({"kind": "列传", "text": "%s列传·%s" % [hero.display_name, story.title], "detail": "在%s" % name_of.call(story.location) + _read_after_tip(story), "location": story.location, "level": story.recommended_level})
+			out.append({"kind": "列传", "text": "%s列传·%s" % [hero.display_name, story.title], "detail": GameState.story_place_text(story) + _read_after_tip(story), "location": story.location, "level": story.recommended_level})
 		elif not GameState.story_waiting_for(story).is_empty():
 			out.append({"kind": "列传", "text": "招到%s后，可以看%s列传·%s" % ["、".join(GameState.story_waiting_for(story)), hero.display_name, story.title], "detail": "合传：要有这几位好汉", "location": &"", "level": 0})
 		elif not GameState.owns(story.hero) and not story.hero in teased:

@@ -12,11 +12,11 @@
 [sub_resource type="Resource" id="Resource_sjr6a"]
 script = ExtResource("2_4fyqs")
 display_name = "轰天雷火"
-description = "敌方全体各受 70% 伤害，并灼烧 2 回合（每回合掉凌振攻击 40% 的血，无视防御）。"
+description = "敌方全体各受 70% 伤害，并灼烧 2 回合（每回合掉凌振攻击 30% 的血，无视防御）。"
 effect = 19
 power = 0.7
 turns = 2
-amount = 0.4
+amount = 0.3
 cooldown = 4
 
 [sub_resource type="Resource" id="Resource_ycvgd"]

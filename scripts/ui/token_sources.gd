@@ -48,7 +48,7 @@ static func sources() -> Array[Dictionary]:
 	# 列传
 	for story in GameDB.stories:
 		if story.tokens > 0 and GameState.story_available(story):
-			out.append({"kind": "列传", "text": "%s列传·%s" % [GameDB.hero(story.hero).display_name, story.title], "detail": "在%s" % map.location(story.location).display_name, "gain": "%d 枚" % story.tokens, "location": story.location, "level": story.recommended_level})
+			out.append({"kind": "列传", "text": "%s列传·%s" % [GameDB.hero(story.hero).display_name, story.title], "detail": GameState.story_place_text(story), "gain": "%d 枚" % story.tokens, "location": story.location, "level": story.recommended_level})
 	# 擂台：下一个给聚义令的关
 	for n: int in Arena.FIRST_TOKENS:
 		if n > Arena.best() and Arena.next_open():
