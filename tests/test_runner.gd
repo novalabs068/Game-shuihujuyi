@@ -2232,7 +2232,8 @@ func test_story_data() -> bool:
 						check(StoryScript.find_label(ops, option["label"]) >= 0, "%s: label %s exists" % [story.title, option["label"]])
 				"goto":
 					check(StoryScript.find_label(ops, op["label"]) >= 0, "%s: goto %s exists" % [story.title, op["label"]])
-		check_eq(battles, 1, "%s has one battle" % story.title)
+		# 史进第四段只有剧情：原著里回少华山这一段没有仗
+		check_eq(battles, 0 if story.id == &"shi_jin_4" else 1, "%s battles" % story.title)
 	return true
 
 
