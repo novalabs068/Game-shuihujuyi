@@ -12,9 +12,9 @@
 [sub_resource type="Resource" id="Resource_3b4n6"]
 script = ExtResource("5_rsyur")
 display_name = "吹毛断发"
-description = "单体 210% 伤害，无视防御。"
+description = "单体 260% 伤害，无视防御。"
 effect = 11
-power = 2.1
+power = 2.6
 
 [sub_resource type="Resource" id="Resource_0e8y1"]
 script = ExtResource("6_gdc2n")
