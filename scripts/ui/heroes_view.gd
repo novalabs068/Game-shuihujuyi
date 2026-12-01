@@ -325,7 +325,7 @@ func _show_detail() -> void:
 				var todo := GameDB.stories.filter(func(s: StoryData) -> bool: return s.hero == hero.id and not GameState.story_done(s))
 				var ready := todo.filter(func(s: StoryData) -> bool: return GameState.story_available(s))
 				var next := (ready[0] if not ready.is_empty() else todo[0]) as StoryData
-				tip += "　下一段「%s」在%s，推荐 %d 级" % [next.title, GameDB.maps[GameState.DEFAULT_MAP].location(next.location).display_name, next.recommended_level]
+				tip += "　下一段「%s」%s，推荐 %d 级" % [next.title, GameState.story_place_text(next), next.recommended_level]
 				if ready.is_empty() and not GameState.story_waiting_for(next).is_empty():
 					tip += "（合传，要先招到%s）" % "、".join(GameState.story_waiting_for(next))
 			else:
@@ -393,6 +393,10 @@ func _show_detail() -> void:
 		for slot in EquipData.Slot.values():
 			if GameState.unlocked(Unlocks.MOUNT if slot == EquipData.Slot.MOUNT else Unlocks.EQUIP):
 				gear_row.add_child(_slot_button(hero, slot))
+			elif slot != EquipData.Slot.MOUNT:
+				gear_row.add_child(_locked_slot(slot))
+		if not GameState.unlocked(Unlocks.EQUIP):
+			_bottom.add_child(_label("境界到「%s」才能穿装备：攒够名望，在主角页纳投名状" % Renown.realm_name(Unlocks.realm_of(Unlocks.EQUIP)), 16, DIM))
 		if GameState.unlocked(Unlocks.MIJI):
 			gear_row.add_child(_scroll_button(hero))
 	if protagonist:
@@ -745,6 +749,21 @@ func _slot_button(hero: UnitData, slot: EquipData.Slot) -> Button:
 	button.clip_text = true
 	button.add_theme_color_override("font_color", color)
 	button.pressed.connect(_open_picker.bind(hero, slot))
+	return button
+
+
+## 还没开的装备格：灰着摆在原处，免得玩家以为装备不见了；点了说怎么开。
+func _locked_slot(slot: EquipData.Slot) -> Button:
+	var button := UiKit.button("%s：未开" % EquipData.SLOT_NAMES[slot], Vector2(104, 50), 17)
+	UiKit.skin(button, UiKit.kit_box(&"slot"))
+	button.add_theme_color_override("font_color", UiKit.TEXT_DIM)
+	button.modulate = Color(1, 1, 1, 0.8)
+	button.pressed.connect(func() -> void:
+		var name := Renown.realm_name(Unlocks.realm_of(Unlocks.EQUIP))
+		if GameState.can_try_trial():
+			_notice.text = "名望够了：到主角页纳投名状，升到「%s」就开装备" % name
+		else:
+			_notice.text = "境界到「%s」开装备，名望 %d / %d" % [name, GameState.renown(), Renown.THRESHOLDS[Unlocks.realm_of(Unlocks.EQUIP)]])
 	return button
 
 

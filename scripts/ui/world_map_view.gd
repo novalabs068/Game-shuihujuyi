@@ -1,6 +1,7 @@
 class_name WorldMapView
 extends Control
-## 江湖大地图：点地名看那里的情况，在所在的地点可以开列传、住店、逛集市、揭悬赏；
+## 江湖大地图：点地名看那里的情况，在所在的地点可以住店、逛集市、揭悬赏；
+## 列传不在这里开，面板上只写好汉在哪张场景等着，要走过去找他（见 LocationView）。
 ## 去别的地点要回到场景里，从路口走上野外路过去；去过的地方也可以用一张甲马直接到（见 Jiama）。
 ## 地图比屏幕大很多：按住拖动，或者点「看全图」挑个地方跳过去。底图分块，只载入屏幕附近的几块（省显存）。
 
@@ -11,7 +12,6 @@ signal back_requested
 signal team_requested
 signal recruit_requested
 signal heroes_requested
-signal story_requested(story: StoryData)
 signal jianghu_requested
 signal profile_requested
 ## 用甲马去一个去过的地方（main 扣一张、切到那里的场景）
@@ -490,7 +490,7 @@ func _tap(at: Vector2) -> void:
 			_flash_toast("剧情还没走到这里")
 
 
-## 点一个地点：说明和敌人等级；是所在的地点就能开列传、住店、逛集市、揭悬赏，
+## 点一个地点：说明和敌人等级；有列传的写出好汉在哪等着；是所在的地点就能住店、逛集市、揭悬赏，
 ## 别的地点只看，写出从这里怎么走过去（经过哪些地方）。
 func _show_panel(loc: LocationData) -> void:
 	_panel.visible = true
@@ -500,14 +500,14 @@ func _show_panel(loc: LocationData) -> void:
 	if not here:
 		var route := _route_names(GameState.location_id, loc.id)
 		desc += "\n怎么去：回到场景，从路口走上野外路%s" % ("：" + " → ".join(route) if route.size() > 1 else "")
+	for story in GameDB.stories:
+		if story.location == loc.id and GameState.story_available(story):
+			desc += "\n%s列传·%s：%s（推荐 %d 级）" % [GameDB.hero(story.hero).display_name, story.title, GameState.story_place_text(story), story.recommended_level]
 	_panel_desc.text = desc
 	for child in _panel_buttons.get_children():
 		_panel_buttons.remove_child(child)
 		child.queue_free()
 	if not here:
-		for story in GameDB.stories:
-			if story.location == loc.id and GameState.story_available(story):
-				_panel_buttons.add_child(UiKit.label("%s列传·%s（到了那里才能开始）" % [GameDB.hero(story.hero).display_name, story.title], 17, UiKit.CINNABAR))
 		if GameState.has_flag("visited_" + String(loc.id)) and GameState.unlocked(Unlocks.JIAMA):
 			var go := UiKit.button("使用甲马（%d）" % GameState.jiama, Vector2(200, 52), 22)
 			go.disabled = GameState.jiama <= 0
@@ -524,14 +524,6 @@ func _show_panel(loc: LocationData) -> void:
 		var board := UiKit.button("悬赏告示（%d）" % open.size(), Vector2(200, 52), 22)
 		board.pressed.connect(_open_board.bind(loc))
 		_panel_buttons.add_child(board)
-	for story in GameDB.stories:
-		if story.location == loc.id and GameState.story_available(story):
-			var hero := GameDB.hero(story.hero)
-			var button := UiKit.button("%s列传·%s" % [hero.display_name, story.title], Vector2(220, 52), 22)
-			button.add_theme_color_override("font_color", UiKit.GOLD)
-			button.tooltip_text = "推荐 %d 级" % story.recommended_level
-			button.pressed.connect(func() -> void: story_requested.emit(story))
-			_panel_buttons.add_child(button)
 	if loc.has_inn and loc.id == GameState.location_id:
 		var price := GameState.rest_price()
 		var inn := UiKit.button("住店（%d 两）" % price if not GameState.vitality.is_empty() else "住店", Vector2(170, 52), 22)

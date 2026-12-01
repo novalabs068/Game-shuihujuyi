@@ -927,6 +927,11 @@ func story_waiting_for(story: StoryData) -> PackedStringArray:
 	return names
 
 
+## 这一段列传去哪找谁：「到东京·汴梁街市找林冲」。
+func story_place_text(story: StoryData) -> String:
+	return "到%s找%s" % [(GameDB.scenes[story.scene] as SceneData).title, GameDB.hero(story.hero).display_name]
+
+
 ## 某位好汉的列传：[已完成段数, 总段数]
 func story_progress(hero_id: StringName) -> Array[int]:
 	var done := 0
