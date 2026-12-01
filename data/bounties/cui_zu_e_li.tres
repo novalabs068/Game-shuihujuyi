@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BountyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bounty_data.gd" id="1_b"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_u"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="3_s"]
+[ext_resource type="Resource" path="res://data/enemies/cui_zu_e_li.tres" id="e_cui_zu_e_li"]
+[ext_resource type="Resource" path="res://data/enemies/xun_jie_ya_yi.tres" id="e_xun_jie_ya_yi"]
+
+[sub_resource type="Resource" id="st"]
+script = ExtResource("3_s")
+id = "bounty_cui_zu_e_li"
+title = "悬赏：催租恶吏"
+enemies = Array[ExtResource("2_u")]([ExtResource("e_xun_jie_ya_yi"), ExtResource("e_cui_zu_e_li"), ExtResource("e_xun_jie_ya_yi")])
+enemy_level = 30
+recommended_level = 30
+
+[resource]
+script = ExtResource("1_b")
+id = &"cui_zu_e_li"
+location = &"huazhou"
+grade = 1
+target = "催租恶吏"
+description = "华州乡下来了个催租的恶吏，仗着贺太守的势逼租打人，交不出的就锁了去。几家佃户凑钱请人出头。（自拟）"
+stage = SubResource("st")
