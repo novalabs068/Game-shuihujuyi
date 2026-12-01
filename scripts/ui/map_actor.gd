@@ -34,11 +34,13 @@ var color := Color("8a6a4a")
 var facing_left := false
 var sprite: Texture2D
 var sprite_scale := PIXEL_SCALE
+## 起步时从第几帧走起（几个人一起走时错开步子）
+var stride_offset := 0.0
 ## 正在走路
 var moving := false:
 	set(value):
 		if value and not moving:
-			_step_phase = 0.0
+			_step_phase = stride_offset
 		moving = value
 		queue_redraw()
 
