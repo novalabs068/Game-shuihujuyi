@@ -1,0 +1,318 @@
+[gd_resource type="Resource" script_class="SceneData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/pixel/props/chest_closed.png" id="1_582ax"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/chest_open.png" id="2_clig0"]
+[ext_resource type="Script" path="res://scripts/data/chest_data.gd" id="3_lvghk"]
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="4_iahaa"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/gao_shi_lan.png" id="5_3gwl1"]
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="6_vu7di"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="7_o0ln0"]
+[ext_resource type="Resource" path="res://data/enemies/shui_kou.tres" id="8_vwyl8"]
+[ext_resource type="Resource" path="res://data/enemies/shui_kou_jian_shou.tres" id="9_8lsce"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="10_cdunr"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="11_yut6y"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/jiu_bao.png" id="12_c7nx5"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/yu_fu.png" id="13_so6ij"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/qiao_fu.png" id="14_gomur"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/fence.png" id="15_1yvcc"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/willow.png" id="16_wh2f7"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/well.png" id="17_cglde"]
+[ext_resource type="Script" path="res://scripts/data/prop_data.gd" id="18_sst4n"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/ma_tou.png" id="19_cx3wk"]
+[ext_resource type="Texture2D" path="res://art/pixel/buildings/jiu_dian.png" id="20_xx0mc"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/nong_she.png" id="21_1ke2x"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/shi_bei.png" id="22_hrrp8"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/cao_duo.png" id="23_niivy"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/du_chuan.png" id="24_s7kyd"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/lu_wei.png" id="25_06vd4"]
+[ext_resource type="Resource" path="res://data/encounters/shui_kou_jie_jiang.tres" id="26_ppjry"]
+[ext_resource type="Resource" path="res://data/encounters/liang_shan_xun_hu.tres" id="27_wojsy"]
+[ext_resource type="Script" path="res://scripts/data/scene_data.gd" id="28_ornxx"]
+[ext_resource type="Texture2D" path="res://art/tiles/xiangguosi.png" id="29_hys7k"]
+
+[sub_resource type="Resource" id="Resource_u3cks"]
+script = ExtResource("3_lvghk")
+id = &"sj_xiao_zhou"
+cell = Vector2i(52, 36)
+reward_text = "聚义令 ×2"
+tokens = 2
+silver = 80
+medicine = &"hui_chun_san"
+
+[sub_resource type="Resource" id="Resource_duihs"]
+script = ExtResource("3_lvghk")
+id = &"sj_mao_wu"
+cell = Vector2i(3, 37)
+reward_text = "聚义令 ×2"
+tokens = 2
+silver = 70
+
+[sub_resource type="Resource" id="Resource_d7kch"]
+script = ExtResource("4_iahaa")
+id = &"gao_shi_lan"
+display_name = "告示栏"
+sprite = ExtResource("5_3gwl1")
+cell = Vector2i(22, 24)
+lines = PackedStringArray("济州府的告示：石碣湖一带多有贼船出没，渔户不得私自接济。")
+action = &"bounties"
+still = true
+
+[sub_resource type="Resource" id="Resource_xvph7"]
+script = ExtResource("10_cdunr")
+id = "shijie_li_yu"
+title = "湖汊水寇"
+enemies = Array[ExtResource("7_o0ln0")]([ExtResource("8_vwyl8"), ExtResource("9_8lsce"), ExtResource("8_vwyl8")])
+enemy_level = 42
+recommended_level = 42
+
+[sub_resource type="Resource" id="Resource_6khm5"]
+script = ExtResource("6_vu7di")
+label = "去湖汊里替他寻"
+result_text = "你赶跑了水寇，在芦苇荡里下了一网，真拖上来两尾金色大鲤鱼！酒店主人喜得合不拢嘴：「这下可有得交代了！」"
+tokens = 1
+silver = 60
+battle = SubResource("Resource_xvph7")
+
+[sub_resource type="Resource" id="Resource_1syds"]
+script = ExtResource("6_vu7di")
+label = "劝他回了这桩买卖"
+result_text = "酒店主人想了想，苦笑道：「也是。为两尾鱼搭上性命，不值当。」他给你倒了一大碗酒，不肯收钱。"
+experience = 300
+
+[sub_resource type="Resource" id="Resource_voj3v"]
+script = ExtResource("11_yut6y")
+id = &"jin_se_li_yu"
+title = "寻金色鲤鱼"
+text = "酒店主人叹气：「有位客人定下十四五斤重的金色鲤鱼，肯出大价钱。湖汊里兴许还有，就是常有水寇，没人敢去。」"
+choices = Array[ExtResource("6_vu7di")]([SubResource("Resource_6khm5"), SubResource("Resource_1syds")])
+once = true
+
+[sub_resource type="Resource" id="Resource_ujkmw"]
+script = ExtResource("4_iahaa")
+id = &"jiu_jia"
+display_name = "酒店主人"
+sprite = ExtResource("12_c7nx5")
+cell = Vector2i(28, 18)
+lines = PackedStringArray("酒店主人：水阁里坐，凉快！只是没有大鱼下酒。", "酒店主人：湖里的大鱼都在梁山泊那边。山上那伙人占了水面，不许人去打鱼。官府一来，又先把百姓家的猪羊鸡鹅吃个干净。")
+event = SubResource("Resource_voj3v")
+
+[sub_resource type="Resource" id="Resource_swrj8"]
+script = ExtResource("4_iahaa")
+id = &"yu_fu"
+display_name = "老渔夫"
+sprite = ExtResource("13_so6ij")
+cell = Vector2i(15, 28)
+lines = PackedStringArray("老渔夫：村里最会打鱼的，要数阮家三兄弟。老大有家小，老五爱耍钱，老七性子最急。", "老渔夫：老五输了钱，就从那座独木桥上过来，到洲子上散心。")
+
+[sub_resource type="Resource" id="Resource_f7skb"]
+script = ExtResource("4_iahaa")
+id = &"bo_dong"
+display_name = "渡口船家"
+sprite = ExtResource("14_gomur")
+cell = Vector2i(33, 20)
+lines = PackedStringArray("渡口船家：对岸就是梁山泊。客官要去，走岸上那条路吧，我这小船可不敢摇过去。")
+
+[sub_resource type="Resource" id="Resource_skboy"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("19_cx3wk")
+cell = Vector2i(38, 20)
+
+[sub_resource type="Resource" id="Resource_dak1e"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("20_xx0mc")
+cell = Vector2i(26, 15)
+
+[sub_resource type="Resource" id="Resource_bjnhs"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("21_1ke2x")
+cell = Vector2i(12, 18)
+
+[sub_resource type="Resource" id="Resource_hyq43"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("21_1ke2x")
+cell = Vector2i(6, 19)
+
+[sub_resource type="Resource" id="Resource_mualh"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("21_1ke2x")
+cell = Vector2i(7, 31)
+
+[sub_resource type="Resource" id="Resource_etax2"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("21_1ke2x")
+cell = Vector2i(12, 35)
+
+[sub_resource type="Resource" id="Resource_s11nr"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("21_1ke2x")
+cell = Vector2i(23, 31)
+
+[sub_resource type="Resource" id="Resource_a41ur"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("21_1ke2x")
+cell = Vector2i(22, 8)
+
+[sub_resource type="Resource" id="Resource_6rwjm"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("22_hrrp8")
+cell = Vector2i(19, 20)
+
+[sub_resource type="Resource" id="Resource_u3q3e"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("23_niivy")
+cell = Vector2i(9, 27)
+
+[sub_resource type="Resource" id="Resource_bxq5e"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("24_s7kyd")
+cell = Vector2i(44, 18)
+
+[sub_resource type="Resource" id="Resource_7bnos"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("24_s7kyd")
+cell = Vector2i(40, 29)
+
+[sub_resource type="Resource" id="Resource_xmqyn"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("24_s7kyd")
+cell = Vector2i(52, 39)
+
+[sub_resource type="Resource" id="Resource_pqjnh"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("24_s7kyd")
+cell = Vector2i(38, 8)
+
+[sub_resource type="Resource" id="Resource_y3qft"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("24_s7kyd")
+cell = Vector2i(53, 22)
+
+[sub_resource type="Resource" id="Resource_qca3i"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(43, 6)
+
+[sub_resource type="Resource" id="Resource_yagkn"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(46, 7)
+
+[sub_resource type="Resource" id="Resource_vebbx"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(51, 14)
+
+[sub_resource type="Resource" id="Resource_ht0xu"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(53, 16)
+
+[sub_resource type="Resource" id="Resource_8elgs"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(42, 26)
+
+[sub_resource type="Resource" id="Resource_yuvr3"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(49, 37)
+
+[sub_resource type="Resource" id="Resource_l48xr"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(53, 35)
+
+[sub_resource type="Resource" id="Resource_nrpcs"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(44, 27)
+
+[sub_resource type="Resource" id="Resource_xl28a"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(40, 13)
+
+[sub_resource type="Resource" id="Resource_h24xg"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(57, 8)
+
+[sub_resource type="Resource" id="Resource_lnxk0"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(57, 27)
+
+[sub_resource type="Resource" id="Resource_88d3k"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(44, 31)
+
+[sub_resource type="Resource" id="Resource_quti4"]
+script = ExtResource("18_sst4n")
+texture = ExtResource("25_06vd4")
+cell = Vector2i(39, 39)
+
+[resource]
+script = ExtResource("28_ornxx")
+id = "shijie"
+title = "石碣村"
+tileset_texture = ExtResource("29_hys7k")
+tile_block = 4
+layout = "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+T.................................~~~~~~~~~~~~~~~~~~~~~~~~~T
+T..T................T....T..........~~~~~~~~~~~~~~~~~~~~~~~T
+T....................................~~~~~~~~~~~~~~~~~~~~~~T
+T...................T................~~~~~......~~~~~~~~~~~T
+T..........T.....T......T...........~~~~~~......~~~~~~~~~~~T
+T.......T....T.T...................~~~~~~~.h....~~~~~~~~~~~T
+T..........T......T..HHH.T........~~~~~~~~....h.~~~~~~~~~~~T
+T....................HHH.........~~~~~~~~~~~~~~~~~~~~~~~~~~T
+E,,,,,,,,,,..............T.......~~~~~~~~~~~~~~~~~~~~~~~~~~T
+E,,,,,,,,,,,.....T...............~~~~~~~~~~~~~~~~~~~~~~~~~~T
+E,,,,,,,,,,,...........T..T......~~~~~~~~~~~~~~~~~~~~~~~~~~T
+T........,,,,...T................~~~~~~~~~~~~~~~~~.....~~~~T
+T........,,,,...........HHHHH....~~~~~~~~~~~~~~~~~.....~~~~T
+T.........,,,,..........HHHHH....~~~~~~~~~~~~~~~~~.h...~~~~T
+T.........,,,,..........HHHHH....~~~~~~~~~~~~~~~~~.....~~~~T
+T..........,,,,..................~~~~~~~~~~~~~~~~~...h.~~~~T
+T..........HHH,.................~~~~~~~~~~~~~~~~~~~~~~~~~~~T
+T....HHH...HHH,,..............~~~~~~~~~~~~~~~~~~~~~~~~~~~~~T
+T....HHH....,,,,......,,,,,,,__________~~~~~~~~~~~~~~~~~~~~T
+T............,,,,..h,,,,,,,,,__________~~~~~~~~~~~~~~~~~~~~T
+T...=======..,,,,,,,,,,,,,,,,__________~~~~~~~~~~~~~~~~~~~~T
+T.............,,,,,,,,,,,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~T
+E,,,,,,,,,,,,,,,,,,,,,.........~~~~~~~~~~~~~~~~~~~~~~~~~~~~T
+E,,,,,,,,,,,,,,,,,,,.............~~~~~~~~.....~~~~~~~~~~~~~T
+E,,,,,,,,,,,,,,,,,.........T......~~~~~~~.....~~~~~~~~~~~~~T
+T..............,,,.......T.........~~~~~~.h...~~~~~~~~~~~~~T
+T........h.....,,,...T..............~~~~~...h.~~~~~~~~~~~~~T
+T..............,,,.....T.T..........~~~~~~~~~~~~~~~~~~~~~~~T
+T..............,,,,.................~~~~~~~~~~~~~~~~~~~~~~~T
+T.....HHH......,,,,.T.HHH..........~~~~~~~~~~~~~~~~~~~~~~~~T
+T.....HHH.......,,,...HHH.........~~~~~~~~~~~~~~~~~~~~~~~~~T
+T...............,,,...............~~~~~~~~~~~~~~~~~~~~~~~~~T
+T...............,,,..............~~~~~~~~~~~~~~........~~~~T
+T..........HHH..,,,..............~~~~~~~~~~~~~~........~~~~T
+T..........HHH..,,,,.....T....._________________.....h.~~~~T
+T......T........,,,,..............~~~~~~~~~~~~~........~~~~T
+T.........T.T....,,,..............~~~~~~~~~~~~~..h.....~~~~T
+T......................T..........~~~~~~~~~~~~~~~~~~~~~~~~~T
+T........T.......T.........T......~~~~~~~~~~~~~~~~~~~~~~~~~T
+T................................~~~~~~~~~~~~~~~~~~~~~~~~~~T
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+spawn_cell = Vector2i(3, 24)
+npcs = Array[ExtResource("4_iahaa")]([SubResource("Resource_d7kch"), SubResource("Resource_ujkmw"), SubResource("Resource_swrj8"), SubResource("Resource_f7skb")])
+chests = Array[ExtResource("3_lvghk")]([SubResource("Resource_u3cks"), SubResource("Resource_duihs")])
+region = &"shijie"
+roam_spots = Array[Vector2i]([Vector2i(10, 24), Vector2i(24, 22), Vector2i(18, 33), Vector2i(28, 28), Vector2i(20, 12), Vector2i(28, 5), Vector2i(49, 35), Vector2i(5, 5)])
+roam_groups = Array[ExtResource("10_cdunr")]([ExtResource("26_ppjry"), ExtResource("27_wojsy")])
+roam_bonus = Array[int]([0, 0, 3, 3, 3, 7, 10, 7])
+music = &"jiaoye"
+overlays = Dictionary[String, Texture2D]({
+"=": ExtResource("15_1yvcc"),
+"T": ExtResource("16_wh2f7"),
+"W": ExtResource("17_cglde")
+})
+props = Array[ExtResource("18_sst4n")]([SubResource("Resource_skboy"), SubResource("Resource_dak1e"), SubResource("Resource_bjnhs"), SubResource("Resource_hyq43"), SubResource("Resource_mualh"), SubResource("Resource_etax2"), SubResource("Resource_s11nr"), SubResource("Resource_a41ur"), SubResource("Resource_6rwjm"), SubResource("Resource_u3q3e"), SubResource("Resource_bxq5e"), SubResource("Resource_7bnos"), SubResource("Resource_xmqyn"), SubResource("Resource_pqjnh"), SubResource("Resource_y3qft"), SubResource("Resource_qca3i"), SubResource("Resource_yagkn"), SubResource("Resource_vebbx"), SubResource("Resource_ht0xu"), SubResource("Resource_8elgs"), SubResource("Resource_yuvr3"), SubResource("Resource_l48xr"), SubResource("Resource_nrpcs"), SubResource("Resource_xl28a"), SubResource("Resource_h24xg"), SubResource("Resource_lnxk0"), SubResource("Resource_88d3k"), SubResource("Resource_quti4")])
+chest_closed = ExtResource("1_582ax")
+chest_open = ExtResource("2_clig0")

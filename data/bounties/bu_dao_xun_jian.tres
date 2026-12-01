@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BountyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bounty_data.gd" id="1_b"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_u"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="3_s"]
+[ext_resource type="Resource" path="res://data/enemies/bu_dao_xun_jian.tres" id="e_bu_dao_xun_jian"]
+[ext_resource type="Resource" path="res://data/enemies/guan_bing_gong_shou.tres" id="e_guan_bing_gong_shou"]
+
+[sub_resource type="Resource" id="st"]
+script = ExtResource("3_s")
+id = "bounty_bu_dao_xun_jian"
+title = "悬赏：捕盗巡检"
+enemies = Array[ExtResource("2_u")]([ExtResource("e_guan_bing_gong_shou"), ExtResource("e_bu_dao_xun_jian"), ExtResource("e_guan_bing_gong_shou")])
+enemy_level = 46
+recommended_level = 46
+
+[resource]
+script = ExtResource("1_b")
+id = &"bu_dao_xun_jian"
+location = &"shijie"
+grade = 1
+target = "捕盗巡检"
+description = "济州府派来的捕盗巡检，借搜贼的名头闯进渔家，抢走猪羊鸡鹅，见了船就要罚钱。渔户们凑钱请人出头。（自拟）"
+stage = SubResource("st")
