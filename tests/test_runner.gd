@@ -19,6 +19,7 @@ func _initialize() -> void:
 		"test_bounty_pool_no_roads",
 		"test_encounter_mix",
 		"test_jiama",
+		"test_party_trail",
 		"test_damage_formula",
 		"test_role_counters",
 		"test_grid_and_blocking",
@@ -294,6 +295,24 @@ func test_encounter_mix() -> bool:
 		if people.is_empty():
 			continue
 		check(people.any(func(u: UnitData) -> bool: return u.role != UnitData.Role.WARRIOR), "%s 不是清一色战士" % g.title)
+	return true
+
+
+## 随行的好汉踩着主角的脚印：隔多远就在脚印上往回量多远，转弯也沿着走；太早的脚印丢掉。
+func test_party_trail() -> bool:
+	var t := PartyTrail.new(Vector2.ZERO, 150.0)
+	check_eq(t.at(50.0), Vector2.ZERO, "没走过，脚印就是起点")
+	t.push(Vector2.ZERO)
+	check_eq(t.points.size(), 1, "站着不动不加脚印")
+	t.push(Vector2(100, 0))
+	t.push(Vector2(100, 60))
+	check_eq(t.length(), 160.0, "脚印长度")
+	check_eq(t.at(0.0), Vector2(100, 60), "最新的脚印是主角站的地方")
+	check_eq(t.at(60.0), Vector2(100, 0), "拐角上")
+	check_eq(t.at(100.0), Vector2(60, 0), "拐过弯往回量")
+	for i in 50:
+		t.push(Vector2(100, 60 + (i + 1) * 10))
+	check(t.length() >= 150.0 and t.length() < 170.0 and t.points.size() < 20, "太早的脚印丢掉了")
 	return true
 
 

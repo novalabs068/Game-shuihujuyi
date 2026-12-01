@@ -72,6 +72,15 @@ const REED_CHANCE := 0.12
 const LOESS_REGIONS: Array[StringName] = [&"huangnigang", &"shizipo"]
 const PROP_DIR := "res://art/pixel/props/"
 const CAMERA_FOLLOW := 8.0
+## 随行的好汉刚进场景时站在主角身边哪几格（先左右，再后面、前面、斜角）
+const PARTY_SPOTS: Array[Vector2i] = [
+	Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, -1), Vector2i(0, 1),
+	Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]
+## 歇脚时随行的好汉围着篝火站哪几格（篝火在主角右边一格半；不站火前面，免得火画在人身上）
+const CAMP_SPOTS: Array[Vector2i] = [
+	Vector2i(3, 0), Vector2i(2, -1), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(3, -1), Vector2i(-1, -1), Vector2i(-2, 0)]
+## 走到篝火边最多绕这么多格，再远就不过去了
+const CAMP_WALK_CELLS := 8
 
 var scene_data: SceneData
 ## 进场景时先提示一句，比如支线战斗打赢后的结果
@@ -85,6 +94,9 @@ var _actors: Node2D
 ## 城门楼的图（人走到背后要淡下去）
 var _gates: Array[Sprite2D] = []
 var _player: MapActor
+## 跟着走的出战好汉，和主角走过的脚印
+var _followers: Array[PartyFollower] = []
+var _trail: PartyTrail
 var _npc_at: Dictionary[Vector2i, NpcData] = {}
 var _chest_at: Dictionary[Vector2i, ChestData] = {}
 var _chest_actors: Dictionary[Vector2i, MapActor] = {}
@@ -140,6 +152,7 @@ func _ready() -> void:
 	if GameState.camp.get("scene", "") == scene_data.id:
 		var c: Array = GameState.camp["cell"]
 		_player.position = _feet(Vector2i(c[0], c[1]))
+		_place_party({})
 		_enter_rest.call_deferred()
 	# 刚加进场景树时尺寸还是 0，等铺满屏幕后再把镜头对准主角
 	resized.connect(_center_camera.bind(true))
@@ -175,6 +188,7 @@ func _play_opening() -> void:
 func _process(delta: float) -> void:
 	_step_rest()
 	_step_player(delta)
+	_step_party(delta)
 	_fade_gates(delta)
 	_step_roamers(delta)
 	_center_camera(false)
@@ -535,8 +549,105 @@ func _spawn_objects() -> void:
 		_grace = RETURN_GRACE
 	memory["cell"] = null
 	GameState.pending_roamer = []
+	_spawn_party()
+	# 主角最后加：站在同一排时画在同伴前面
 	_actors.add_child(_player)
+	_place_party(memory.get("party", {}) if back != null else {})
+	memory.erase("party")
 	_spawn_roamers(memory["cleared"])
+
+
+# --- 随行的好汉 ---
+
+## 出战的好汉都跟在主角身后。排后面的先加，同一排时前面的人盖住后面的人。
+func _spawn_party() -> void:
+	var list := GameState.heroes()
+	for i in range(list.size() - 1, -1, -1):
+		var hero := list[i]
+		var actor := MapActor.new()
+		actor.sprite = hero.map_sprite
+		actor.sprite_scale = MapActor.CHARACTER_SCALE
+		actor.setup(hero.face, hero.display_name.right(1), UiKit.ACCENT, "")
+		# 步子错开，免得几个人齐步走
+		actor.stride_offset = float(i + 1) * 1.5
+		_actors.add_child(actor)
+		_followers.push_front(PartyFollower.new(hero.id, actor, i + 1))
+
+
+## 给随行的好汉找地方站：saved 是上次离开时记下的（打仗、看菜单回来，照原样站）；
+## 没记下的站在主角身边的空格里，主角走远了再跟上。没有空格就站在主角身后，走起来自然散开。
+func _place_party(saved: Dictionary) -> void:
+	_trail = PartyTrail.new(_player.position, (_followers.size() + 1) * PartyFollower.SPACING)
+	var old: PackedVector2Array = saved.get("trail", PackedVector2Array())
+	if not old.is_empty():
+		_trail.points = old.duplicate()
+		_trail.push(_player.position)
+	var people: Dictionary = saved.get("people", {})
+	var taken: Array[Vector2i] = []
+	for f in _followers:
+		f.route.clear()
+		f.following = false
+		if people.has(f.id):
+			f.actor.position = people[f.id]["position"]
+			f.actor.facing_left = people[f.id]["left"]
+			taken.append(_cell_at(f.actor.position))
+	for f in _followers:
+		if people.has(f.id):
+			continue
+		f.actor.position = _player.position
+		var here := _cell_at(_player.position)
+		for offset in PARTY_SPOTS:
+			var cell := here + offset
+			# 挨着的格子才算（斜角的要两边都不挡），不用绕路
+			if cell in taken or not _can_stand(cell) or _astar.get_id_path(here, cell).size() > absi(offset.x) + absi(offset.y) + 1:
+				continue
+			taken.append(cell)
+			f.actor.position = _feet(cell)
+			f.actor.facing_left = offset.x > 0
+			break
+
+
+## 能让随行的好汉站着：空的、不是门和出口。
+func _can_stand(cell: Vector2i) -> bool:
+	return _astar.is_in_boundsv(cell) and not _astar.is_point_solid(cell) and not scene_data.doors.has(cell) and scene_data.terrain_at(cell) != "E"
+
+
+## 随行的好汉走一步：主角走出足够远，就从站的地方走到脚印上，之后踩着脚印跟着。
+func _step_party(delta: float) -> void:
+	_trail.push(_player.position)
+	var walked := _trail.length()
+	for f in _followers:
+		if not f.following and not _resting and walked >= f.gap():
+			f.following = true
+			# 起步的地方离脚印可能隔着东西，先寻路走过去
+			f.route = _path_between(_cell_at(f.actor.position), _cell_at(_trail.at(f.gap())))
+		f.walk(_trail, _walk_speed(), delta)
+
+
+## 歇脚：随行的好汉走到篝火边围着站；脚印从这里重新算，起身后再跟上。
+func _gather_party(fire: Vector2) -> void:
+	_trail = PartyTrail.new(_player.position, _trail.max_length)
+	var here := _cell_at(_player.position)
+	var taken: Array[Vector2i] = []
+	for f in _followers:
+		f.following = false
+		f.route.clear()
+		for offset in CAMP_SPOTS:
+			var cell := here + offset
+			if cell in taken or not _can_stand(cell) or _astar.get_id_path(here, cell).size() > CAMP_WALK_CELLS:
+				continue
+			taken.append(cell)
+			f.route = _path_between(_cell_at(f.actor.position), cell)
+			f.look_at_x = fire.x
+			break
+
+
+## 记下随行的好汉站在哪、脚印什么样。
+func _party_memory() -> Dictionary:
+	var people := {}
+	for f in _followers:
+		people[f.id] = {"position": f.actor.position, "left": f.actor.facing_left}
+	return {"trail": _trail.points.duplicate(), "people": people}
 
 
 ## 都城的城墙（地形 M）：横墙一段一张正面图，跟人物一起按前后排；竖墙从上往下看是走道，
@@ -1232,6 +1343,7 @@ func _remember() -> void:
 	for r in _roamers:
 		saved[r.index] = {"cell": _cell_at(r.actor.position), "stage": r.stage}
 	memory["roamers"] = saved
+	memory["party"] = _party_memory()
 
 
 ## 碰上小怪：记下主角站的位置，开打；打赢后 main 会把它记成已打败。
@@ -1307,6 +1419,7 @@ func _enter_rest() -> void:
 	var glow := _campfire_glow()
 	glow.position = _player.position + Vector2(_tile * 1.5, 4)
 	_rest_lit.add_child(glow)
+	_gather_party(glow.position)
 	var fire := FxSprite.spawn(_rest_lit, "burning", glow.position, 2.2, false, 1)
 	_rest_lit.modulate.a = 0.0
 	# 盘腿坐下：身子一沉，换成打坐的样子
