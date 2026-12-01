@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="MartialData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/martial_data.gd" id="1_m"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+
+[sub_resource type="Resource" id="Resource_sk"]
+script = ExtResource("2_s")
+display_name = "回龙棍法"
+description = "一棍打出，单体 180% 伤害，收棍护住全队：全队获得自己生命 12% 的护盾。"
+effect = 10
+power = 1.8
+amount = 0.12
+
+[resource]
+script = ExtResource("1_m")
+id = &"hui_long_gun_fa"
+display_name = "回龙棍法"
+flavor = "前半路是王进教的，后半路是史进自己悟的：打得出去，也收得回来。"
+source = "史进列传完结时，史进传授"
+role = 0
+skill = SubResource("Resource_sk")
+side_hp_pct = 0.08
+side_def_pct = 0.05

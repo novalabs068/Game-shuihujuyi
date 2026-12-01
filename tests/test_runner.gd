@@ -2205,7 +2205,7 @@ func test_story_data() -> bool:
 	check_eq(StoryScript.background_before(bg_ops, 0), "", "no background before the first op")
 	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
 	var stories: Array = GameDB.load_dir("res://data/stories/")
-	check_eq(stories.size(), 20, "林冲、武松、杨志、鲁智深、吴用列传各 4 段")
+	check_eq(stories.size(), 24, "林冲、武松、杨志、鲁智深、吴用、史进列传各 4 段")
 	var map: WorldMapData = load("res://data/maps/ch1.tres")
 	for res in stories:
 		var story: StoryData = res
@@ -2239,7 +2239,7 @@ func test_story_data() -> bool:
 func test_martial_data() -> bool:
 	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
 	var all: Array = GameDB.load_dir("res://data/martial/")
-	check_eq(all.size(), 21, "12 门武学（5 个出身各一门）+ 9 本技能书的武学")
+	check_eq(all.size(), 22, "13 门武学（5 个出身各一门）+ 9 本技能书的武学")
 	for res in all:
 		var m: MartialData = res
 		check(m.skill != null and m.skill.description != "", "%s has a described skill" % m.display_name)
@@ -2249,6 +2249,8 @@ func test_martial_data() -> bool:
 		check(o.martial != null, "origin %s starts with a martial art" % o.display_name)
 	var wu_yong_4: StoryData = load("res://data/stories/wu_yong_4.tres")
 	check(wu_yong_4.martial != null and wu_yong_4.martial.id == &"qi_xing_lian_chou", "吴用列传 ends by teaching 七星连筹")
+	var shi_jin_4: StoryData = load("res://data/stories/shi_jin_4.tres")
+	check(shi_jin_4.martial != null and shi_jin_4.martial.id == &"hui_long_gun_fa", "史进列传 ends by teaching 回龙棍法")
 	var lin: MartialData = load("res://data/martial/lin_jia_qiang_fa.tres")
 	var h := unit_data(&"h", [1000, 100, 50, 100])
 	var boosted := Equipment.apply(h, [lin.side_as_gear()] as Array[EquipData])
@@ -2439,6 +2441,8 @@ func test_joint_story() -> bool:
 	check(list[1].missing_heroes(owns).is_empty() and list[1].reached(list, done), "两位都有了就能看")
 	finished.clear()
 	check(not list[1].reached(list, done), "第一段没打完，合传也不开")
+	var chi_song_lin: StoryData = load("res://data/stories/shi_jin_3.tres")
+	check_eq(chi_song_lin.with_heroes, [&"lu_zhishen"] as Array[StringName], "赤松林要有鲁智深")
 	var real: StoryData = load("res://data/stories/wu_yong_2.tres")
 	check_eq(real.with_heroes, [&"yang_zhi"] as Array[StringName], "智取生辰纲要有杨志")
 	check(ResourceLoader.exists("res://data/stories/%s.tres" % real.read_after), "建议先看的那一段存在")

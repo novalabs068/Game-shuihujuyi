@@ -42,8 +42,10 @@ def person(c,name,k=1.0,sit=False):
     if not sit: put(c,name,h*2,'battle',48)
 for c,n in zip(crops('pixel_fix_d',240,60),['sun_erniang','lin_zhong_qiang_ren','wang_dingliu','wu_song']): person(c,n)
 a=crops('pixel_fix_a',250)
-for c,n,k in zip(a,[None,None,'shi_jin','yang_zhi','li_kui'],[1,1,1,1,1]):
+for c,n,k in zip(a,[None,None,None,'yang_zhi','li_kui'],[1,1,1,1,1]):
     if n: person(c,n,k)
+# 史进重画过（束髻、持棍），单独一张原图
+put(crops('pixel_shi_jin',250)[0],'shi_jin',44);put(crops('pixel_shi_jin',250)[0],'shi_jin',88,'battle',48)
 for c,n in zip(crops('pixel_fix_b',250),['dong_chao','xue_ba','tai_wei_jia_ding','xi_men_qing',None]):
     if n: person(c,n)
 for c,n in zip(crops('pixel_fix_c',250),['ma_zei','lu_qian',None]):

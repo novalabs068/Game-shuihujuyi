@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit"]
+[ext_resource type="Resource" path="res://data/enemies/lin_zhong_qiang_ren.tres" id="2_e0"]
+[ext_resource type="Resource" path="res://data/enemies/shan_zei_tou_mu.tres" id="2_e1"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="3_stage"]
+
+[resource]
+script = ExtResource("3_stage")
+id = "shi_jin_shi_jia_zhuang"
+title = "史家庄"
+enemies = Array[ExtResource("1_unit")]([ExtResource("2_e0"), ExtResource("2_e1"), ExtResource("2_e0")])
+enemy_level = 14
+recommended_level = 14

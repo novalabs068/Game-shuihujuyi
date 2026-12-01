@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Resource" path="res://data/martial/hui_long_gun_fa.tres" id="1_m"]
+[ext_resource type="Script" path="res://scripts/data/story_data.gd" id="2_s"]
+
+[resource]
+script = ExtResource("2_s")
+id = &"shi_jin_4"
+hero = &"shi_jin"
+order = 4
+title = "少华山坐寨"
+location = &"weizhou"
+recommended_level = 44
+script_path = "res://data/stories/shi_jin/4_zuo_zhai.txt"
+tokens = 6
+silver = 90
+souls = 20
+martial = ExtResource("1_m")
