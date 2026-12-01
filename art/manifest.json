@@ -6876,10 +6876,10 @@
         "kind": "ai-generated",
         "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-30",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/qin_ming.txt + art/STYLE.md 提示词固定段；原图 art/inbox/qin_ming.png"
+        "prompt_or_source_record": "art/prompts/qin_ming.txt + art/STYLE.md 提示词固定段；以旧图为底图换盔甲；原图 art/inbox/qin_ming.jpg"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -6910,10 +6910,10 @@
         "kind": "ai-generated",
         "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-30",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/qin_ming.txt + art/STYLE.md 提示词固定段；原图 art/inbox/qin_ming.png"
+        "prompt_or_source_record": "art/prompts/qin_ming.txt + art/STYLE.md 提示词固定段；以旧图为底图换盔甲；原图 art/inbox/qin_ming.jpg"
       },
       "verification": {
         "native_scale_reviewed": true,
@@ -6944,10 +6944,10 @@
         "kind": "ai-generated",
         "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
         "creator": "",
-        "created_at": "2026-11-20",
+        "created_at": "2026-11-30",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/qin_ming.txt + art/STYLE.md 提示词固定段；原图 art/inbox/qin_ming.png"
+        "prompt_or_source_record": "art/prompts/qin_ming.txt + art/STYLE.md 提示词固定段；以旧图为底图换盔甲；原图 art/inbox/qin_ming.jpg"
       },
       "verification": {
         "native_scale_reviewed": true,
