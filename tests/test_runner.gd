@@ -65,6 +65,7 @@ func _initialize() -> void:
 		"test_bounties_and_events_data",
 		"test_gacha",
 		"test_flee",
+		"test_joint_story",
 		"test_unlocks",
 		"test_starter_pick",
 		"test_quick_win",
@@ -2204,7 +2205,7 @@ func test_story_data() -> bool:
 	check_eq(StoryScript.background_before(bg_ops, 0), "", "no background before the first op")
 	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
 	var stories: Array = GameDB.load_dir("res://data/stories/")
-	check_eq(stories.size(), 16, "林冲、武松、杨志、鲁智深列传各 4 段")
+	check_eq(stories.size(), 20, "林冲、武松、杨志、鲁智深、吴用列传各 4 段")
 	var map: WorldMapData = load("res://data/maps/ch1.tres")
 	for res in stories:
 		var story: StoryData = res
@@ -2238,7 +2239,7 @@ func test_story_data() -> bool:
 func test_martial_data() -> bool:
 	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
 	var all: Array = GameDB.load_dir("res://data/martial/")
-	check_eq(all.size(), 20, "11 门武学（5 个出身各一门）+ 9 本技能书的武学")
+	check_eq(all.size(), 21, "12 门武学（5 个出身各一门）+ 9 本技能书的武学")
 	for res in all:
 		var m: MartialData = res
 		check(m.skill != null and m.skill.description != "", "%s has a described skill" % m.display_name)
@@ -2246,6 +2247,8 @@ func test_martial_data() -> bool:
 	for res in GameDB.load_dir("res://data/origins/"):
 		var o: OriginData = res
 		check(o.martial != null, "origin %s starts with a martial art" % o.display_name)
+	var wu_yong_4: StoryData = load("res://data/stories/wu_yong_4.tres")
+	check(wu_yong_4.martial != null and wu_yong_4.martial.id == &"qi_xing_lian_chou", "吴用列传 ends by teaching 七星连筹")
 	var lin: MartialData = load("res://data/martial/lin_jia_qiang_fa.tres")
 	var h := unit_data(&"h", [1000, 100, 50, 100])
 	var boosted := Equipment.apply(h, [lin.side_as_gear()] as Array[EquipData])
@@ -2412,6 +2415,33 @@ func test_unlocks() -> bool:
 	for r in range(1, 5):
 		check(Unlocks.announce(r) != "", "第 %d 阶有新开的" % r)
 	check_eq(Unlocks.announce(1), "新开：装备、升星、甲马", "初露锋芒")
+	return true
+
+
+## 合传：要同时有两位好汉；没看也不挡后面的段。
+func test_joint_story() -> bool:
+	var list: Array[StoryData] = []
+	for i in 3:
+		var s := StoryData.new()
+		s.id = StringName("wu_yong_%d" % (i + 1))
+		s.hero = &"wu_yong"
+		s.order = i + 1
+		list.append(s)
+	list[1].with_heroes = [&"yang_zhi"] as Array[StringName]
+	var owned := [&"wu_yong"]
+	var finished := [list[0]]
+	var owns := func(id: StringName) -> bool: return id in owned
+	var done := func(s: StoryData) -> bool: return s in finished
+	check(list[1].is_joint() and not list[0].is_joint(), "第二段是合传")
+	check_eq(list[1].missing_heroes(owns), [&"yang_zhi"] as Array[StringName], "还差杨志")
+	check(list[2].reached(list, done), "没看合传，第三段照样能看")
+	owned.append(&"yang_zhi")
+	check(list[1].missing_heroes(owns).is_empty() and list[1].reached(list, done), "两位都有了就能看")
+	finished.clear()
+	check(not list[1].reached(list, done), "第一段没打完，合传也不开")
+	var real: StoryData = load("res://data/stories/wu_yong_2.tres")
+	check_eq(real.with_heroes, [&"yang_zhi"] as Array[StringName], "智取生辰纲要有杨志")
+	check(ResourceLoader.exists("res://data/stories/%s.tres" % real.read_after), "建议先看的那一段存在")
 	return true
 
 

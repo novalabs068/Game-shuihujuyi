@@ -223,7 +223,8 @@ func _say(speaker: String, text: String) -> void:
 		var unit: UnitData = _units.get(side)
 		if unit == null:
 			continue
-		var talking := speaker != "" and unit.display_name == shown_name
+		# 立绘的名字可能带官衔（团练使黄安），剧本里只写「黄安」，所以比结尾
+		var talking := speaker != "" and unit.display_name.ends_with(shown_name)
 		_sides[side].modulate = Color.WHITE if talking else (IDLE if speaker == "" else DIM)
 	_text_label.visible_ratio = 0.0
 	_typing = create_tween()

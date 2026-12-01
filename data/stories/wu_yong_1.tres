@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_data.gd" id="2_s"]
+
+[resource]
+script = ExtResource("2_s")
+id = &"wu_yong_1"
+hero = &"wu_yong"
+title = "石碣村说三阮"
+location = &"huangnigang"
+recommended_level = 22
+script_path = "res://data/stories/wu_yong/1_shuo_san_ruan.txt"
+tokens = 3
+silver = 40
+souls = 10

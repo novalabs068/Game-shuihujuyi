@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_data.gd" id="2_s"]
+
+[resource]
+script = ExtResource("2_s")
+id = &"wu_yong_2"
+hero = &"wu_yong"
+order = 2
+title = "智取生辰纲"
+location = &"huangnigang"
+recommended_level = 47
+with_heroes = Array[StringName]([&"yang_zhi"])
+read_after = &"yang_zhi_3"
+script_path = "res://data/stories/wu_yong/2_zhi_qu.txt"
+tokens = 3
+silver = 50
+souls = 10

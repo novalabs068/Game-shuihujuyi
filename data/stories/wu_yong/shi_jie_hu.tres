@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="StageData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_unit"]
+[ext_resource type="Resource" path="res://data/enemies/guan_bing_gong_shou.tres" id="2_e0"]
+[ext_resource type="Resource" path="res://data/enemies/he_tao.tres" id="2_e1"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="3_stage"]
+
+[resource]
+script = ExtResource("3_stage")
+id = "wu_yong_shi_jie_hu"
+title = "石碣湖"
+enemies = Array[ExtResource("1_unit")]([ExtResource("2_e0"), ExtResource("2_e1"), ExtResource("2_e0")])
+enemy_level = 50
+recommended_level = 50
