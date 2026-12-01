@@ -179,8 +179,8 @@ id = "huangnigang"
 title = "黄泥冈"
 tileset_texture = ExtResource("24_towea")
 tile_block = 4
-layout = "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTDDDTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
-TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT,,,TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+layout = "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
 TT.......TTTT...................TTTTTTTTTTTTTTT,,,TT............TTT........T.......................TTTTTTTTTTTTT
 TT........TTT..............T...TTTTTTTTTTTTTTTT.,,.TTT..........TTTT........T.......................TTTTTTTTTTTT
 TT........................TTTTTTTTT..TTTTTTT....,,.TTT..........TTTT...............................TTTTTTTTTTTTT
@@ -267,26 +267,20 @@ roam_spots = Array[Vector2i]([Vector2i(37, 40), Vector2i(49, 40), Vector2i(56, 3
 roam_groups = Array[ExtResource("18_yncrm")]([ExtResource("19_k147t"), ExtResource("20_re4dn"), ExtResource("21_bipor"), ExtResource("22_jigjr")])
 roam_bonus = Array[int]([0, 0, 3, 3, 3, 7, 10, 7, 3, 7, 9, 8, 10, 10, 8, 11, 7, 9, 9])
 doors = Dictionary[Vector2i, String]({
-Vector2i(0, 39): "road_kuaihuolin_huangnigang",
-Vector2i(0, 40): "road_kuaihuolin_huangnigang",
-Vector2i(0, 41): "road_kuaihuolin_huangnigang",
-Vector2i(47, 0): "road_dongjing_huangnigang",
-Vector2i(48, 0): "road_dongjing_huangnigang",
-Vector2i(49, 0): "road_dongjing_huangnigang",
-Vector2i(111, 25): "road_huangnigang_jingyanggang",
-Vector2i(111, 26): "road_huangnigang_jingyanggang",
-Vector2i(111, 27): "road_huangnigang_jingyanggang"
+Vector2i(0, 39): "road_dongjing_huangnigang",
+Vector2i(0, 40): "road_dongjing_huangnigang",
+Vector2i(0, 41): "road_dongjing_huangnigang",
+Vector2i(111, 25): "road_huangnigang_liangshan",
+Vector2i(111, 26): "road_huangnigang_liangshan",
+Vector2i(111, 27): "road_huangnigang_liangshan"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
-Vector2i(0, 39): Vector2i(145, 25),
-Vector2i(0, 40): Vector2i(145, 25),
-Vector2i(0, 41): Vector2i(145, 25),
-Vector2i(47, 0): Vector2i(120, 31),
-Vector2i(48, 0): Vector2i(120, 31),
-Vector2i(49, 0): Vector2i(120, 31),
-Vector2i(111, 25): Vector2i(3, 22),
-Vector2i(111, 26): Vector2i(3, 22),
-Vector2i(111, 27): Vector2i(3, 22)
+Vector2i(0, 39): Vector2i(120, 31),
+Vector2i(0, 40): Vector2i(120, 31),
+Vector2i(0, 41): Vector2i(120, 31),
+Vector2i(111, 25): Vector2i(3, 16),
+Vector2i(111, 26): Vector2i(3, 16),
+Vector2i(111, 27): Vector2i(3, 16)
 })
 music = &"jiaoye"
 overlays = Dictionary[String, Texture2D]({

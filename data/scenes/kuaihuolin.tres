@@ -317,9 +317,9 @@ TTTTT.....TTT...................HHHHHHH......HHHHH.....,,,......HHHHHH........HH
 TTTTTT....TT...........................................,,,......................................TTTT..........TT
 TTTTTTT..TTTTTTTT...T..................................,,,........................................TT..........TT
 TTTTTT...TT.TTTTTTTTTT.....h....h....h....h....h....h..,,h....h....h....h....h....h...........................TT
-TTTTT........~TTTTTTTT.,________________________________________________________________.....................,,D
-TTTT.........~TTTTTTTT.,________________________________________________________________.,,,,,,,,,,,,,,,,,,,,,,D
-TTTT.........~TTTTTTTT.,________________________________________________________________.,,,,,,,,,,,,,,,,,,,,,,D
+TTTTT........~TTTTTTTT.,________________________________________________________________.....................,TT
+TTTT.........~TTTTTTTT.,________________________________________________________________.,,,,,,,,,,,,,,,,,,,,,TT
+TTTT.........~TTTTTTTT.,________________________________________________________________.,,,,,,,,,,,,,,,,,,,,,TT
 TT.........~~TTTTTTTT..................................,,,....................................................TT
 TT..........~TTTTTTT.......h....h....h....h....h....h..,,h....h....h....h....h....h.......T.......TTTT........TT
 TT..........~~TTTTTT...................................,,,................................TTTTT..TTTTT........TT
@@ -368,18 +368,12 @@ roam_bonus = Array[int]([0, 0, 3, 3, 3, 7, 10, 7, 10, 7, 10, 10, 6, 9, 9, 12, 6,
 doors = Dictionary[Vector2i, String]({
 Vector2i(40, 0): "road_shizipo_kuaihuolin",
 Vector2i(41, 0): "road_shizipo_kuaihuolin",
-Vector2i(42, 0): "road_shizipo_kuaihuolin",
-Vector2i(111, 39): "road_kuaihuolin_huangnigang",
-Vector2i(111, 40): "road_kuaihuolin_huangnigang",
-Vector2i(111, 41): "road_kuaihuolin_huangnigang"
+Vector2i(42, 0): "road_shizipo_kuaihuolin"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
 Vector2i(40, 0): Vector2i(142, 26),
 Vector2i(41, 0): Vector2i(142, 26),
-Vector2i(42, 0): Vector2i(142, 26),
-Vector2i(111, 39): Vector2i(3, 25),
-Vector2i(111, 40): Vector2i(3, 25),
-Vector2i(111, 41): Vector2i(3, 25)
+Vector2i(42, 0): Vector2i(142, 26)
 })
 overlays = Dictionary[String, Texture2D]({
 "=": ExtResource("9_v6oge"),

@@ -225,20 +225,20 @@ roam_spots = Array[Vector2i]([Vector2i(63, 55), Vector2i(71, 48), Vector2i(56, 4
 roam_groups = Array[ExtResource("15_qqicj")]([ExtResource("16_sp6wd"), ExtResource("17_eikwc"), ExtResource("18_74mke")])
 roam_bonus = Array[int]([0, 3, 3, 7, 7, 10, 10, 7, 11, 10, 9, 9, 9, 9, 12, 9, 8, 9, 11])
 doors = Dictionary[Vector2i, String]({
-Vector2i(0, 35): "road_yanggu_erlongshan",
-Vector2i(0, 36): "road_yanggu_erlongshan",
-Vector2i(0, 37): "road_yanggu_erlongshan",
-Vector2i(36, 0): "road_liangshan_erlongshan",
-Vector2i(37, 0): "road_liangshan_erlongshan",
-Vector2i(38, 0): "road_liangshan_erlongshan"
+Vector2i(0, 35): "road_liangshan_erlongshan",
+Vector2i(0, 36): "road_liangshan_erlongshan",
+Vector2i(0, 37): "road_liangshan_erlongshan",
+Vector2i(36, 0): "road_jingyanggang_erlongshan",
+Vector2i(37, 0): "road_jingyanggang_erlongshan",
+Vector2i(38, 0): "road_jingyanggang_erlongshan"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
-Vector2i(0, 35): Vector2i(142, 25),
-Vector2i(0, 36): Vector2i(142, 25),
-Vector2i(0, 37): Vector2i(142, 25),
-Vector2i(36, 0): Vector2i(131, 27),
-Vector2i(37, 0): Vector2i(131, 27),
-Vector2i(38, 0): Vector2i(131, 27)
+Vector2i(0, 35): Vector2i(131, 27),
+Vector2i(0, 36): Vector2i(131, 27),
+Vector2i(0, 37): Vector2i(131, 27),
+Vector2i(36, 0): Vector2i(146, 26),
+Vector2i(37, 0): Vector2i(146, 26),
+Vector2i(38, 0): Vector2i(146, 26)
 })
 music = &"jiaoye"
 overlays = Dictionary[String, Texture2D]({

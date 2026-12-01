@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://1sodauw8722e"
-path="res://.godot/imported/jianghu.jpg-565184fdd1b547b4f473f25d08f00e30.ctex"
+uid="uid://bjrsmfcd84oja"
+path="res://.godot/imported/0_2.jpg-e375a363e5a0b1ffc3dc4fa58d9e90da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/maps/jianghu.jpg"
-dest_files=["res://.godot/imported/jianghu.jpg-565184fdd1b547b4f473f25d08f00e30.ctex"]
+source_file="res://art/maps/jianghu/0_2.jpg"
+dest_files=["res://.godot/imported/0_2.jpg-e375a363e5a0b1ffc3dc4fa58d9e90da.ctex"]
 
 [params]
 

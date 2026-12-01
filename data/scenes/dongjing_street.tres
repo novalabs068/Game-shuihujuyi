@@ -454,12 +454,12 @@ roam_spots = Array[Vector2i]([Vector2i(40, 44), Vector2i(47, 45), Vector2i(36, 5
 roam_groups = Array[ExtResource("30_kd10j")]([ExtResource("31_3iqnh"), ExtResource("32_1t6yh"), ExtResource("33_ky2xd"), ExtResource("34_croi7")])
 roam_bonus = Array[int]([0, 0, 0, 0, 0, 0, 0, 0, 4, 5, 4, 3, 3, 6, 4, 3, 5, 3, 5, 4, 4, 4, 5])
 doors = Dictionary[Vector2i, String]({
-Vector2i(0, 19): "road_weizhou_dongjing",
-Vector2i(0, 20): "road_weizhou_dongjing",
-Vector2i(0, 21): "road_weizhou_dongjing",
-Vector2i(0, 36): "road_shizipo_dongjing",
-Vector2i(0, 37): "road_shizipo_dongjing",
-Vector2i(0, 38): "road_shizipo_dongjing",
+Vector2i(0, 19): "road_shizipo_dongjing",
+Vector2i(0, 20): "road_shizipo_dongjing",
+Vector2i(0, 21): "road_shizipo_dongjing",
+Vector2i(0, 36): "road_weizhou_dongjing",
+Vector2i(0, 37): "road_weizhou_dongjing",
+Vector2i(0, 38): "road_weizhou_dongjing",
 Vector2i(40, 79): "dongjing_suburb",
 Vector2i(41, 79): "dongjing_suburb",
 Vector2i(42, 79): "dongjing_suburb",
@@ -470,17 +470,17 @@ Vector2i(73, 38): "xiangguosi",
 Vector2i(111, 23): "road_dongjing_yezhulin",
 Vector2i(111, 24): "road_dongjing_yezhulin",
 Vector2i(111, 25): "road_dongjing_yezhulin",
-Vector2i(111, 49): "road_dongjing_jingyanggang",
-Vector2i(111, 50): "road_dongjing_jingyanggang",
-Vector2i(111, 51): "road_dongjing_jingyanggang"
+Vector2i(111, 49): "road_dongjing_yanggu",
+Vector2i(111, 50): "road_dongjing_yanggu",
+Vector2i(111, 51): "road_dongjing_yanggu"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
-Vector2i(0, 19): Vector2i(146, 31),
-Vector2i(0, 20): Vector2i(146, 31),
-Vector2i(0, 21): Vector2i(146, 31),
-Vector2i(0, 36): Vector2i(146, 17),
-Vector2i(0, 37): Vector2i(146, 17),
-Vector2i(0, 38): Vector2i(146, 17),
+Vector2i(0, 19): Vector2i(146, 17),
+Vector2i(0, 20): Vector2i(146, 17),
+Vector2i(0, 21): Vector2i(146, 17),
+Vector2i(0, 36): Vector2i(146, 31),
+Vector2i(0, 37): Vector2i(146, 31),
+Vector2i(0, 38): Vector2i(146, 31),
 Vector2i(40, 79): Vector2i(35, 3),
 Vector2i(41, 79): Vector2i(35, 3),
 Vector2i(42, 79): Vector2i(35, 3),
@@ -490,9 +490,9 @@ Vector2i(64, 79): Vector2i(3, 23),
 Vector2i(111, 23): Vector2i(3, 28),
 Vector2i(111, 24): Vector2i(3, 28),
 Vector2i(111, 25): Vector2i(3, 28),
-Vector2i(111, 49): Vector2i(3, 23),
-Vector2i(111, 50): Vector2i(3, 23),
-Vector2i(111, 51): Vector2i(3, 23)
+Vector2i(111, 49): Vector2i(3, 31),
+Vector2i(111, 50): Vector2i(3, 31),
+Vector2i(111, 51): Vector2i(3, 31)
 })
 overlays = Dictionary[String, Texture2D]({
 "=": ExtResource("12_pxnhs"),

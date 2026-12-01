@@ -1,19 +1,34 @@
 class_name WorldMapData
 extends Resource
-## 一张江湖大地图：底图、地点、道路网、路上的遭遇。
-## 有 roads 时按路网走最短的路；没有时按 locations 的顺序连成一条路（旧地图）。
+## 一张江湖大地图：底图、地点、道路网、路上的遭遇。底图很大，切成几块（tile_dir），看到哪里载入哪里。
 
 @export var id: String
 @export var title: String
+## 整张缩小的图：看全图用，也垫在还没载入的块下面
 @export var texture: Texture2D
 ## 底图在游戏里的大小（比屏幕大时可以拖动）
 @export var size := Vector2(1280, 720)
+## 底图切成的块放在哪里：<行>_<列>.jpg，每块 tile_size 像素
+@export var tile_dir: String
+@export var tile_size := Vector2i(2048, 1024)
 @export var roads: Array[RoadData] = []
 @export var locations: Array[LocationData] = []
+## 还没开放的地点（淡墨）
+@export var distant: Array[DistantPlace] = []
 @export var start_location: StringName
 ## 每走一段路遇到敌人的概率，以及遇到时打的关卡
 @export_range(0.0, 1.0) var encounter_chance := 0.3
 @export var encounter_stage_id: String
+
+
+## 第 row 行、第 column 列那一块底图的路径。
+func tile_path(column: int, row: int) -> String:
+	return "%s%d_%d.jpg" % [tile_dir, row, column]
+
+
+## 底图横着、竖着各切成几块。
+func tile_count() -> Vector2i:
+	return Vector2i(ceili(size.x / tile_size.x), ceili(size.y / tile_size.y))
 
 
 func location(location_id: StringName) -> LocationData:
@@ -23,22 +38,8 @@ func location(location_id: StringName) -> LocationData:
 	return null
 
 
-func index_of(location_id: StringName) -> int:
-	for i in locations.size():
-		if locations[i].id == location_id:
-			return i
-	return -1
-
-
-## 从 from 走到 to 经过的道路折线。
+## 从 from 走到 to 经过的道路折线：路网上的最短路（Dijkstra，按路的长度）。走不通返回空。
 func route(from: StringName, to: StringName) -> PackedVector2Array:
-	if not roads.is_empty():
-		return _route_network(from, to)
-	return _route_chain(from, to)
-
-
-## 路网上的最短路（Dijkstra，按路的长度）。走不通返回空。
-func _route_network(from: StringName, to: StringName) -> PackedVector2Array:
 	var points := PackedVector2Array()
 	if from == to:
 		return points
@@ -78,24 +79,4 @@ func _route_network(from: StringName, to: StringName) -> PackedVector2Array:
 		if not points.is_empty():
 			segment = segment.slice(1)
 		points.append_array(segment)
-	return points
-
-
-## 旧地图：地点按顺序连成一条路，可以往回走。
-func _route_chain(from: StringName, to: StringName) -> PackedVector2Array:
-	var a := index_of(from)
-	var b := index_of(to)
-	var points := PackedVector2Array()
-	if a < 0 or b < 0 or a == b:
-		return points
-	var step := 1 if b > a else -1
-	var i := a
-	while i != b:
-		var segment := locations[mini(i, i + step)].road_to_next.duplicate()
-		if step < 0:
-			segment.reverse()
-		if not points.is_empty():
-			segment = segment.slice(1)
-		points.append_array(segment)
-		i += step
 	return points

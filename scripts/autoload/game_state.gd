@@ -1493,6 +1493,9 @@ func load_game() -> void:
 	for id: String in saved_vitality:
 		vitality[StringName(id)] = float(saved_vitality[id])
 	camp = data.get("camp", {})
+	# 大地图搬位置时有几条野外路没了：在那种路上打坐的，起身
+	if not camp.is_empty() and not GameDB.scenes.has(camp.get("scene", "")):
+		camp = {}
 	scene_id = data.get("scene", "")
 	last_camp_done = int(data.get("last_camp_done", 0))
 	# 老存档里已经下架的药名不认

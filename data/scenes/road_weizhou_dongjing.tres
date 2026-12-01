@@ -111,12 +111,12 @@ Vector2i(149, 31): "dongjing_street",
 Vector2i(149, 32): "dongjing_street"
 })
 door_arrivals = Dictionary[Vector2i, Vector2i]({
-Vector2i(0, 29): Vector2i(108, 59),
-Vector2i(0, 30): Vector2i(108, 59),
-Vector2i(0, 31): Vector2i(108, 59),
-Vector2i(149, 30): Vector2i(3, 20),
-Vector2i(149, 31): Vector2i(3, 20),
-Vector2i(149, 32): Vector2i(3, 20)
+Vector2i(0, 29): Vector2i(38, 76),
+Vector2i(0, 30): Vector2i(38, 76),
+Vector2i(0, 31): Vector2i(38, 76),
+Vector2i(149, 30): Vector2i(3, 37),
+Vector2i(149, 31): Vector2i(3, 37),
+Vector2i(149, 32): Vector2i(3, 37)
 })
 music = &"jiaoye"
 battle_bg = &"dongjing"

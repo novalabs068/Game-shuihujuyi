@@ -2,6 +2,7 @@ class_name WorldMapView
 extends Control
 ## 江湖大地图：点地名看那里的情况，在所在的地点可以开列传、住店、逛集市、揭悬赏；
 ## 去别的地点要回到场景里，从路口走上野外路过去；去过的地方也可以用一张甲马直接到（见 Jiama）。
+## 地图比屏幕大很多：按住拖动，或者点「看全图」挑个地方跳过去。底图分块，只载入屏幕附近的几块（省显存）。
 
 ## 揭了悬赏要打仗；bonus：打赢后额外的奖励和标记，见 main.gd 的 _start_battle()
 signal battle_requested(stage: StageData, bonus: Dictionary)
@@ -27,6 +28,13 @@ const FIRST_VISIT_TOKENS := 3
 const PAPER := Color("efe7d4")
 const INK := Color("1e1c1a")
 const CINNABAR := Color("be3226")
+## 屏幕外多远以内的底图块先载入；离屏幕再远一截才丢掉，免得在边上来回拖时反复载入
+const TILE_AHEAD := 320.0
+const TILE_KEEP := 1100.0
+## 点在落脚点周围这么大一块算点中（三分之二在上面，那里是小景）
+const TAP_AREA := Vector2(190, 210)
+## 没开放的地名（按级别）：字号
+const DISTANT_FONT: Dictionary[int, int] = {1: 28, 2: 24, 3: 21}
 
 var map: WorldMapData
 ## 打开地图时先提示一句
@@ -37,7 +45,12 @@ var focus_location: StringName = &""
 var _layer: Control
 var _avatar: Control
 var _tags: Dictionary[StringName, PanelContainer] = {}
-var _clouds: Dictionary[StringName, Control] = {}
+var _tile_layer: Control
+## 已经摆上的底图块
+var _tiles: Dictionary[Vector2i, TextureRect] = {}
+## 正在后台载入的底图块 → 路径
+var _loading: Dictionary[Vector2i, String] = {}
+var _overview: WorldOverview
 var _panel: PanelContainer
 var _panel_title: Label
 var _panel_desc: Label
@@ -68,16 +81,22 @@ func _ready() -> void:
 	tex.texture = map.texture
 	tex.size = map.size
 	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	# 按住底图拖动地图
+	# 缩小的整图垫底（块还没载入时先看它）；按住底图拖动地图
 	tex.mouse_filter = Control.MOUSE_FILTER_STOP
 	tex.gui_input.connect(_on_drag_input)
 	_layer.add_child(tex)
+	_tile_layer = Control.new()
+	_tile_layer.size = map.size
+	_tile_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer.add_child(_tile_layer)
 	var roads := Control.new()
 	roads.size = map.size
 	roads.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	roads.draw.connect(_draw_roads.bind(roads))
 	_layer.add_child(roads)
 
+	for place in map.distant:
+		_build_distant(place)
 	for loc in map.locations:
 		_build_location(loc)
 	_avatar = _build_avatar()
@@ -108,38 +127,32 @@ func _ready() -> void:
 # --- 搭界面 ---
 
 func _build_location(loc: LocationData) -> void:
-	# 地名小竖幅：宣纸、石青包头、下面一根木轴，墨色毛笔字一字一行；危险几颗朱点
+	# 地名横牌：宣纸、石青边，墨色毛笔字，右边几颗朱点是危险程度；挂在落脚点下面
 	var tag := PanelContainer.new()
-	var flag := StyleBoxFlat.new()
-	flag.bg_color = Color("efe3c6")
-	flag.border_color = UiKit.INDIGO
-	flag.border_width_top = 7
-	flag.border_width_bottom = 5
-	flag.border_color = UiKit.INDIGO
-	flag.set_content_margin_all(4)
-	flag.content_margin_top = 9
-	flag.content_margin_bottom = 8
-	flag.shadow_color = Color(0, 0, 0, 0.4)
-	flag.shadow_size = 4
-	flag.shadow_offset = Vector2(0, 3)
+	var flag := UiKit.box(Color("efe3c6"), UiKit.INDIGO, 2, 3)
+	flag.content_margin_left = 9
+	flag.content_margin_right = 9
+	flag.content_margin_top = 1
+	flag.content_margin_bottom = 2
+	flag.shadow_color = Color(0, 0, 0, 0.35)
+	flag.shadow_size = 3
+	flag.shadow_offset = Vector2(0, 2)
 	tag.add_theme_stylebox_override("panel", flag)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 4)
-	tag.add_child(column)
-	var name_label := UiKit.brush_label(UiKit.vertical_text(loc.display_name), 24, UiKit.INK)
-	name_label.add_theme_constant_override("line_spacing", -6)
-	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(name_label)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	tag.add_child(row)
+	row.add_child(UiKit.brush_label(loc.display_name, 28, UiKit.INK))
 	var dots := Control.new()
-	dots.custom_minimum_size = Vector2(26, loc.danger * 10)
+	dots.custom_minimum_size = Vector2(8, 34)
 	dots.draw.connect(func() -> void:
 		for i in loc.danger:
-			dots.draw_circle(Vector2(dots.size.x / 2, 5 + i * 10), 3.2, UiKit.CINNABAR))
-	column.add_child(dots)
+			dots.draw_circle(Vector2(4, dots.size.y / 2 + (i - (loc.danger - 1) / 2.0) * 8), 3.0, UiKit.CINNABAR))
+	row.add_child(dots)
 	_layer.add_child(tag)
-	tag.position = loc.label_position - Vector2(20, 0)
+	tag.reset_size()
+	tag.position = loc.map_position + Vector2(-tag.size.x / 2, 18)
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	UiKit.ignore_mouse(tag)
-	tag.gui_input.connect(_on_location_input.bind(loc))
 	_tags[loc.id] = tag
 
 	# 道路上的落脚点
@@ -150,29 +163,19 @@ func _build_location(loc: LocationData) -> void:
 	dot.add_theme_stylebox_override("panel", pin)
 	dot.size = Vector2(24, 24)
 	dot.position = loc.map_position - dot.size / 2
-	dot.gui_input.connect(_on_location_input.bind(loc))
+	dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_layer.add_child(dot)
 
-	# 没开放时盖住的云雾
-	var cloud := TextureRect.new()
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(PAPER, 0.97))
-	gradient.set_color(1, Color(PAPER, 0.0))
-	gradient.set_offset(0, 0.45)
-	var fog := GradientTexture2D.new()
-	fog.gradient = gradient
-	fog.fill = GradientTexture2D.FILL_RADIAL
-	fog.fill_from = Vector2(0.5, 0.5)
-	fog.fill_to = Vector2(1.0, 0.5)
-	cloud.texture = fog
-	cloud.size = Vector2(320, 380)
-	cloud.position = Vector2(loc.map_position.x, (loc.map_position.y + loc.label_position.y) / 2) - cloud.size / 2
-	cloud.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var mystery := UiKit.label("？", 56, Color(INK, 0.55))
-	mystery.position = cloud.size / 2 - Vector2(28, 40)
-	cloud.add_child(mystery)
-	_layer.add_child(cloud)
-	_clouds[loc.id] = cloud
+
+## 没开放的地方：小景在底图里是淡墨的，这里只写地名。
+func _build_distant(place: DistantPlace) -> void:
+	var name_label := UiKit.brush_label(place.display_name, DISTANT_FONT[place.level], Color(INK, 0.62))
+	name_label.add_theme_constant_override("outline_size", 8)
+	name_label.add_theme_color_override("font_outline_color", Color(PAPER, 0.6))
+	name_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_layer.add_child(name_label)
+	name_label.reset_size()
+	name_label.position = place.map_position + Vector2(-name_label.size.x / 2, 8)
 
 
 func _build_avatar() -> Control:
@@ -278,6 +281,11 @@ func _build_top_bar() -> void:
 	_token_row = UiKit.amount_row(UiKit.token_icon(), "")
 	purse_row.add_child(_token_row)
 	right.add_child(purse)
+	var whole := UiKit.copper_button("全图", 54, 19)
+	whole.tooltip_text = "看全图，点哪里就跳到哪里"
+	whole.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	whole.pressed.connect(_open_overview)
+	right.add_child(whole)
 	var settings_button := UiKit.copper_button("设置", 46, 22, true)
 	settings_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	settings_button.pressed.connect(_open_settings)
@@ -348,6 +356,72 @@ func _clamp_pan(p: Vector2) -> Vector2:
 func _set_pan(p: Vector2) -> void:
 	_pan = p
 	_layer.position = p.round()
+	_request_tiles()
+
+
+## 屏幕附近的底图块开始在后台载入，离得远的丢掉。
+func _request_tiles() -> void:
+	var screen := Rect2(-_pan, size)
+	var count := map.tile_count()
+	for y in count.y:
+		for x in count.x:
+			var key := Vector2i(x, y)
+			var area := Rect2(Vector2(key * map.tile_size), Vector2(map.tile_size))
+			if area.intersects(screen.grow(TILE_AHEAD)):
+				if not _tiles.has(key) and not _loading.has(key):
+					_loading[key] = map.tile_path(x, y)
+					ResourceLoader.load_threaded_request(_loading[key])
+			elif _tiles.has(key) and not area.intersects(screen.grow(TILE_KEEP)):
+				_tiles[key].queue_free()
+				_tiles.erase(key)
+
+
+## 后台载入好的底图块摆上去。
+func _process(_delta: float) -> void:
+	for key: Vector2i in _loading.keys():
+		match ResourceLoader.load_threaded_get_status(_loading[key]):
+			ResourceLoader.THREAD_LOAD_LOADED:
+				var tile := TextureRect.new()
+				tile.texture = ResourceLoader.load_threaded_get(_loading[key])
+				tile.position = Vector2(key * map.tile_size)
+				tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				_tile_layer.add_child(tile)
+				_tiles[key] = tile
+				_loading.erase(key)
+			ResourceLoader.THREAD_LOAD_FAILED, ResourceLoader.THREAD_LOAD_INVALID_RESOURCE:
+				push_warning("底图块没载入：%s" % _loading[key])
+				_loading.erase(key)
+
+
+func _exit_tree() -> void:
+	# 还没载完的也要收掉，不然后台一直挂着
+	for path: String in _loading.values():
+		ResourceLoader.load_threaded_get(path)
+	_loading.clear()
+
+
+## 看全图：点一个地方，镜头跳过去；点中现有的地点就打开它的说明。
+func _open_overview() -> void:
+	if _overview != null:
+		return
+	_overview = WorldOverview.new()
+	_overview.map = map
+	_overview.here = map.location(GameState.location_id).map_position
+	_overview.view_rect = Rect2(-_pan, size)
+	add_child(_overview)
+	_overview.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_overview.closed.connect(_close_overview)
+	_overview.picked.connect(func(point: Vector2, loc: LocationData) -> void:
+		_close_overview()
+		_focus = loc.map_position if loc != null else point
+		if loc != null:
+			_show_panel(loc)
+		_layout())
+
+
+func _close_overview() -> void:
+	_overview.queue_free()
+	_overview = null
 
 
 func _on_drag_input(event: InputEvent) -> void:
@@ -357,6 +431,9 @@ func _on_drag_input(event: InputEvent) -> void:
 			_drag_from = click.global_position
 			_dragging = false
 		else:
+			# 按下又松开、没拖动，才算点
+			if _drag_from != Vector2.INF and not _dragging:
+				_tap(click.position)
 			_drag_from = Vector2.INF
 			_dragging = false
 		return
@@ -388,14 +465,29 @@ func _draw_roads(canvas: Control) -> void:
 
 # --- 交互 ---
 
-func _on_location_input(event: InputEvent, loc: LocationData) -> void:
-	var click := event as InputEventMouseButton
-	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT:
-		return
-	if not GameState.has_flag(loc.unlock_flag):
-		_flash_toast("剧情还没走到这里")
-		return
-	_show_panel(loc)
+## 点了地图上一处（地图坐标）：看点中了哪个地点（小景、红点、牌子都算）。
+func _tap(at: Vector2) -> void:
+	var best: Resource = null
+	var best_d := INF
+	var places: Array[Resource] = []
+	places.append_array(map.locations)
+	places.append_array(map.distant)
+	for place in places:
+		var p: Vector2 = place.get("map_position")
+		if not Rect2(p - TAP_AREA * Vector2(0.5, 0.66), TAP_AREA).has_point(at):
+			continue
+		var d := p.distance_to(at)
+		if d < best_d:
+			best = place
+			best_d = d
+	if best is DistantPlace:
+		_flash_toast("%s：日后可去" % (best as DistantPlace).display_name)
+	elif best != null:
+		var loc := best as LocationData
+		if GameState.has_flag(loc.unlock_flag):
+			_show_panel(loc)
+		else:
+			_flash_toast("剧情还没走到这里")
 
 
 ## 点一个地点：说明和敌人等级；是所在的地点就能开列传、住店、逛集市、揭悬赏，
@@ -493,7 +585,6 @@ func _refresh_status() -> void:
 func _refresh_locks() -> void:
 	for loc in map.locations:
 		var open := GameState.has_flag(loc.unlock_flag)
-		_clouds[loc.id].visible = not open
 		_tags[loc.id].modulate = Color.WHITE if open else Color(1, 1, 1, 0.35)
 
 

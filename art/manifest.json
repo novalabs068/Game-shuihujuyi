@@ -4590,11 +4590,11 @@
     },
     {
       "id": "map-jianghu",
-      "role": "江湖大地图（底图放大 + 11 处高清小景拼合，tools/map_compose.py）",
-      "path": "art/maps/jianghu.jpg",
+      "role": "江湖大地图（空底图 + 69 处小景拼合后切成 3×3 块和一张缩小的整图；46 处没画的小景拿现成的顶替）",
+      "path": "art/maps/jianghu/",
       "status": "prototype",
       "technical": {
-        "dimensions": "2048×1152（原图 1280×720 放大）",
+        "dimensions": "整张 6144×3072，每块 2048×1024，overview.jpg 1536×768",
         "alpha": false,
         "filtering": "linear"
       },
@@ -4603,13 +4603,13 @@
       ],
       "source": {
         "kind": "ai-generated",
-        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/art_pipeline.py 抠图裁切",
+        "url_or_tool": "Cursor Agent 的 GenerateImage 工具（cursor-agent 2026.11.19），经 tools/map_base.py、tools/map_compose.py 拼合",
         "creator": "",
-        "created_at": "2026-11-18",
+        "created_at": "2026-11-30",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/sun_erniang.txt + art/STYLE.md 提示词固定段；原图 art/inbox/sun_erniang.png",
-        "prompt_file": "art/prompts/world_map_2.txt"
+        "prompt_or_source_record": "art/prompts/map_bg_*.txt（山水点缀）、map_lm_*.txt（小景）；原图 art/inbox/ 同名；河、海岸由 tools/map_base.py 程序画",
+        "prompt_file": "art/prompts/map_bg_hills.txt"
       }
     },
     {

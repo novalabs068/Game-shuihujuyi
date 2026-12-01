@@ -1754,7 +1754,25 @@ func test_map_routes() -> bool:
 	var back := map.route(&"cangzhou", &"dongjing")
 	back.reverse()
 	check_eq(back, forward, "walking back retraces the same road")
-	check_eq(map.location(&"dongjing").road_to_next.size(), 5, "road data untouched by route()")
+	check_eq(map.distant.size(), 58, "58 places drawn in but not open yet")
+	var names: Array[StringName] = []
+	for loc in map.locations:
+		names.append(loc.id)
+	for place in map.distant:
+		check(not place.id in names, "%s listed once" % place.display_name)
+		names.append(place.id)
+		check(Rect2(Vector2.ZERO, map.size).has_point(place.map_position), "%s is on the map" % place.display_name)
+	var count := map.tile_count()
+	check_eq(count, Vector2i(3, 3), "the map is cut into 3×3 tiles")
+	for y in count.y:
+		for x in count.x:
+			check(ResourceLoader.exists(map.tile_path(x, y)), "tile %s exists" % map.tile_path(x, y))
+	# 路从路的一头通到另一头，路图里西口通 a、东口通 b
+	for road in map.roads:
+		check(road.points[0].distance_to(map.location(road.a).map_position) < 1.0 and road.points[-1].distance_to(map.location(road.b).map_position) < 1.0, "road %s-%s ends at its places" % [road.a, road.b])
+		var sd: SceneData = load("res://data/scenes/road_%s_%s.tres" % [road.a, road.b])
+		for d: Vector2i in sd.doors:
+			check_eq(sd.doors[d], map.location(road.a if d.x == 0 else road.b).scene_id, "%s door at %s" % [sd.id, d])
 	check(has_stage_file(map.encounter_stage_id), "encounter stage exists")
 	return true
 
