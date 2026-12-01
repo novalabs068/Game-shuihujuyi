@@ -4,7 +4,13 @@ extends "res://tools/world_gen.gd"
 ##
 ##     godot --headless --path . --script res://tools/world_move.gd
 ##
-## 可以反复跑：路口已经接对了就什么也不变。地点的路口不够用会报错停下，要先在场景里开路口。
+## 新开放的地点（tools/scene_cores/ 里有、data/scenes/ 里还没有）照 world_gen.gd 的办法扩出野外。
+## 可以反复跑：路口已经接对了就什么也不变。地点的路口不够用会报错停下，要先在 NEW_GAPS 里写上开在哪里。
+
+## 老地点新开的路口：场景 id → [[哪一边、沿边的坐标、从哪一格修路过来（要在原来的路上）、通哪个地点]]
+const NEW_GAPS := {
+	"liangshan": [["e", 47, Vector2i(75, 62), &"shijie"]],
+}
 
 ## 场景 id → 读进来的场景
 var _scenes: Dictionary[String, SceneData] = {}
@@ -18,6 +24,12 @@ func _initialize() -> void:
 	for road in map.roads:
 		_plan_road(road)
 	for loc in map.locations:
+		if not _scenes.has(loc.scene_id):
+			_expand_location(loc)
+			_scenes[loc.scene_id] = load(OUT + loc.scene_id + ".tres")
+			continue
+		for gap: Array in NEW_GAPS.get(loc.scene_id, []):
+			_open_new_gap(_scenes[loc.scene_id], gap[0], gap[1], gap[2])
 		if not _rewire(loc):
 			quit(1)
 			return
@@ -50,6 +62,39 @@ func _arrival_on(road: RoadData, from: StringName) -> Vector2i:
 			n += 1
 	middle /= n
 	return middle + (Vector2i(BORDER + 1, 0) if middle.x == 0 else Vector2i(-BORDER - 1, 0))
+
+
+func _edge_cell(size: Vector2i, side: String, at: int) -> Vector2i:
+	match side:
+		"w": return Vector2i(0, at)
+		"e": return Vector2i(size.x - 1, at)
+		"n": return Vector2i(at, 0)
+	return Vector2i(at, size.y - 1)
+
+
+## 老地点开一个新路口，从 from 修一条土路过去；已经开过的不动。先随便接到一条路上，_rewire 再按方位分。
+func _open_new_gap(sd: SceneData, side: String, at: int, from: Vector2i) -> void:
+	var size := sd.size()
+	if sd.terrain_at(_edge_cell(size, side, at)) == "D":
+		return
+	var g: Array = []
+	var blocked := {}
+	for y in size.y:
+		g.append(Array(sd.rows()[y].split("")))
+		for x in size.x:
+			var c := Vector2i(x, y)
+			# 树可以砍开，水和房子不能；人和宝箱站的地方绕开
+			if not _walkable(g[y][x]) and g[y][x] != "T":
+				blocked[c] = true
+	for npc in sd.npcs:
+		blocked[npc.cell] = true
+	for chest in sd.chests:
+		blocked[chest.cell] = true
+	var opened := _open_gap(g, side, at)
+	_carve_path(g, from, opened[1], blocked, _noise(sd.id + "_gap_" + side, 0.06), {})
+	for d: Vector2i in opened[0]:
+		sd.doors[d] = "road_new"
+	sd.layout = _layout(g)
 
 
 ## 一个地点：把通野外路的路口按方位重新分给现在的路。
@@ -86,6 +131,11 @@ func _rewire(loc: LocationData) -> bool:
 			var want := other.map_position - loc.map_position
 			var at := Vector2(gaps[pick[i]][gaps[pick[i]].size() / 2]) / Vector2(size) - Vector2(0.5, 0.5)
 			cost += pow(want.angle_to(at), 2)
+			# 新开的路口指定了通哪里
+			for new_gap: Array in NEW_GAPS.get(loc.scene_id, []):
+				var middle: Vector2i = gaps[pick[i]][gaps[pick[i]].size() / 2]
+				if (middle == _edge_cell(size, new_gap[0], new_gap[1])) != (other.id == new_gap[3]):
+					cost += 1000.0
 		if cost < best_cost:
 			best_cost = cost
 			best = pick

@@ -1747,14 +1747,14 @@ func test_ai_guards_when_threatened() -> bool:
 
 func test_map_routes() -> bool:
 	var map: WorldMapData = load("res://data/maps/ch1.tres")
-	check_eq(map.locations.size(), 11, "the world map has 11 locations")
+	check_eq(map.locations.size(), 14, "the world map has 14 locations")
 	var forward := map.route(&"dongjing", &"cangzhou")
 	check_eq(forward[0], map.location(&"dongjing").map_position, "route starts at the origin")
 	check_eq(forward[forward.size() - 1], map.location(&"cangzhou").map_position, "route ends at the destination")
 	var back := map.route(&"cangzhou", &"dongjing")
 	back.reverse()
 	check_eq(back, forward, "walking back retraces the same road")
-	check_eq(map.distant.size(), 58, "58 places drawn in but not open yet")
+	check_eq(map.distant.size(), 55, "55 places drawn in but not open yet")
 	var names: Array[StringName] = []
 	for loc in map.locations:
 		names.append(loc.id)
@@ -2094,7 +2094,7 @@ func test_rewards() -> bool:
 func test_bounties_and_events_data() -> bool:
 	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
 	var bounties: Array[Resource] = GameDB.load_dir("res://data/bounties/")
-	check_eq(bounties.size(), 13, "13 bounties")
+	check_eq(bounties.size(), 15, "15 bounties")
 	var map: WorldMapData = load("res://data/maps/ch1.tres")
 	for res in bounties:
 		var b := res as BountyData
@@ -2112,6 +2112,15 @@ func test_bounties_and_events_data() -> bool:
 	var li_si: NpcData = scene.npcs.filter(func(n: NpcData) -> bool: return n.id == &"li_si")[0]
 	check(li_si.event != null and li_si.event.choices.size() == 3, "garden quest has three choices")
 	check(li_si.event.choices.all(func(c: EventChoice) -> bool: return c.flag == "garden_done"), "every garden choice finishes the quest")
+	# 郓城、东溪、石碣各有一件事，事件 id 不重样（做过的标记按 id 记）
+	var seen: Array[StringName] = []
+	for res in GameDB.load_dir("res://data/scenes/"):
+		for npc in (res as SceneData).npcs:
+			if npc.event != null and not (res as SceneData).id.begins_with("road_"):
+				check(not npc.event.id in seen, "scene event %s is listed once" % npc.event.id)
+				seen.append(npc.event.id)
+	for id: StringName in [&"yan_po_guan", &"shi_ta_tuo", &"jin_se_li_yu"]:
+		check(id in seen, "event %s is placed in a scene" % id)
 	return true
 
 
@@ -2250,8 +2259,8 @@ func test_story_data() -> bool:
 						check(StoryScript.find_label(ops, option["label"]) >= 0, "%s: label %s exists" % [story.title, option["label"]])
 				"goto":
 					check(StoryScript.find_label(ops, op["label"]) >= 0, "%s: goto %s exists" % [story.title, op["label"]])
-		# 史进第四段只有剧情：原著里回少华山这一段没有仗
-		check_eq(battles, 0 if story.id == &"shi_jin_4" else 1, "%s battles" % story.title)
+		# 史进第四段、吴用第一段只有剧情：原著里回少华山、说三阮都没有仗
+		check_eq(battles, 0 if story.id in [&"shi_jin_4", &"wu_yong_1"] else 1, "%s battles" % story.title)
 	return true
 
 

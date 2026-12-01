@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/portraits/xun_jie_ya_yi.png" id="t0"]
+[ext_resource type="Texture2D" path="res://art/busts/xun_jie_ya_yi.png" id="t1"]
+[ext_resource type="Texture2D" path="res://art/faces/xun_jie_ya_yi.png" id="t2"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/xun_jie_ya_yi.png" id="t3"]
+[ext_resource type="Texture2D" path="res://art/pixel/battle/xun_jie_ya_yi.png" id="t4"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="s"]
+
+[sub_resource type="Resource" id="sk"]
+script = ExtResource("s")
+display_name = "索拿劈刀"
+description = "重击单体 200% 伤害。会提前一回合预告。"
+power = 2.0
+
+[resource]
+script = ExtResource("u")
+id = &"bu_dao_xun_jian"
+display_name = "捕盗巡检"
+nickname = "Boss"
+role = 0
+base_hp = 820
+base_atk = 140
+base_def = 30
+base_spd = 100
+portrait = ExtResource("t0")
+bust = ExtResource("t1")
+face = ExtResource("t2")
+map_sprite = ExtResource("t3")
+battle_sprite = ExtResource("t4")
+attack_style = &"heavy"
+skill = SubResource("sk")
+is_boss = true
+enrage_name = "谎报军功"
+enrage_atk_bonus = 0.5

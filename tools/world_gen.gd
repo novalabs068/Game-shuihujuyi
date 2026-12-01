@@ -25,6 +25,9 @@ const GAP := 3
 const CELLS_PER_ROAMER := 260
 const ROAM_SPACING := 7
 
+## 有溪流穿过的地点：城镇上下两边的水往野外接着流，一直流出图外
+const STREAMS: Array[String] = ["dongxi"]
+
 var map: WorldMapData
 ## 每条路的规划：road → {"id", "size", "west_y", "east_y"}
 var road_plan := {}
@@ -298,6 +301,8 @@ func _expand_location(loc: LocationData) -> void:
 			if not _walkable(g[y + o.y][x + o.x]):
 				blocked[Vector2i(x, y) + o] = true
 	var core_rect := Rect2i(o, core_size)
+	if loc.scene_id in STREAMS:
+		_extend_stream(g, core_rect, blocked)
 	# 每条路一个路口，开在朝那个邻居的那一边
 	var gaps := []
 	for road in map.roads:
@@ -416,6 +421,26 @@ func _expand_location(loc: LocationData) -> void:
 	print("%s %s → %s, 路口 %d, 小怪 %d, 宝箱 %d, %s" % [loc.scene_id, core_size, size, gaps.size(), spots.size(), chests.size(), ResourceSaver.save(sd, OUT + loc.scene_id + ".tres")])
 
 
+## 溪流出了城镇接着往上、往下流，弯弯曲曲流到图的边上。
+func _extend_stream(g: Array, core: Rect2i, blocked: Dictionary) -> void:
+	for up: bool in [true, false]:
+		var y := core.position.y if up else core.end.y - 1
+		var xs: Array[int] = []
+		for x in range(core.position.x, core.end.x):
+			if g[y][x] == "~":
+				xs.append(x)
+		var left: int = xs.min()
+		var step := 0
+		while y > 0 and y < g.size() - 1:
+			y += -1 if up else 1
+			step += 1
+			var shift := roundi(sin(step / 3.5) * 2.0)
+			for k in xs.size():
+				var c := Vector2i(left + shift + k, y)
+				g[c.y][c.x] = "~"
+				blocked[c] = true
+
+
 ## 在城镇外墙上朝 toward 的那一面开一道城门：从墙上挑离 toward 最近、里面一格能走的那个墙格，
 ## 打通墙（城门两格宽），返回城门外面那一格（土路从这里接出去）。
 func _punch_gate(g: Array, o: Vector2i, core_size: Vector2i, toward: Vector2i, blocked: Dictionary) -> Vector2i:
@@ -484,7 +509,7 @@ func _build_road(road: RoadData) -> void:
 					near_path = true
 			if not near_path:
 				free.append(c)
-	var watery := a.id == &"liangshan" or b.id == &"liangshan"
+	var watery := [a.id, b.id].any(func(id: StringName) -> bool: return id in [&"liangshan", &"shijie"])
 	_scatter(g, free, "T", 0.3, _noise(id + "_trees", 0.08))
 	var water_free := _cells(free.filter(func(c: Vector2i) -> bool: return g[c.y][c.x] == "."))
 	_scatter(g, water_free, "~", 0.16 if watery else 0.05, _noise(id + "_water", 0.05))
@@ -518,7 +543,11 @@ func _build_road(road: RoadData) -> void:
 	var chests: Array[ChestData] = []
 	var quiet := _cells(open_cells.filter(func(c: Vector2i) -> bool: return g[c.y][c.x] == "." and not path_cells.has(c)))
 	var k := 0
-	for c in _spread(quiet, 2, 20.0, rng, spots):
+	var places := _spread(quiet, 2, 20.0, rng, spots)
+	# 空地少的路（水多树多）隔得近一点再挑一次，别一个箱子也没有
+	if places.is_empty():
+		places = _spread(quiet, 2, 10.0, rng, spots)
+	for c in places:
 		chests.append(_wild_chest("%s_%d" % [id, k], c, maxi(a.danger, b.danger), false))
 		k += 1
 	var sd := SceneData.new()

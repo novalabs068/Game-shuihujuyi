@@ -30,7 +30,8 @@ STAND_IN = {"京": "dongjing", "府": "yanggu", "州": "yanggu", "军": "yanggu"
             "镇寨": "kuaihuolin", "冈林": "huangnigang", "寺庙": "cangzhou", "村庄": "shizipo", "市店": "shizipo", "渡口": "shizipo"}
 ## 能走的路：a 在西、b 在东（路图左右两头）
 ROADS = ["weizhou-shizipo", "weizhou-dongjing", "shizipo-dongjing", "shizipo-kuaihuolin", "dongjing-huangnigang", "dongjing-yezhulin",
-         "yezhulin-cangzhou", "dongjing-yanggu", "yanggu-cangzhou", "yanggu-jingyanggang", "huangnigang-liangshan",
+         "yezhulin-cangzhou", "dongjing-yanggu", "yanggu-cangzhou", "yanggu-jingyanggang", "huangnigang-yuncheng",
+         "yuncheng-liangshan", "yuncheng-dongxi", "dongxi-shijie", "liangshan-shijie",
          "jingyanggang-liangshan", "jingyanggang-erlongshan", "liangshan-erlongshan"]
 ## 找路的网格
 CELL = 24

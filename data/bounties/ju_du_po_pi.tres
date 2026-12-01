@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BountyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/bounty_data.gd" id="1_b"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_u"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="3_s"]
+[ext_resource type="Resource" path="res://data/enemies/ju_du_po_pi.tres" id="e_ju_du_po_pi"]
+[ext_resource type="Resource" path="res://data/enemies/po_pi.tres" id="e_po_pi"]
+[ext_resource type="Resource" path="res://data/enemies/zhi_zhuan_po_pi.tres" id="e_zhi_zhuan_po_pi"]
+
+[sub_resource type="Resource" id="st"]
+script = ExtResource("3_s")
+id = "bounty_ju_du_po_pi"
+title = "悬赏：聚赌泼皮头"
+enemies = Array[ExtResource("2_u")]([ExtResource("e_po_pi"), ExtResource("e_ju_du_po_pi"), ExtResource("e_zhi_zhuan_po_pi")])
+enemy_level = 26
+recommended_level = 26
+
+[resource]
+script = ExtResource("1_b")
+id = &"ju_du_po_pi"
+location = &"yuncheng"
+target = "聚赌泼皮头"
+description = "郓城县里的泼皮头占着赌坊设局骗钱，输光了的就打断手脚扔到街上。（自拟）"
+stage = SubResource("st")

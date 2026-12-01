@@ -1,0 +1,401 @@
+[gd_resource type="Resource" script_class="SceneData" format=3]
+
+[ext_resource type="Texture2D" path="res://art/pixel/props/chest_closed.png" id="1_6e7m6"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/chest_open.png" id="2_85nso"]
+[ext_resource type="Script" path="res://scripts/data/chest_data.gd" id="3_p3516"]
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="4_p2i1y"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/gao_shi_lan.png" id="5_3feyn"]
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="6_dqeg5"]
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="7_ts0qm"]
+[ext_resource type="Resource" path="res://data/enemies/shui_kou.tres" id="8_kyh08"]
+[ext_resource type="Resource" path="res://data/enemies/shui_kou_jian_shou.tres" id="9_txuo4"]
+[ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="10_qp10n"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="11_5hjvm"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/jiu_bao.png" id="12_6spwa"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/yu_fu.png" id="13_5odo3"]
+[ext_resource type="Texture2D" path="res://art/pixel/characters/qiao_fu.png" id="14_yd1ef"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/fence.png" id="15_pucer"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/willow.png" id="16_u0a3r"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/well.png" id="17_mply5"]
+[ext_resource type="Script" path="res://scripts/data/prop_data.gd" id="18_d8y0c"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/ma_tou.png" id="19_n5kte"]
+[ext_resource type="Texture2D" path="res://art/pixel/buildings/jiu_dian.png" id="20_12sl2"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/nong_she.png" id="21_awkvh"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/shi_bei.png" id="22_qd6x6"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/cao_duo.png" id="23_ie7fa"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/du_chuan.png" id="24_1bnlj"]
+[ext_resource type="Texture2D" path="res://art/pixel/props/lu_wei.png" id="25_mxfwt"]
+[ext_resource type="Resource" path="res://data/encounters/shui_kou_jie_jiang.tres" id="26_bfrjc"]
+[ext_resource type="Resource" path="res://data/encounters/liang_shan_xun_hu.tres" id="27_yxp10"]
+[ext_resource type="Script" path="res://scripts/data/scene_data.gd" id="28_kybuk"]
+[ext_resource type="Texture2D" path="res://art/tiles/xiangguosi.png" id="29_utgyy"]
+
+[sub_resource type="Resource" id="Resource_nrj4q"]
+script = ExtResource("3_p3516")
+id = &"sj_xiao_zhou"
+cell = Vector2i(78, 55)
+reward_text = "聚义令 ×2"
+tokens = 2
+silver = 80
+medicine = &"hui_chun_san"
+
+[sub_resource type="Resource" id="Resource_5r8sg"]
+script = ExtResource("3_p3516")
+id = &"sj_mao_wu"
+cell = Vector2i(29, 56)
+reward_text = "聚义令 ×2"
+tokens = 2
+silver = 70
+
+[sub_resource type="Resource" id="Resource_10oar"]
+script = ExtResource("3_p3516")
+id = &"shijie_wild_0"
+cell = Vector2i(103, 14)
+tokens = 1
+silver = 78
+medicine = &"jin_chuang_yao"
+
+[sub_resource type="Resource" id="Resource_0m8ti"]
+script = ExtResource("3_p3516")
+id = &"shijie_wild_1"
+cell = Vector2i(47, 2)
+silver = 79
+medicine = &"jin_chuang_yao"
+
+[sub_resource type="Resource" id="Resource_i8ypa"]
+script = ExtResource("3_p3516")
+id = &"shijie_wild_2"
+cell = Vector2i(109, 65)
+silver = 80
+medicine = &"jin_chuang_yao"
+
+[sub_resource type="Resource" id="Resource_4jcfo"]
+script = ExtResource("3_p3516")
+id = &"shijie_wild_3"
+cell = Vector2i(93, 29)
+silver = 81
+medicine = &"jin_chuang_yao"
+
+[sub_resource type="Resource" id="Resource_d7kch"]
+script = ExtResource("4_p2i1y")
+id = &"gao_shi_lan"
+display_name = "告示栏"
+sprite = ExtResource("5_3feyn")
+cell = Vector2i(48, 43)
+lines = PackedStringArray("济州府的告示：石碣湖一带多有贼船出没，渔户不得私自接济。")
+action = &"bounties"
+still = true
+
+[sub_resource type="Resource" id="Resource_xvph7"]
+script = ExtResource("10_qp10n")
+id = "shijie_li_yu"
+title = "湖汊水寇"
+enemies = Array[ExtResource("7_ts0qm")]([ExtResource("8_kyh08"), ExtResource("9_txuo4"), ExtResource("8_kyh08")])
+enemy_level = 42
+recommended_level = 42
+
+[sub_resource type="Resource" id="Resource_6khm5"]
+script = ExtResource("6_dqeg5")
+label = "去湖汊里替他寻"
+result_text = "你赶跑了水寇，在芦苇荡里下了一网，真拖上来两尾金色大鲤鱼！酒店主人喜得合不拢嘴：「这下可有得交代了！」"
+tokens = 1
+silver = 60
+battle = SubResource("Resource_xvph7")
+
+[sub_resource type="Resource" id="Resource_1syds"]
+script = ExtResource("6_dqeg5")
+label = "劝他回了这桩买卖"
+result_text = "酒店主人想了想，苦笑道：「也是。为两尾鱼搭上性命，不值当。」他给你倒了一大碗酒，不肯收钱。"
+experience = 300
+
+[sub_resource type="Resource" id="Resource_voj3v"]
+script = ExtResource("11_5hjvm")
+id = &"jin_se_li_yu"
+title = "寻金色鲤鱼"
+text = "酒店主人叹气：「有位客人定下十四五斤重的金色鲤鱼，肯出大价钱。湖汊里兴许还有，就是常有水寇，没人敢去。」"
+choices = Array[ExtResource("6_dqeg5")]([SubResource("Resource_6khm5"), SubResource("Resource_1syds")])
+once = true
+
+[sub_resource type="Resource" id="Resource_ujkmw"]
+script = ExtResource("4_p2i1y")
+id = &"jiu_jia"
+display_name = "酒店主人"
+sprite = ExtResource("12_6spwa")
+cell = Vector2i(54, 37)
+lines = PackedStringArray("酒店主人：水阁里坐，凉快！只是没有大鱼下酒。", "酒店主人：湖里的大鱼都在梁山泊那边。山上那伙人占了水面，不许人去打鱼。官府一来，又先把百姓家的猪羊鸡鹅吃个干净。")
+event = SubResource("Resource_voj3v")
+
+[sub_resource type="Resource" id="Resource_swrj8"]
+script = ExtResource("4_p2i1y")
+id = &"yu_fu"
+display_name = "老渔夫"
+sprite = ExtResource("13_5odo3")
+cell = Vector2i(41, 47)
+lines = PackedStringArray("老渔夫：村里最会打鱼的，要数阮家三兄弟。老大有家小，老五爱耍钱，老七性子最急。", "老渔夫：老五输了钱，就从那座独木桥上过来，到洲子上散心。")
+
+[sub_resource type="Resource" id="Resource_f7skb"]
+script = ExtResource("4_p2i1y")
+id = &"bo_dong"
+display_name = "渡口船家"
+sprite = ExtResource("14_yd1ef")
+cell = Vector2i(59, 39)
+lines = PackedStringArray("渡口船家：对岸就是梁山泊。客官要去，走岸上那条路吧，我这小船可不敢摇过去。")
+
+[sub_resource type="Resource" id="Resource_skboy"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("19_n5kte")
+cell = Vector2i(64, 39)
+
+[sub_resource type="Resource" id="Resource_dak1e"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("20_12sl2")
+cell = Vector2i(52, 34)
+
+[sub_resource type="Resource" id="Resource_bjnhs"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("21_awkvh")
+cell = Vector2i(38, 37)
+
+[sub_resource type="Resource" id="Resource_hyq43"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("21_awkvh")
+cell = Vector2i(32, 38)
+
+[sub_resource type="Resource" id="Resource_mualh"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("21_awkvh")
+cell = Vector2i(33, 50)
+
+[sub_resource type="Resource" id="Resource_etax2"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("21_awkvh")
+cell = Vector2i(38, 54)
+
+[sub_resource type="Resource" id="Resource_s11nr"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("21_awkvh")
+cell = Vector2i(49, 50)
+
+[sub_resource type="Resource" id="Resource_a41ur"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("21_awkvh")
+cell = Vector2i(48, 27)
+
+[sub_resource type="Resource" id="Resource_6rwjm"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("22_qd6x6")
+cell = Vector2i(45, 39)
+
+[sub_resource type="Resource" id="Resource_u3q3e"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("23_ie7fa")
+cell = Vector2i(35, 46)
+
+[sub_resource type="Resource" id="Resource_bxq5e"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("24_1bnlj")
+cell = Vector2i(70, 37)
+
+[sub_resource type="Resource" id="Resource_7bnos"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("24_1bnlj")
+cell = Vector2i(66, 48)
+
+[sub_resource type="Resource" id="Resource_xmqyn"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("24_1bnlj")
+cell = Vector2i(78, 58)
+
+[sub_resource type="Resource" id="Resource_pqjnh"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("24_1bnlj")
+cell = Vector2i(64, 27)
+
+[sub_resource type="Resource" id="Resource_y3qft"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("24_1bnlj")
+cell = Vector2i(79, 41)
+
+[sub_resource type="Resource" id="Resource_qca3i"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(69, 25)
+
+[sub_resource type="Resource" id="Resource_yagkn"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(72, 26)
+
+[sub_resource type="Resource" id="Resource_vebbx"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(77, 33)
+
+[sub_resource type="Resource" id="Resource_ht0xu"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(79, 35)
+
+[sub_resource type="Resource" id="Resource_8elgs"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(68, 45)
+
+[sub_resource type="Resource" id="Resource_yuvr3"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(75, 56)
+
+[sub_resource type="Resource" id="Resource_l48xr"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(79, 54)
+
+[sub_resource type="Resource" id="Resource_nrpcs"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(70, 46)
+
+[sub_resource type="Resource" id="Resource_xl28a"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(66, 32)
+
+[sub_resource type="Resource" id="Resource_h24xg"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(83, 27)
+
+[sub_resource type="Resource" id="Resource_lnxk0"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(83, 46)
+
+[sub_resource type="Resource" id="Resource_88d3k"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(70, 50)
+
+[sub_resource type="Resource" id="Resource_quti4"]
+script = ExtResource("18_d8y0c")
+texture = ExtResource("25_mxfwt")
+cell = Vector2i(65, 58)
+
+[resource]
+script = ExtResource("28_kybuk")
+id = "shijie"
+title = "石碣村"
+tileset_texture = ExtResource("29_utgyy")
+tile_block = 4
+layout = "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+TT.....TTT.~~....TTTTTTTTT...~~TTTTTTTT...........TTTTTTTTTTTTT~~.........TTT.........TTTTT~~~~~TTTTTTTTTTTTTTTT
+TT.....TTT..~...TTTTTTTTTTT...TTTTTTTT~~.........TTTTTTTTTTTTTT..........TTTTT........TTTT~~~~~~TTTTTTTTTTTTTTTT
+TT.....TTTT..~...T~~~~.TTT...TTTTTTTT~~~.........T.TTTTTTTTT...........TTTTTT.......TTTTT~~~~~~~TTTTTTTTTTTTTTTT
+TT...TT..TT.~~~....~~..TT~...TTTTTTT~~~~............TTTTTTT...........TTTTTTT....TTTTTTTT~~~~TTTTTTTTTTTTTTTTTTT
+TT........T.................TTTTTTTT~~~~...............TTTT............TTTTTT.....TTTTTTTTT~~TTTTTTTTTTTTTTTTTTT
+TT..............~~~........T...TTTTT~~~~~~............TTTTT.............TTTT......TTTTTTTTT~~TTTTTTTTTTTTTTTTTTT
+TT.............~~~~............TTTTT.~~~~~~~.........TTTTTT.............TTT.......TTTTTTTT~~TTTTTTTTTTTTTTTTTTTT
+TT.............~~~~.......................~..........TTTTTT.......................TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+TT.............~~~~..................................TTTTTTT~~~....................TTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+TT..............~~~....TTT...........................TTTTTTT~~~~......TTT.........TTTTTTTTTTTTTTTT..TTTTTTTTTTTT
+TT.............~~~~....TTTTT.......T.................TTTTTTTT~~~.......TTTT.......TTTTTTTTTTTTTTT..TTTTTTTTTTTTT
+TT...........~~~~~~~.TTTTTT.......TTTTTT.............TTTTTTT~~~~~~~~~~~TTTTTT.....TTTTT.TTTTTTTT....TTTTTTTTTTTT
+TT............~~~~~~.TTTTT.........TTTTT..............TTT~~~~~~~~~~~~~~~TTTTT.....T..T..TTTTTTTT.........TTTTTTT
+TT.............~~~~~.TTTTTT.............................~~~~~~~~~~~~~~~~TTTT.....T.......TTTTTT..........TTTTTTT
+TT.............~~~~..TTTTTT..............................~~~~~~~~~~~~~~TTTTT.............TTTTTT.........TTTTTTTT
+TT....TTTT.....~~~...TTTTTT..............................~~~~~~~~~~~~~.TTTTTT............TT.............TTTTTTTT
+TT....TTTT..............................................................................~~~............TTTTTTTTT
+TT......TT..............................................................................~~~............TTTT..~TT
+TT.......T..................................................~~~~~~~~~~~~~~~~~~~~~~~~~...~~..............TT..~~TT
+TT...........................T................T....T..........~~~~~~~~~~~~~~~~~~~~~~~..~~...............TT..~~TT
+TT..............TT.............................................~~~~~~~~~~~~~~~~~~~~~~..~~.......T.......TTT..~TT
+TT........TT...TTT............................T................~~~~~TTTTTT~~~~~~~~~~~..~.....TTTTTT.....TT....TT
+TT~~~.....TT..TTTT...................T.....T......T...........~~~~~~TTTTTT~~~~~~~~~~~..~~...TTTTTTT.....TTT...TT
+TT~~~......TT.TTT....~~...........T....T.T...................~~~~~~~ThTTTT~~~~~~~~~~~..TT..TTTTTTT.......T....TT
+TT~~~~..T......TTT..~~~~.............T......T..HHH.T........~~~~~~~~TTTThT~~~~~~~~~~~..TTTTTTTTTTT...........~TT
+TT~~T~~........TTT..~~~TT......................HHH.........~~~~~~~~~~~~~~~~~~~~~~~~~~..TTTTTTTTTT.............TT
+TT~~~~.........TTTT~TTTTT.,,,,,,,,,,,..............T.......~~~~~~~~~~~~~~~~~~~~~~~~~~..TTT.TTT................TT
+TT~~~~....................,,,,,,,,,,,,.....T...............~~~~~~~~~~~~~~~~~~~~~~~~~~.........................TT
+TT~~~~........,,,,,,,,,,,,,,,,,,,,,,,,...........T..T......~~~~~~~~~~~~~~~~~~~~~~~~~~.........................TT
+TT~~~~.......,,,,,,,,,,,,,.........,,,,...T................~~~~~~~~~~~~~~~~~TTTTT~~~~.........................TT
+TT~~........,,,....................,,,,...........HHHHH....~~~~~~~~~~~~~~~~~TTTTT~~~~.........................TT
+TT~~.~......,,......................,,,,..........HHHHH....~~~~~~~~~~~~~~~~~ThTTT~~~~.........................TT
+D,,.........,,......................,,,,..........HHHHH....~~~~~~~~~~~~~~~~~TTTTT~~~~.........................TT
+D,,,,,,,,,,,,,.....TT................,,,,..................~~~~~~~~~~~~~~~~~TTThT~~~~..TTT...~~~~.....TT......TT
+D,,,,,,,,,,,,......TT~~..............HHH,.................~~~~~~~~~~~~~~~~~~~~~~~~~~~..TTT..~~~~~~....TTT.....TT
+TT~.............TT..T~~........HHH...HHH,,..............~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..TT...TT~~~~~..TTTT.....TT
+TT~~~~~~~~..........T~~~.......HHH....,,,,......,,,,,,,__________~~~~~~~~~~~~~~~~~~~~..TTT.~TT~~~~~.TTTTTT....TT
+TTT~~~~~T~..........TT~~~..............,,,,..h,,,,,,,,,__________~~~~~~~~~~~~~~~~~~~~..TTTTTT..~~...TTTTT.....TT
+TTTTTT~~~~........TTTTTTT.....=======..,,,,,,,,,,,,,,,,__________~~~~~~~~~~~~~~~~~~~~..TTTTTT.....TTTTTTT....~TT
+TTTTTTTT~T........TTTTTTT...............,,,,,,,,,,,.....~~~~~~~~~~~~~~~~~~~~~~~~~~~~~..TTTTTTTT.TTTTTTT.....~~TT
+TT.TTTTTT...TTTT...TTTTTT.,,,,,,,,,,,,,,,,,,,,,,.........~~~~~~~~~~~~~~~~~~~~~~~~~~~~..TTTTTTTT.TTTTTT.....~~~TT
+TT..TTTT..................,,,,,,,,,,,,,,,,,,,,.............~~~~~~~~TTTTT~~~~~~~~~~~~~..TTTTTTTTTTTTTTT.....~~~TT
+TT...TT.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,.........T......~~~~~~~TTTTT~~~~~~~~~~~~~..TTTTTTTTTTTTT.......~~~TT
+TT.....,,,,,,,,,,,,,,,,,,,...............,,,.......T.........~~~~~~ThTTT~~~~~~~~~~~~~..~~~TTTTTTTTTT.......~~~TT
+TT..,,,,,..........................h.....,,,...T..............~~~~~TTThT~~~~~~~~~~~~~......TTTTTTTTT.......~~~TT
+TT.,,,,,.TTT......~~TT...................,,,.....T.T..........~~~~~~~~~~~~~~~~~~~~~~~.......TTTTTTTTT.......~~TT
+TT.,,....TTT.....~~~~~...................,,,,.................~~~~~~~~~~~~~~~~~~~~~~~........TTTTT...........~TT
+TT.,,.....TTT..~~~~~~~~~........HHH......,,,,.T.HHH..........~~~~~~~~~~~~~~~~~~~~~~~~........TTT..............TT
+TT.,,.....TTT..~~~~~~~~~~.......HHH.......,,,...HHH.........~~~~~~~~~~~~~~~~~~~~~~~~~.........................TT
+TT.,,.....TTT......~~~~~~.................,,,...............~~~~~~~~~~~~~~~~~~~~~~~~~.........................TT
+TT.,,.....TT.......~~~~~~.................,,,..............~~~~~~~~~~~~~~........~~~~.........................TT
+TT.,,...TTT.........~~~~T............HHH..,,,..............~~~~~~~~~~~~~~........~~~~.........................TT
+TT.,,....T.............TT............HHH..,,,,.....T....._________________.....h.~~~~.............~...........TT
+TT.,,......T............T........T........,,,,..............~~~~~~~~~~~~~........~~~~............~~...........TT
+TT.,,......TT.......................T.T....,,,..............~~~~~~~~~~~~~..h.....~~~~..T..........~...........TT
+D,,,,......TTT.........TT........................T..........~~~~~~~~~~~~~~~~~~~~~~~~~..T..............T.......TT
+D,,,,.......TT.......TTTT..........T.......T.........T......~~~~~~~~~~~~~~~~~~~~~~~~~..T............TTT.......TT
+D,,,.......TTT.......TTTT..................................~~~~~~~~~~~~~~~~~~~~~~~~~~..T~~~~~~~....TTTT.......TT
+TT~........TTT........TTT..............................................................T~~~~~~~~~.TTTTTT......TT
+TT.........TT..........................................................................T..~~~~~~~~TTTTTT......TT
+TT..........T...............TTTT~.T..........T.....~~~~TT.................~~~~~TTTTT.......~~~~~~~TTTTTT......TT
+TTT.........T...............TTTTTTT...............T.~~~~....................~~~TTTTT............~~~TTTTT......TT
+TTTT.........................TTTTTT.................~~~.....................~~TTTTTT...........TTT~TTTTT......TT
+TTTTTTTT....................~TTTTT~.................~~...............TT.......TTTT...T..........TT~TTTTT......TT
+TTTTTTTT..................T.~~TT~~~~~................................TTTT.....TTTTT.TTTT............TT....T...TT
+TTTTTTTTT................TTTTTTT~~~~~......~.........................TTTTT....TTTTTTTTTTT.................TTTTTT
+TTTTTTTTT......~~........TTTT~~~~~~~....~~~~~........................T.........TTTT..TTTTT.................TTTTT
+TTTTTTTTTT.....~~~......TTTT~~~~~~~~.....~~~.........................T...........TT.....TT.................TTTTT
+TTTTTTTTTT.....~~~.....TTTTT~~~~~~~~.................................T......................T..............TTTTT
+TTTTTTTTTTT...TT~......TTTT..~~~~~~~....................TT.................................................TTTTT
+TTTTTTTTTTTTTTTTT........T......~~~~.........T.........TTT..............~~~................................TTTTT
+TTTTTTTTTTTTTTTTTT...............~.TTTT......T........TTTT.~~~.........~~~~~...............................TTTTT
+TTTTTTTTTTTTTTTTTT.................TTTTT...........TTTTTTT~~~~.........~~~~...TT............................TTTT
+TTTTTTTTTTTTTTTTTT.................TTTTT..........TTTTTTTT~~~~..........~~~.TTT.............................TTTT
+TTTTTTTTTT~TTTTTTTTT...............TTTTT.....TTTTTTTTTTTTT~~~..........TTTTTTT..............................TTTT
+TTTTTTTTTT~~TTTTTTTT.............~TTTTT......TTTTTTTTTTTTT~~~........TTTTTTTTT..............................TTTT
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT
+TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+spawn_cell = Vector2i(29, 43)
+npcs = Array[ExtResource("4_p2i1y")]([SubResource("Resource_d7kch"), SubResource("Resource_ujkmw"), SubResource("Resource_swrj8"), SubResource("Resource_f7skb")])
+chests = Array[ExtResource("3_p3516")]([SubResource("Resource_nrj4q"), SubResource("Resource_5r8sg"), SubResource("Resource_10oar"), SubResource("Resource_0m8ti"), SubResource("Resource_i8ypa"), SubResource("Resource_4jcfo")])
+region = &"shijie"
+roam_spots = Array[Vector2i]([Vector2i(36, 43), Vector2i(50, 41), Vector2i(44, 52), Vector2i(54, 47), Vector2i(46, 31), Vector2i(54, 24), Vector2i(75, 54), Vector2i(31, 24), Vector2i(15, 57), Vector2i(18, 70), Vector2i(14, 50), Vector2i(25, 10), Vector2i(80, 2), Vector2i(9, 62), Vector2i(19, 33), Vector2i(7, 11), Vector2i(78, 73), Vector2i(94, 57), Vector2i(78, 9)])
+roam_groups = Array[ExtResource("10_qp10n")]([ExtResource("26_bfrjc"), ExtResource("27_yxp10")])
+roam_bonus = Array[int]([0, 0, 3, 3, 3, 7, 10, 7, 9, 10, 9, 9, 9, 10, 8, 11, 8, 9, 8])
+doors = Dictionary[Vector2i, String]({
+Vector2i(0, 34): "road_liangshan_shijie",
+Vector2i(0, 35): "road_liangshan_shijie",
+Vector2i(0, 36): "road_liangshan_shijie",
+Vector2i(0, 57): "road_dongxi_shijie",
+Vector2i(0, 58): "road_dongxi_shijie",
+Vector2i(0, 59): "road_dongxi_shijie"
+})
+door_arrivals = Dictionary[Vector2i, Vector2i]({
+Vector2i(0, 34): Vector2i(96, 15),
+Vector2i(0, 35): Vector2i(96, 15),
+Vector2i(0, 36): Vector2i(96, 15),
+Vector2i(0, 57): Vector2i(108, 23),
+Vector2i(0, 58): Vector2i(108, 23),
+Vector2i(0, 59): Vector2i(108, 23)
+})
+music = &"jiaoye"
+overlays = Dictionary[String, Texture2D]({
+"=": ExtResource("15_pucer"),
+"T": ExtResource("16_u0a3r"),
+"W": ExtResource("17_mply5")
+})
+props = Array[ExtResource("18_d8y0c")]([SubResource("Resource_skboy"), SubResource("Resource_dak1e"), SubResource("Resource_bjnhs"), SubResource("Resource_hyq43"), SubResource("Resource_mualh"), SubResource("Resource_etax2"), SubResource("Resource_s11nr"), SubResource("Resource_a41ur"), SubResource("Resource_6rwjm"), SubResource("Resource_u3q3e"), SubResource("Resource_bxq5e"), SubResource("Resource_7bnos"), SubResource("Resource_xmqyn"), SubResource("Resource_pqjnh"), SubResource("Resource_y3qft"), SubResource("Resource_qca3i"), SubResource("Resource_yagkn"), SubResource("Resource_vebbx"), SubResource("Resource_ht0xu"), SubResource("Resource_8elgs"), SubResource("Resource_yuvr3"), SubResource("Resource_l48xr"), SubResource("Resource_nrpcs"), SubResource("Resource_xl28a"), SubResource("Resource_h24xg"), SubResource("Resource_lnxk0"), SubResource("Resource_88d3k"), SubResource("Resource_quti4")])
+chest_closed = ExtResource("1_6e7m6")
+chest_open = ExtResource("2_85nso")

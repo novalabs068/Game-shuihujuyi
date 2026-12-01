@@ -8,12 +8,14 @@ const BY_PLACE := {
 	"yezhulin": &"leaves",
 	"erlongshan": &"leaves",
 	"liangshan": &"reeds",
+	"shijie": &"reeds",
 	"jingyanggang": &"wind",
 	"shizipo": &"wind",
 	"huangnigang": &"wind",
 	"weizhou": &"wind",
 	"dongjing": &"petals",
 	"kuaihuolin": &"petals",
+	"dongxi": &"petals",
 }
 
 
