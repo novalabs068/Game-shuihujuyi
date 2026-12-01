@@ -12,9 +12,9 @@
 [sub_resource type="Resource" id="Resource_8viyb"]
 script = ExtResource("2_jgosu")
 display_name = "连环马阵"
-description = "连环马踏过敌方一排：每人 120% 的七成伤害，速度 -30%，持续 2 回合。"
+description = "连环马踏过敌方一排：每人 170% 的七成伤害，速度 -30%，持续 2 回合。"
 effect = 13
-power = 1.2
+power = 1.7
 area = 1
 turns = 2
 amount = 0.3

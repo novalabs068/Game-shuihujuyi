@@ -12,9 +12,9 @@
 [sub_resource type="Resource" id="Resource_2osto"]
 script = ExtResource("2_lo46b")
 display_name = "烈火燎原"
-description = "敌方全体各受 70% 伤害；怒气越高越疼，满怒时伤害翻倍（不消耗怒气）。"
+description = "敌方全体各受 90% 伤害；怒气越高越疼，满怒时伤害翻倍（不消耗怒气）。"
 effect = 18
-power = 0.7
+power = 0.9
 amount = 1.0
 cooldown = 4
 
