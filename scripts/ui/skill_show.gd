@@ -7,7 +7,7 @@ extends RefCounted
 ## 绝招名 → 演出
 const SHOWS := {
 	"倒拔垂杨柳": &"willow", "连环马阵": &"horses", "九纹龙腾": &"dragon", "风雪夜枪": &"snow_spear",
-	"旋风卷地": &"whirl", "烈火燎原": &"fire_wave", "轰天雷火": &"bombard", "百步穿杨": &"great_arrow",
+	"旋风卷地": &"whirl", "烈火燎原": &"fire_wave", "轰天雷火": &"cannons", "百步穿杨": &"great_arrow",
 	"吹毛断发": &"one_cut", "黄泥冈计": &"jar_mist", "醉倒黄泥": &"jar_mist", "蒙汗药酒": &"powder",
 	"五雷天将": &"thunder", "五雷轰顶": &"thunder", "神机伏兵": &"rally", "少华伏兵图": &"rally", "呼风唤雨": &"thunder",
 	"妙手回春": &"healing", "银针渡穴": &"healing", "建康医经": &"healing",
@@ -19,7 +19,14 @@ const SHOWS := {
 ## 照平常一下一下打的绝招，每一下加的影子
 const FLAVORS := {"景阳伏虎拳": &"tiger", "泰岳争跤": &"tiger"}
 const WILLOW := preload("res://art/pixel/fx/willow.png")
-const HORSES := preload("res://art/pixel/fx/horses.png")
+const CHAIN_HORSE := preload("res://art/pixel/fx/chain_horse.png")
+## 甲马图横排几帧（四个步态）
+const HORSE_FRAMES := 4
+const CANNON := preload("res://art/pixel/fx/cannon.png")
+## 炮口在火炮图里的位置（从底边中点量，像素，炮口朝右）
+const CANNON_MUZZLE := Vector2(37, -51)
+## 横抡时上下方向压扁多少（斜俯视的地面）
+const SWEEP_FLAT := 0.6
 const DRAGON := preload("res://art/pixel/fx/dragon.png")
 const TIGER := preload("res://art/pixel/battle/da_chong.png")
 ## 像素画放大几倍（和人物一样粗细）
@@ -240,7 +247,7 @@ func _bolt(at: Vector2) -> void:
 
 # --- 好汉的绝招 ---
 
-## 鲁智深：跑到阵前，抱住一棵柳树摇松、连根拔起，抡过头顶横扫一排，柳叶泥土乱飞。
+## 鲁智深：跑到阵前，抱住一棵柳树摇松、连根拔起，放平了从身后横抡一圈，从上路扫到下路，柳叶泥土乱飞。
 func _show_willow() -> void:
 	var spot := _center() - Vector2(255.0 * f, 0)
 	await view.engage(me, spot)
@@ -280,71 +287,126 @@ func _show_willow() -> void:
 	tree.rotation = 0.0
 	me.pose(-0.12, Vector2(6, -10), Vector2(0.94, 1.12), 0.2)
 	await _wait(0.3)
-	# 换成攥着树干下半截：转轴挪到手里，抡到背后
-	tree.z_index = 4
-	var grip := h * 0.3
+	# 换成攥着树干下半截：转轴挪到手里，放平了抡到身后
+	var grip := h * 0.1
 	tree.offset = Vector2(-w / 2.0, -h + grip)
 	tree.position += Vector2(0, -grip * PIXEL)
-	var hand := me.hit_point() + Vector2(26.0 * f, -26)
-	var wind := tree.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	wind.tween_property(tree, "position", hand, 0.2)
-	wind.tween_property(tree, "rotation", -0.85 * f, 0.2)
-	me.pose(-0.35, Vector2(-16, -6), Vector2(0.96, 1.06), 0.2)
-	await _wait(0.27)
-	# 抡下来
-	Sfx.play(&"token_whoosh", 2.0)
-	var swing := tree.create_tween().set_parallel().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
-	swing.tween_property(tree, "rotation", 1.72 * f, 0.2)
-	swing.tween_property(tree, "position", hand + Vector2(30.0 * f, 34), 0.2)
-	me.pose(0.4, Vector2(34, 0), Vector2(1.14, 0.9), 0.18)
-	for k in 5:
-		await _wait(0.034)
-		_echo(tree, 0.4)
-		if k == 2:
-			InkFx.slash(view, hand, 300.0, -1.5, 0.75, 110.0, Color("56702c"), f < 0, 0.95)
-	await _wait(0.03)
-	var c := _center()
-	for u in targets:
-		InkFx.dust(view, u.feet_point(), Vector2(f, -0.4), 8, 1.2)
-		InkFx.debris(view, u.hit_point(), LEAF_GREEN, 14, 420.0, Vector2(f, -0.6), 60.0, InkFx.leaf())
-	InkFx.ring(view, c, 260.0, Color(InkFx.PAPER, 0.9))
-	InkFx.cracks(view, c, 220.0, 1.2)
-	Sfx.play(&"hit_blunt", 3.0)
+	var hand := me.hit_point() + Vector2(34.0 * f, 10)
+	# 树贴着地面转：0 朝正前方，负的朝远处（屏幕上方）。转到远处、近处时按透视缩短
+	var aim := func(ang: float) -> void:
+		var dir := Vector2(cos(ang) * f, sin(ang) * SWEEP_FLAT)
+		tree.rotation = dir.angle() + PI / 2
+		tree.scale = Vector2(PIXEL * f, PIXEL * dir.length())
+		# 朝远处那半圈被人挡着
+		tree.z_index = 2 if sin(ang) < -0.35 else 6
+	var start := -2.7
+	var down := tree.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	down.tween_property(tree, "position", hand, 0.24)
+	down.tween_method(aim, -PI / 2 - 0.3, start, 0.24)
+	me.pose(-0.3, Vector2(-20, 0), Vector2(1.04, 0.96), 0.22)
+	await _wait(0.32)
+	# 从身后经远处横扫过整个前排，扫到哪路哪路挨打
+	Sfx.play(&"token_whoosh", 3.0)
+	me.pose(0.3, Vector2(30, 2), Vector2(1.12, 0.92), 0.3)
+	var pending := targets.duplicate()
+	var stop := 0.95
+	var ang := start
+	var slashed := false
+	while ang < stop:
+		await view.get_tree().process_frame
+		if not tree.is_inside_tree():
+			return
+		# 越抡越快
+		ang = minf(ang + view.get_process_delta_time() * lerpf(5.0, 9.5, inverse_lerp(start, -0.6, minf(ang, -0.6))), stop)
+		aim.call(ang)
+		if Engine.get_process_frames() % 2 == 0:
+			_echo(tree, 0.3)
+		if not slashed and ang > -1.2:
+			slashed = true
+			InkFx.slash(view, hand, 370.0, -1.2, stop, 110.0, Color("56702c"), f < 0, SWEEP_FLAT)
+			_weather(LEAF_GREEN, 40, 0.5, Vector2(f, 0.25), InkFx.leaf())
+		for u: UnitCard in pending.duplicate():
+			var to := (u.feet_point() - Vector2(0, 30) - hand) * Vector2(f, 1.0 / SWEEP_FLAT)
+			if ang >= to.angle():
+				pending.erase(u)
+				InkFx.impact(view, u.hit_point(), false, Color("56702c"))
+				InkFx.dust(view, u.feet_point(), Vector2(f, 0.4), 9, 1.3)
+				InkFx.debris(view, u.hit_point(), LEAF_GREEN, 14, 420.0, Vector2(f, 0.3), 60.0, InkFx.leaf())
+				Sfx.play(&"hit_blunt", 1.0, 0.1)
+				view._shake_screen(12.0)
 	view._shake_screen(18.0)
-	_fade(tree, 0.25, 0.22)
+	_fade(tree, 0.3, 0.25)
 	me.settle(0.5)
 
 
-## 呼延灼：三匹连环甲马从身后冲出来，踏过一排。
+## 呼延灼：两匹甲马一上一下，中间绷着一条铁链，从身后贴地冲过对方阵营，链子拦腰扫过一排。
 func _show_horses() -> void:
-	_tint(Color(0.05, 0.03, 0.02, 0.45), 1.0)
+	_tint(Color(0.05, 0.03, 0.02, 0.45), 1.2)
 	me.pose(0.0, Vector2(0, -18), Vector2(0.97, 1.08), 0.12)
 	Sfx.play(&"skill_drum", 0.0)
-	var c := _center()
-	var pic := _picture(HORSES, Vector2(view.size.x / 2 - f * (view.size.x / 2 + 320.0), c.y + 76), 2.6, 6)
-	var last := c.x + f * 110.0
-	var start := pic.position
-	var gallop := 0.62
-	var t := pic.create_tween()
-	t.tween_method(func(k: float) -> void:
-		pic.position = Vector2(lerpf(start.x, last, k), start.y - absf(sin(k * 16.0)) * 22.0)
-		pic.rotation = sin(k * 16.0) * 0.04 * f, 0.0, 1.0, gallop)
-	for k in 10:
-		await _wait(gallop / 10.0)
-		InkFx.dust(view, pic.position + Vector2(randf_range(-220, 120) * f, 0), Vector2(-f, -0.6), 7, 1.4)
-		if k % 2 == 0:
-			_echo(pic, 0.22)
-			view._shake_screen(4.0 + k)
-			Sfx.play(&"hit_blunt", -8.0, 0.2)
-	for u in targets:
-		InkFx.ring(view, u.feet_point(), 120.0, Color(InkFx.PAPER, 0.85))
-		InkFx.cracks(view, u.feet_point(), 110.0)
-		InkFx.debris(view, u.feet_point(), Color("6b4a2c"), 12, 420.0, Vector2(f, -0.8), 50.0)
+	var wide := view.size.x
+	var from := wide / 2 - f * (wide / 2 + 220.0)
+	var to := wide / 2 + f * (wide / 2 + 420.0)
+	var far := _horse(Vector2(from, BattleView.LANE_Y[0] + 4.0), 2.0, 1)
+	var near := _horse(Vector2(from, BattleView.LANE_Y[2] + 92.0), 2.5, 7)
+	var chain := IronChain.new()
+	chain.z_index = 6
+	view.add_child(chain)
+	var gallop := 1.3
+	var pending := targets.duplicate()
+	var t := 0.0
+	var beat := 0.0
+	# 命中之后马还要接着跑出画面，所以奔跑交给补间，这里只盯着链子扫到谁
+	var ride := func(k: float) -> void:
+		for pair: Array in [[far, 0.0], [near, 0.12]]:
+			var horse: Sprite2D = pair[0]
+			var phase := k * 7.0 + float(pair[1])
+			horse.frame = int(phase * HORSE_FRAMES) % HORSE_FRAMES
+			horse.position.x = lerpf(from, to, k)
+			horse.offset.y = -horse.texture.get_height() - absf(sin(phase * PI)) * 7.0
+		# 链子拴在两匹马的鞍上，中段被风和人拖得往后兜
+		chain.hang(far.position + Vector2(-8.0 * f, -86), near.position + Vector2(-8.0 * f, -104), -f * 95.0)
+	ride.call(0.0)
+	var run := view.create_tween()
+	run.tween_method(ride, 0.0, 1.0, gallop)
+	run.tween_callback(func() -> void:
+		far.queue_free()
+		near.queue_free()
+		chain.queue_free())
+	while not pending.is_empty() and t < gallop:
+		await view.get_tree().process_frame
+		if not view.is_inside_tree() or not is_instance_valid(chain):
+			return
+		var step := view.get_process_delta_time()
+		t += step
+		beat -= step
+		if beat <= 0.0:
+			beat = 0.09
+			for horse: Sprite2D in [far, near]:
+				InkFx.dust(view, horse.position + Vector2(-70.0 * f, 0), Vector2(-f, -0.5), 6, 1.2)
+				_echo(horse, 0.2)
+			view._shake_screen(5.0)
+			Sfx.play(&"hit_blunt", -9.0, 0.2)
+		for u: UnitCard in pending.duplicate():
+			if (chain.x_at(u.hit_point().y) - u.hit_point().x) * f >= 0.0:
+				pending.erase(u)
+				InkFx.impact(view, u.hit_point(), true, Color("8c8c94"))
+				InkFx.debris(view, u.hit_point(), Color("ffd27a"), 16, 520.0, Vector2(f, -0.5), 60.0)
+				InkFx.dust(view, u.feet_point(), Vector2(f, -0.3), 10, 1.4)
+				InkFx.cracks(view, u.feet_point(), 100.0)
+				chain.jolt()
+				Sfx.play(&"hit_slash", -2.0, 0.15)
+				view._shake_screen(14.0)
 	view._shake_screen(18.0)
-	var out := pic.create_tween()
-	out.tween_property(pic, "position:x", view.size.x / 2 + f * (view.size.x / 2 + 380.0), 0.42)
-	out.tween_callback(pic.queue_free)
 	me.settle()
+
+
+## 一匹奔跑的甲马（底边中点在 at）。
+func _horse(at: Vector2, k: float, layer: int) -> Sprite2D:
+	var s := _picture(CHAIN_HORSE, at, k, layer)
+	s.hframes = HORSE_FRAMES
+	s.offset.x = -CHAIN_HORSE.get_width() / float(HORSE_FRAMES) / 2.0
+	return s
 
 
 ## 史进：身上九纹龙化成青龙，从背后腾起，游过敌阵一排，他跟着一棍扫到。
@@ -472,7 +534,117 @@ func _show_fire_wave() -> void:
 	me.settle(0.3)
 
 
-## 凌振：一发发炮弹抛过去，落在每个人脚下炸开。
+## 凌振：举火绳一挥，阵后推出一排火炮，从上到下依次开火，炮弹平着飞过去炸开。
+func _show_cannons() -> void:
+	_tint(Color(0.1, 0.03, 0.0, 0.45), 2.6)
+	me.pose(-0.14, Vector2(-6, -8), Vector2(0.96, 1.06), 0.15)
+	Sfx.play(&"skill_drum", 0.0)
+	var guns: Array[Sprite2D] = []
+	var spots: Array[Vector2] = []
+	for lane in BattleView.LANE_Y.size():
+		var x := BattleView.GRID_BACK_X + (1 - lane) * BattleView.LANE_SKEW - 112.0
+		var spot := Vector2(x if f > 0 else view.size.x - x, BattleView.LANE_Y[lane] + BattleView.FEET_DROP + 6.0)
+		var gun := _picture(CANNON, spot - Vector2(420.0 * f, 0), 1.7 + 0.25 * lane, 1 + lane)
+		guns.append(gun)
+		spots.append(spot)
+		var roll := gun.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		roll.tween_interval(0.07 * lane)
+		roll.tween_property(gun, "position", spot, 0.55)
+		# 车轮颠一颠
+		var bump := gun.create_tween().set_loops(4)
+		bump.tween_property(gun, "rotation", 0.035, 0.07)
+		bump.tween_property(gun, "rotation", -0.02, 0.07)
+	for k in 5:
+		await _wait(0.12)
+		for gun in guns:
+			InkFx.dust(view, gun.position - Vector2(30.0 * f, 0), Vector2(-f, -0.4), 4, 0.9)
+		Sfx.play(&"hit_blunt", -16.0, 0.2)
+	for gun in guns:
+		gun.rotation = 0.0
+		# 引线冒火星
+		InkFx.debris(view, gun.position + Vector2(-34.0 * f, -33) * gun.scale.y, Color("ffd27a"), 14, 170.0)
+	await _wait(0.3)
+	# 挥火绳：放
+	me.pose(0.2, Vector2(16, 0), Vector2(1.08, 0.95), 0.07)
+	# 每门炮打离自己这一路最近的人；人多就多打几发，人少的炮也一起轰向同一个人
+	var shots := maxi(targets.size(), guns.size())
+	var order := targets.duplicate()
+	order.sort_custom(func(a: UnitCard, b: UnitCard) -> bool: return a.feet_point().y < b.feet_point().y)
+	for k in shots:
+		var target: UnitCard = order[k * order.size() / shots]
+		var g := clampi(k * guns.size() / shots, 0, guns.size() - 1)
+		_fire_gun(guns[g], spots[g], target, k * 0.13)
+	await _wait(0.13 * (shots - 1) + 0.34)
+	_flash(0.4)
+	view._shake_screen(22.0)
+	for k in guns.size():
+		_fade(guns[k], 0.4, 0.5)
+	me.settle(0.4)
+
+
+## 凌振的普攻：从身后推出一门炮到脚前，挥火绳打一发；炮弹打中那一刻返回，炮自己退场。
+func one_cannon() -> void:
+	var target := targets[0]
+	var home := me.feet_point() + Vector2(46.0 * f, 16)
+	var gun := _picture(CANNON, home - Vector2(190.0 * f, 0), 1.6, 9)
+	gun.modulate.a = 0.0
+	var roll := gun.create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	roll.tween_property(gun, "position", home, 0.3)
+	roll.parallel().tween_property(gun, "modulate:a", 1.0, 0.1)
+	me.pose(-0.14, Vector2(-8, -4), Vector2(0.96, 1.05), 0.2)
+	InkFx.dust(view, home - Vector2(80.0 * f, 0), Vector2(-f, -0.4), 6, 0.9)
+	Sfx.play(&"hit_blunt", -16.0, 0.2)
+	await _wait(0.32)
+	# 引线冒火星
+	InkFx.debris(view, home + Vector2(-34.0 * f, -33) * gun.scale.y, Color("ffd27a"), 10, 150.0)
+	me.pose(0.16, Vector2(8, 0), Vector2(1.06, 0.96), 0.06)
+	await _wait(0.1)
+	_fade(gun, 0.3, 0.55)
+	me.settle(0.35)
+	await _fire_gun(gun, home, target, 0.0)
+
+
+## 一门炮开一炮：炮口喷火冒烟、炮身后坐，炮弹低平地飞到 target 脚边炸开。
+func _fire_gun(gun: Sprite2D, home: Vector2, target: UnitCard, delay: float) -> void:
+	if delay > 0.0:
+		await _wait(delay)
+	if not is_instance_valid(gun) or not is_instance_valid(target) or not target.is_inside_tree():
+		return
+	var muzzle := home + CANNON_MUZZLE * gun.scale
+	# 后坐
+	var kick := gun.create_tween()
+	kick.tween_property(gun, "position", home - Vector2(34.0 * f, 0), 0.05)
+	kick.parallel().tween_property(gun, "rotation", -0.09 * f, 0.05)
+	kick.tween_property(gun, "position", home, 0.3).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	kick.parallel().tween_property(gun, "rotation", 0.0, 0.25)
+	# 炮口的火和烟
+	for layer: Array in [[70.0, 46.0, FIRE], [46.0, 30.0, Color("f8e090")]]:
+		var blaze := Polygon2D.new()
+		blaze.polygon = PackedVector2Array([Vector2(-6, -10), Vector2(layer[0] * 0.5, -layer[1] * 0.5), Vector2(layer[0] * 0.55, -8), Vector2(layer[0] * 1.5, -2), Vector2(layer[0] * 0.55, 8), Vector2(layer[0] * 0.5, layer[1] * 0.5), Vector2(-6, 10)])
+		blaze.color = layer[2]
+		blaze.position = muzzle
+		blaze.rotation = -0.12 * f
+		blaze.scale = Vector2(f, 1)
+		blaze.z_index = 16
+		view.add_child(blaze)
+		_fade(blaze, 0.12, 0.05)
+	InkFx.debris(view, muzzle, Color("ffd27a"), 14, 520.0, Vector2(f, -0.2), 25.0)
+	var smoke := InkFx.burst(view, muzzle + Vector2(16.0 * f, 0), Color(0.82, 0.78, 0.72, 0.3), 14, 60.0, 260.0, Vector2(f, -0.15), 24.0, 1.1)
+	smoke.texture = InkFx.soft_dot()
+	smoke.damping_min = 180.0
+	smoke.damping_max = 320.0
+	smoke.gravity = Vector2(0, -50)
+	smoke.scale_amount_min = 0.6
+	smoke.scale_amount_max = 1.8
+	Sfx.play(&"token_slam", 1.0, 0.1)
+	view._shake_screen(10.0)
+	await Projectile.fly(view, muzzle, target.feet_point() - Vector2(0, 20), &"shell", 34.0, 0.3)
+	if not is_instance_valid(target) or not target.is_inside_tree():
+		return
+	_explode(target)
+
+
+## 没有专门演出的火烧全体：一发发炮弹抛过去，落在每个人脚下炸开。
 func _show_bombard() -> void:
 	_tint(Color(0.1, 0.03, 0.0, 0.4), 1.2)
 	await me.shoot()
@@ -489,6 +661,11 @@ func _shell(target: UnitCard, delay: float) -> void:
 	await Projectile.fly(view, me.muzzle_point(), target.feet_point(), &"throw", 150.0, 0.48)
 	if not is_instance_valid(target) or not target.is_inside_tree():
 		return
+	_explode(target)
+
+
+## 炮弹在 target 脚下炸开。
+func _explode(target: UnitCard) -> void:
 	# 爆炸序列帧后面一大段是残烟，加快放完
 	FxSprite.spawn(view, "explosion", target.feet_point() + Vector2(0, 10), 1.15)._fps = 66.0
 	_fire(target.feet_point(), 20, 46.0)
@@ -810,3 +987,59 @@ static func strike_shadow(p_view: BattleView, card: UnitCard, kind: StringName, 
 	t.tween_property(s, "rotation", 0.1 * dir, 0.3)
 	t.tween_property(s, "modulate:a", 0.0, 0.24).set_delay(0.14)
 	t.chain().tween_callback(s.queue_free)
+
+
+## 连环马中间那条铁链：一环扣一环，中段往后兜；撞到人会抖一下。
+class IronChain:
+	extends Node2D
+
+	const LINK := 17.0
+	const DARK := Color("1a1512")
+	const IRON := Color("74747c")
+	const SHINE := Color("c4c4cc")
+	var _a := Vector2.ZERO
+	var _b := Vector2.ZERO
+	var _sag := 0.0
+	var _jolt := 0.0
+
+	## 两头拴在 a、b，中段往旁边兜 sag 像素。
+	func hang(a: Vector2, b: Vector2, sag: float) -> void:
+		_a = a
+		_b = b
+		_sag = sag
+		queue_redraw()
+
+	func jolt() -> void:
+		_jolt = 1.0
+
+	func _process(delta: float) -> void:
+		_jolt = move_toward(_jolt, 0.0, delta * 4.0)
+
+	func _point(k: float) -> Vector2:
+		var wave := sin(k * 22.0 + Time.get_ticks_msec() * 0.03) * (2.0 + 9.0 * _jolt) * sin(k * PI)
+		return _a.lerp(_b, k) + Vector2(_sag * sin(k * PI) + wave, 0)
+
+	## 链子在屏幕这个高度的 x。
+	func x_at(y: float) -> float:
+		return _point(clampf(inverse_lerp(_a.y, _b.y, y), 0.0, 1.0)).x
+
+	func _draw() -> void:
+		var length := 0.0
+		for i in 20:
+			length += _point(i / 20.0).distance_to(_point((i + 1) / 20.0))
+		var n := maxi(2, int(length / LINK))
+		for i in n:
+			var p := _point((i + 0.5) / n)
+			var along := (_point((i + 1.0) / n) - _point(float(i) / n)).angle()
+			draw_set_transform(p, along, Vector2.ONE)
+			if i % 2 == 0:
+				# 正面看的环
+				draw_rect(Rect2(-13, -8, 26, 16), DARK, false, 8.0)
+				draw_rect(Rect2(-13, -8, 26, 16), IRON, false, 4.0)
+				draw_line(Vector2(-11, -9), Vector2(9, -9), SHINE, 2.0)
+			else:
+				# 侧过来的环
+				draw_line(Vector2(-14, 0), Vector2(14, 0), DARK, 10.0)
+				draw_line(Vector2(-12, 0), Vector2(12, 0), IRON, 6.0)
+				draw_line(Vector2(-11, -1), Vector2(9, -1), SHINE, 2.0)
+		draw_set_transform(Vector2.ZERO)

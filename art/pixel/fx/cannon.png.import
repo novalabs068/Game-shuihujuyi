@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c0vewuytacags"
-path="res://.godot/imported/horses.png-142914795f221701148fdd14c5abb744.ctex"
+uid="uid://ccrr8346w5boc"
+path="res://.godot/imported/cannon.png-0956539bb6261f15ec8d2a1e55182bf2.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/pixel/fx/horses.png"
-dest_files=["res://.godot/imported/horses.png-142914795f221701148fdd14c5abb744.ctex"]
+source_file="res://art/pixel/fx/cannon.png"
+dest_files=["res://.godot/imported/cannon.png-0956539bb6261f15ec8d2a1e55182bf2.ctex"]
 
 [params]
 
