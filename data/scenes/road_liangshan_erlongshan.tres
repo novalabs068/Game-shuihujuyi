@@ -4,8 +4,8 @@
 [ext_resource type="Texture2D" path="res://art/props/chest_open.png" id="2_tf05q"]
 [ext_resource type="Script" path="res://scripts/data/chest_data.gd" id="3_wvv4h"]
 [ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="4_pteab"]
-[ext_resource type="Resource" path="res://data/events/shu_sheng.tres" id="5_utt02"]
-[ext_resource type="Texture2D" path="res://art/characters/jiu_bao.png" id="6_m1s34"]
+[ext_resource type="Resource" path="res://data/events/bao_zhu_si.tres" id="5_utt02"]
+[ext_resource type="Texture2D" path="res://art/characters/old_monk.png" id="6_m1s34"]
 [ext_resource type="Texture2D" path="res://art/props/fence.png" id="7_qv8he"]
 [ext_resource type="Texture2D" path="res://art/props/willow.png" id="8_cknhe"]
 [ext_resource type="Texture2D" path="res://art/props/well.png" id="9_0ufpr"]
@@ -35,10 +35,10 @@ medicine = &"xu_ming_gao"
 [sub_resource type="Resource" id="Resource_hoppc"]
 script = ExtResource("4_pteab")
 id = &"traveller"
-display_name = "过路人"
+display_name = "老和尚"
 sprite = ExtResource("6_m1s34")
 cell = Vector2i(70, 14)
-lines = PackedStringArray("过路人：这位好汉，留步！")
+lines = PackedStringArray("老和尚：阿弥陀佛，施主行个方便……")
 event = ExtResource("5_utt02")
 hide_flag = "event_shu_sheng"
 

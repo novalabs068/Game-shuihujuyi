@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="2_event"]
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_choice")
+label = "买他的鱼"
+cost_silver = 10
+result_text = "渔人把鱼用柳条穿了递给你，又多送了两尾。"
+experience = 150
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_choice")
+label = "问梁山的事"
+result_text = "渔人说，泊子里为头的是个白衣秀士王伦，心胸窄，容不得人；新近听说上山去了个东京的教头。"
+experience = 100
+
+[resource]
+script = ExtResource("2_event")
+id = &"yu_ren"
+title = "没鱼打的渔人"
+text = "湖边一个渔人守着半篓小鱼叹气：「大鱼都在梁山泊里，泊子被一伙强人占了，打不得。官府来了，比强人还害人。」"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_c0"), SubResource("Resource_c1")])
+once = true

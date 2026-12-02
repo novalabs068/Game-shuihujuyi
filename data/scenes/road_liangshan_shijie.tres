@@ -4,8 +4,8 @@
 [ext_resource type="Texture2D" path="res://art/props/chest_open.png" id="2_ipxcn"]
 [ext_resource type="Script" path="res://scripts/data/chest_data.gd" id="3_dgsj6"]
 [ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="4_k020y"]
-[ext_resource type="Resource" path="res://data/events/lu_jian_bu_ping.tres" id="5_cwnkj"]
-[ext_resource type="Texture2D" path="res://art/characters/jiu_bao.png" id="6_81qwn"]
+[ext_resource type="Resource" path="res://data/events/zheng_chuan.tres" id="5_cwnkj"]
+[ext_resource type="Texture2D" path="res://art/characters/xun_jie_ya_yi.png" id="6_81qwn"]
 [ext_resource type="Texture2D" path="res://art/props/fence.png" id="7_5bg3f"]
 [ext_resource type="Texture2D" path="res://art/props/willow.png" id="8_3k41x"]
 [ext_resource type="Texture2D" path="res://art/props/well.png" id="9_qrwou"]
@@ -34,10 +34,10 @@ medicine = &"xu_ming_gao"
 [sub_resource type="Resource" id="Resource_nwbkm"]
 script = ExtResource("4_k020y")
 id = &"traveller"
-display_name = "过路人"
+display_name = "官差"
 sprite = ExtResource("6_81qwn")
 cell = Vector2i(51, 18)
-lines = PackedStringArray("过路人：这位好汉，留步！")
+lines = PackedStringArray("官差：奉济州府钧旨，拘船办差！谁敢不从！")
 event = ExtResource("5_cwnkj")
 
 [resource]

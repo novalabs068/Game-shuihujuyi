@@ -4,8 +4,8 @@
 [ext_resource type="Texture2D" path="res://art/props/chest_open.png" id="2_08tia"]
 [ext_resource type="Script" path="res://scripts/data/chest_data.gd" id="3_ecd8a"]
 [ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="4_6he6w"]
-[ext_resource type="Resource" path="res://data/events/bao_fu.tres" id="5_fxpue"]
-[ext_resource type="Texture2D" path="res://art/characters/jiu_bao.png" id="6_yunp4"]
+[ext_resource type="Resource" path="res://data/events/hu_bian_jiu_dian.tres" id="5_fxpue"]
+[ext_resource type="Texture2D" path="res://art/characters/zhu_gui.png" id="6_yunp4"]
 [ext_resource type="Texture2D" path="res://art/props/fence.png" id="7_ix8ha"]
 [ext_resource type="Texture2D" path="res://art/props/willow.png" id="8_2rdji"]
 [ext_resource type="Texture2D" path="res://art/props/well.png" id="9_c33iy"]
@@ -35,10 +35,10 @@ medicine = &"xu_ming_gao"
 [sub_resource type="Resource" id="Resource_e17uj"]
 script = ExtResource("4_6he6w")
 id = &"traveller"
-display_name = "过路人"
+display_name = "酒店主人"
 sprite = ExtResource("6_yunp4")
 cell = Vector2i(49, 12)
-lines = PackedStringArray("过路人：这位好汉，留步！")
+lines = PackedStringArray("酒店主人：客官打从哪里来？吃酒么？")
 event = ExtResource("5_fxpue")
 
 [resource]

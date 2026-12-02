@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="2_event"]
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_choice")
+label = "出手"
+result_text = "官差们被打得抱头鼠窜，渔家婆子拉着你的手直念佛。"
+tokens = 1
+experience = 150
+battle_from_region = true
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_choice")
+label = "塞二十两"
+cost_silver = 20
+result_text = "官差收了银子，骂骂咧咧地放过了这一家。"
+
+[sub_resource type="Resource" id="Resource_c2"]
+script = ExtResource("1_choice")
+label = "走开"
+result_text = "你绕开了这一片，身后的哭声好一阵才听不见。"
+
+[resource]
+script = ExtResource("2_event")
+id = &"zheng_chuan"
+title = "征船的官差"
+text = "几个官差挨家挨户拘渔船，说是济州府要去石碣村捉拿劫生辰纲的贼人。一个渔家婆子抱着船桨哭，不肯撒手。"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_c0"), SubResource("Resource_c1"), SubResource("Resource_c2")])
+once = true

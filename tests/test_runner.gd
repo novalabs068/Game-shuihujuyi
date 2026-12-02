@@ -2192,7 +2192,7 @@ func test_bounties_and_events_data() -> bool:
 		check(not b.stage.enemies.is_empty() and b.stage.enemy_level > 0, "bounty %s has a fight" % b.id)
 		check(b.tokens() == BountyData.GRADE_TOKENS[b.grade], "bounty %s pays by grade" % b.id)
 	var events: Array[Resource] = GameDB.load_dir("res://data/events/")
-	check_eq(events.size(), 6, "six roadside events")
+	check_eq(events.size(), 22, "22 条野外路，一路一件奇遇")
 	for res in events:
 		var e := res as EventData
 		check(e.choices.size() >= 2, "event %s offers a real choice" % e.id)
@@ -2202,13 +2202,23 @@ func test_bounties_and_events_data() -> bool:
 	var li_si: NpcData = scene.npcs.filter(func(n: NpcData) -> bool: return n.id == &"li_si")[0]
 	check(li_si.event != null and li_si.event.choices.size() == 3, "garden quest has three choices")
 	check(li_si.event.choices.all(func(c: EventChoice) -> bool: return c.flag == "garden_done"), "every garden choice finishes the quest")
-	# 郓城、东溪、石碣、华州、史家村、少华山各有一件事，事件 id 不重样（做过的标记按 id 记）
+	# 场景和野外路上挂的事件 id 不重样：做过的标记按 id 记，同一件挂两处，第二处永远碰不到
 	var seen: Array[StringName] = []
+	var roads_with_event := 0
 	for res in GameDB.load_dir("res://data/scenes/"):
-		for npc in (res as SceneData).npcs:
-			if npc.event != null and not (res as SceneData).id.begins_with("road_"):
-				check(not npc.event.id in seen, "scene event %s is listed once" % npc.event.id)
-				seen.append(npc.event.id)
+		var sd := res as SceneData
+		for npc in sd.npcs:
+			if npc.event == null:
+				continue
+			check(not npc.event.id in seen, "scene event %s is listed once" % npc.event.id)
+			seen.append(npc.event.id)
+			if sd.id.begins_with("road_"):
+				roads_with_event += 1
+			if npc.event.choices.any(func(c: EventChoice) -> bool: return c.battle_from_region):
+				check(map.location(sd.region) != null, "event %s fights in a real region" % npc.event.id)
+	check_eq(roads_with_event, 22, "每条野外路都有一件奇遇")
+	for res in events:
+		check((res as EventData).id in seen, "roadside event %s is placed on a road" % (res as EventData).id)
 	for id: StringName in [&"yan_po_guan", &"shi_ta_tuo", &"jin_se_li_yu", &"hua_zhou_pan_cha", &"da_mai_chang", &"ku_rou_ji"]:
 		check(id in seen, "event %s is placed in a scene" % id)
 	return true

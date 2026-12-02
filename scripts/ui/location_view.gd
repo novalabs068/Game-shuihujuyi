@@ -1662,6 +1662,19 @@ func _qi_motes() -> CPUParticles2D:
 
 # --- 互动 ---
 
+## 奇遇里「打一仗」的选项：按这张场景所在地区的遭遇组合生成一仗（和路上的小怪一样强）。
+## 场景不属于任何地区时返回 null，这时选项照不打仗处理，直接给奖励。
+func _region_stage() -> StageData:
+	if scene_data.region == &"":
+		return null
+	var loc: LocationData = GameDB.maps[GameState.DEFAULT_MAP].location(scene_data.region)
+	if loc == null:
+		return null
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	return Encounters.build_from(loc.encounter_groups, loc.level_min, loc.level_max, GameState.level, rng, 0, loc.danger)
+
+
 func _talk(npc: NpcData) -> void:
 	_busy = true
 	var speakers := {npc.display_name: npc.unit, "我": GameState.protagonist()}
@@ -1669,9 +1682,11 @@ func _talk(npc: NpcData) -> void:
 	if npc.event != null and not GameState.has_flag("event_" + String(npc.event.id)):
 		GameState.set_flag("event_" + String(npc.event.id))
 		var choice := await _event_panel.ask(npc.event)
-		if choice.battle != null:
+		var stage: StageData = choice.battle if choice.battle != null else (_region_stage() if choice.battle_from_region else null)
+		if stage != null:
 			_event_panel.close()
-			battle_requested.emit(choice.battle, Rewards.choice_bonus(choice))
+			GameState.scene_state(scene_data.id)["cell"] = _cell_at(_player.position)
+			battle_requested.emit(stage, Rewards.choice_bonus(choice))
 			return
 		var gained := Rewards.apply_choice(choice)
 		GameState.save_game()

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="2_event"]
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_choice")
+label = "夸他刀法"
+result_text = "店主笑道：「小人祖代屠户出身，人都叫我操刀鬼。」说着又切了一盘熟牛肉，只收了一半的钱。"
+experience = 150
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_choice")
+label = "问二龙山的路"
+result_text = "「山上宝珠寺被一个叫邓龙的占了，只一条路上去，三座关隘，好汉莫要硬闯。」"
+experience = 100
+
+[resource]
+script = ExtResource("2_event")
+id = &"dao_jiu_dian"
+title = "操刀鬼的酒店"
+text = "山下一家小酒店，店主剁肉的刀法利落得出奇，一刀下去，斤两不差。他说早年在东京当过屠户。"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_c0"), SubResource("Resource_c1")])
+once = true

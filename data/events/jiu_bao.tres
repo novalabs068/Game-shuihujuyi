@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="2_event"]
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_choice")
+label = "替他出头"
+result_text = "追出来的几个打手被打翻在地，爬起来逃回店里去了。酒保千恩万谢。"
+tokens = 1
+experience = 150
+battle_from_region = true
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_choice")
+label = "给他二十两"
+cost_silver = 20
+result_text = "酒保接了银子，红着眼说：「好汉的恩，小人记下了。」"
+experience = 100
+
+[sub_resource type="Resource" id="Resource_c2"]
+script = ExtResource("1_choice")
+label = "走开"
+result_text = "你看了一眼那面酒旗，转身走了。"
+
+[resource]
+script = ExtResource("2_event")
+id = &"jiu_bao"
+title = "被赶出来的酒保"
+text = "快活林外，一个酒保被人从店里扔了出来。他说这店原是施管营家小管营的，被一个叫蒋门神的仗着势力夺了去。"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_c0"), SubResource("Resource_c1"), SubResource("Resource_c2")])
+once = true
