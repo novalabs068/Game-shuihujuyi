@@ -2,11 +2,13 @@ class_name CharacterCreate
 extends Control
 ## 创建角色：选职业（每个职业一个出身）、选男女、起名字。
 ## 左边选，右边是选中的出身和性别的立绘。职业开局定下就不再变；男女只换立绘和称呼，属性一样。
+## 名字框里先灰字填好一个随机古典名字（按男女从 NamePool 抽），不填就用它；点「换」再抽一个。
 
 signal created(player_name: String, origin: OriginData, gender: StringName)
 signal back_requested
 
 const MAX_NAME_LENGTH := 6
+## 万一名字库抽不出来时的兜底名字
 const DEFAULT_NAME := "无名"
 const ROLE_BUTTON_SIZE := Vector2(132, 82)
 const GENDER_BUTTON_SIZE := Vector2(110, 52)
@@ -17,6 +19,9 @@ var _role_buttons: Dictionary[OriginData, Button] = {}
 var _gender_buttons: Dictionary[StringName, Button] = {}
 var _chosen: OriginData
 var _gender: StringName = GameState.GENDER_MALE
+var _rng := RandomNumberGenerator.new()
+## 上次点「换」填进框里的名字；框里还是它就算没自己改过，换男女时跟着换
+var _rolled := ""
 var _portrait: TextureRect
 var _origin_title: Label
 var _origin_desc: Label
@@ -110,8 +115,12 @@ func _ready() -> void:
 	v.add_theme_constant_override("separation", 14)
 	page.add_child(v)
 	v.add_child(UiKit.brush_label("姓名", 24, UiKit.INDIGO))
+	var name_row := HBoxContainer.new()
+	name_row.add_theme_constant_override("separation", 10)
+	v.add_child(name_row)
 	_name_edit = LineEdit.new()
 	_name_edit.placeholder_text = DEFAULT_NAME
+	_name_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_edit.max_length = MAX_NAME_LENGTH
 	_name_edit.custom_minimum_size = Vector2(220, 58)
 	_name_edit.add_theme_font_override("font", UiKit.brush_font())
@@ -124,7 +133,13 @@ func _ready() -> void:
 	line.set_content_margin_all(4)
 	_name_edit.add_theme_stylebox_override("normal", line)
 	_name_edit.add_theme_stylebox_override("focus", line)
-	v.add_child(_name_edit)
+	name_row.add_child(_name_edit)
+	# 「换」：再抽一个随机名字，填进框里
+	var reroll := UiKit.seal_button("换", 48, 24)
+	reroll.tooltip_text = "换一个名字"
+	reroll.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	reroll.pressed.connect(_reroll_name.bind(true))
+	name_row.add_child(reroll)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 16)
 	v.add_child(row)
@@ -166,6 +181,7 @@ func _ready() -> void:
 	var origins := GameDB.origin_list()
 	if not origins.is_empty():
 		_choose(origins[0])
+	_rng.randomize()
 	_choose_gender(GameState.GENDER_MALE)
 
 
@@ -191,10 +207,29 @@ func _choose(o: OriginData) -> void:
 
 
 func _choose_gender(g: StringName) -> void:
+	var changed := _gender != g
 	_gender = g
 	for other in _gender_buttons:
 		_highlight(_gender_buttons[other], other == g)
+	# 换了男女，灰字的随机名字跟着换成男名或女名；自己填过名字的不动
+	if changed or _name_edit.placeholder_text == DEFAULT_NAME:
+		var auto := _rolled != "" and _name_edit.text == _rolled
+		_reroll_name(auto)
 	_refresh_portrait()
+
+
+## 抽一个随机古典名字。fill 为真（点了「换」）填进框里，否则只当灰字提示，玩家不填就用它。
+func _reroll_name(fill: bool) -> void:
+	var avoid: Array = GameDB.heroes.map(func(u: UnitData) -> String: return u.display_name)
+	var last := _name_edit.text.strip_edges() if fill else _name_edit.placeholder_text
+	var picked := NamePool.random_name(_gender == GameState.GENDER_FEMALE, _rng, avoid, last)
+	if fill:
+		_name_edit.text = picked
+		_rolled = picked
+		_name_edit.placeholder_text = picked
+		_name_edit.caret_column = picked.length()
+	elif _name_edit.text.strip_edges() == "":
+		_name_edit.placeholder_text = picked
 
 
 func _refresh_portrait() -> void:
@@ -218,5 +253,5 @@ func _highlight(b: Button, on: bool) -> void:
 func _on_start() -> void:
 	var player_name := _name_edit.text.strip_edges()
 	if player_name == "":
-		player_name = DEFAULT_NAME
+		player_name = _name_edit.placeholder_text
 	created.emit(player_name, _chosen, _gender)
