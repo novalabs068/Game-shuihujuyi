@@ -4,7 +4,7 @@ extends Node2D
 ## 再没有就是写着一个字的色块。position 是脚底的位置，配合父节点的 y_sort 实现前后遮挡。
 ## 像素小人只有一张图，走路的动作由程序拼：把图切成上身和左右两条腿，按 4 帧步伐循环
 ## （迈左脚 → 腾起 → 迈右脚 → 腾起）错开腿、抬身子，每次只挪整 1 个像素，像素格子不变形；
-## 落脚时扬起一小撮土（art/fx/step_dust.png，用 pixelfx 生成，见 tools/pixelfx/）。
+## 落脚时扬起一小撮土（art/fx/step_dust.png，tools/fx_paint.py 画的 2 倍水墨序列帧）。
 ## 站着时上身隔一会儿沉 1 个像素，像在呼吸。朝左时水平翻转。
 
 const RADIUS := 22.0
@@ -187,7 +187,7 @@ func _draw_part(region: Rect2i, origin: Vector2) -> void:
 	draw_texture_rect_region(sprite, Rect2(origin + Vector2(region.position), Vector2(region.size)), Rect2(region))
 
 
-## 一撮土：pixelfx 的序列帧，土朝身后扬；朝左走时翻过来。
+## 一撮土：序列帧，土朝身后扬；朝左走时翻过来。
 func _draw_dust(at: Vector2, age: float, left: bool) -> void:
 	var frame := int(age * DUST_FPS)
 	if frame >= DUST_FRAMES:

@@ -45,6 +45,7 @@ func _initialize() -> void:
 		"test_guard_halves_damage",
 		"test_events_carry_hp",
 		"test_battle_stats",
+		"test_battle_report",
 		"test_faster_unit_acts_first",
 		"test_taunt_forces_target",
 		"test_stun_skips_turn",
@@ -1190,6 +1191,41 @@ func test_events_carry_hp() -> bool:
 	check_eq(hits.size(), 3, "three hits")
 	check(hits[0]["hp"] > hits[1]["hp"] and hits[1]["hp"] > hits[2]["hp"], "hp goes down hit by hit")
 	check_eq(hits[2]["hp"], by_id(m, &"e").hp, "the last hit shows the final hp")
+	return true
+
+
+## 战报：打完一仗记下我方每人的数、对手、结果；所得拆开记；只留最近 KEEP 份；存档能原样读回。
+func test_battle_report() -> bool:
+	var m := battle([unit_data(&"a", [500, 100, 0, 100])], [unit_data(&"e", [150, 1, 0, 1]), unit_data(&"e", [150, 1, 0, 1])])
+	var a := by_id(m, &"a")
+	for e in m.units:
+		while e.side == BattleUnit.Side.ENEMY and e.is_alive() and m.result == BattleModel.Result.ONGOING:
+			advance_to(m, &"a")
+			m.act(BattleModel.Action.ATTACK, e)
+	check_eq(m.result, BattleModel.Result.WIN, "the test battle is won")
+	var r := BattleReport.build(m, "遇敌", "郓城", BattleReport.WIN, 1764650000)
+	check_eq(r["team"].size(), 1, "one row per player unit")
+	check_eq(r["team"][0]["dealt"], m.stats.total(a, "dealt"), "dealt copied from the stats")
+	check_eq(r["team"][0]["kills"], 2, "both kills counted")
+	check_eq(r["foes"].size(), 2, "both foes listed")
+	check(String(r["title"]).contains("×2"), "untitled stage is named after its foes: %s" % r["title"])
+	check_eq(BattleReport.top_dealer(r), String(a.display_name()), "top dealer")
+	check(r["stars"] >= 1, "a win has at least one star")
+	BattleReport.add_gain(r, "聚义令 +3　银两 +20")
+	BattleReport.add_gain(r, "")
+	check_eq(r["gains"], ["聚义令 +3", "银两 +20"], "gain text split into items, empty skipped")
+	# 存档走 JSON：读回来一样能用
+	var back: Dictionary = JSON.parse_string(JSON.stringify(r))
+	check_eq(int(back["team"][0]["kills"]), 2, "survives JSON")
+	check_eq(BattleReport.top_dealer(back), BattleReport.top_dealer(r), "top dealer after JSON")
+	var reports: Array = []
+	for i in BattleReport.KEEP + 5:
+		BattleReport.push(reports, {"result": BattleReport.FLEE if i == 0 else BattleReport.WIN, "time": i})
+	check_eq(reports.size(), BattleReport.KEEP, "only the newest KEEP reports kept")
+	check_eq(reports[0]["time"], BattleReport.KEEP + 4, "newest first")
+	check_eq(BattleReport.tally(reports)[BattleReport.FLEE], 0, "the oldest one was dropped")
+	check_eq(BattleReport.foe_text([{"name": "喽啰"}, {"name": "王英", "boss": true}, {"name": "喽啰"}]), "王英、喽啰 ×2", "boss first, same names merged")
+	check_eq(BattleReport.time_text(0), "", "no time, no text")
 	return true
 
 

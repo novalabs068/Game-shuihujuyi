@@ -26,8 +26,9 @@ CURSE = [(0.0, INK), (0.55, (52, 44, 40)), (0.85, (120, 34, 26)), (1.0, RED)]
 BLESS = [(0.0, (96, 62, 22)), (0.5, OCHRE), (1.0, PAPER)]
 MAP = {
     "sword_slash": SLASH, "heavy_cleave": SLASH, "claw_swipe": SLASH, "thrust": SLASH,
-    "crit_hit": HIT, "hit_spark": HIT, "blunt_hit": HIT, "ground_slam": DUST, "poof": DUST, "step_dust": DUST,
-    "explosion": FIRE, "burning": FIRE, "heal": HEAL, "cursed": CURSE, "blessing": BLESS, "stunned": BLESS,
+    "crit_hit": HIT, "hit_spark": HIT, "blunt_hit": HIT, "ground_slam": DUST, "poof": DUST,
+    "burning": FIRE, "heal": HEAL, "blessing": BLESS, "stunned": BLESS,
+    # 爆炸、中咒、扬土改由 tools/fx_paint.py 画，不在这里出
 }
 
 

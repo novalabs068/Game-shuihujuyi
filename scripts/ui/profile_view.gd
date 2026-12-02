@@ -1,6 +1,6 @@
 class_name ProfileView
 extends Control
-## 主角页：立绘和出身、等级和家当、境界和名望（投名状、统领天赋、号令）、主修武学、坐骑、江湖履历。
+## 主角页：立绘和出身、等级和家当、境界和名望（投名状、统领天赋、号令）、主修武学、坐骑、江湖履历（「战绩」旁可以翻战报）。
 ## 换武学和装备在「好汉」页主角那里做，这里有按钮直接过去。
 
 signal back_requested
@@ -99,9 +99,11 @@ func _build_scroll() -> void:
 	_rod(Rect2(r.position.x + 6, r.position.y, r.size.x - 12, 16))
 	_rod(Rect2(r.position.x - 2, y + top_band + paper_h + bottom_band, r.size.x + 4, 20))
 
-	var pic := UiKit.picture(me.portrait if me.portrait != null else me.bust, int(paper_h - 10))
-	pic.position = Vector2(-40, 14)
-	pic.size = Vector2(paper_h - 10, paper_h - 10)
+	# 立绘框比纸宽，左右居中摆（十张统领立绘人都画在图正中），两边多出来的被纸裁掉
+	var pic_side := paper_h - 10
+	var pic := UiKit.picture(me.portrait if me.portrait != null else me.bust, int(pic_side))
+	pic.position = Vector2((r.size.x - pic_side) / 2, 14)
+	pic.size = Vector2(pic_side, pic_side)
 	paper.add_child(pic)
 	var name_col := VBoxContainer.new()
 	name_col.add_theme_constant_override("separation", 10)
@@ -249,7 +251,22 @@ func _add_record(right: VBoxContainer) -> void:
 		["光阴", "闯荡江湖 %d 小时 %d 分" % [minutes / 60, minutes % 60]],
 	]
 	for l: Array in lines:
-		right.add_child(_line(l[0], l[1]))
+		var row := _line(l[0], l[1])
+		right.add_child(row)
+		if l[0] == "战绩":
+			var open := UiKit.button("查看战报", Vector2(120, 38), 17)
+			open.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			open.pressed.connect(_open_reports)
+			row.add_child(open)
+
+
+## 打开战报页（盖在主角页上面）。
+func _open_reports() -> void:
+	var panel := BattleReportPanel.new()
+	panel.z_index = 50
+	add_child(panel)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panel.closed.connect(panel.queue_free)
 
 
 ## 境界：现在第几阶、名望进度、投名状按钮、统领天赋、号令（点了换带哪一个）。
