@@ -1,0 +1,390 @@
+{
+ "an_daoquan": [
+  22,
+  43
+ ],
+ "bai_sheng": [
+  29,
+  40
+ ],
+ "cao_zheng": [
+  28,
+  52
+ ],
+ "cha_bo": [
+  23,
+  48
+ ],
+ "cui_daocheng": [
+  31,
+  48
+ ],
+ "da_chong": [
+  36,
+  33
+ ],
+ "dai_zong": [
+  24,
+  48
+ ],
+ "dao_mu_zei": [
+  25,
+  45
+ ],
+ "deng_long": [
+  33,
+  50
+ ],
+ "dong_chao": [
+  26,
+  48
+ ],
+ "du_fang_da_shou": [
+  28,
+  47
+ ],
+ "du_qian": [
+  23,
+  58
+ ],
+ "fan_rui": [
+  29,
+  49
+ ],
+ "fu_an": [
+  21,
+  49
+ ],
+ "gongsun_sheng": [
+  30,
+  49
+ ],
+ "guan_bing_gong_shou": [
+  25,
+  45
+ ],
+ "hero_biaoshi": [
+  30,
+  48
+ ],
+ "hero_biaoshi_f": [
+  27,
+  46
+ ],
+ "hero_biaoshi_f_sit": [
+  34,
+  42
+ ],
+ "hero_biaoshi_sit": [
+  37,
+  45
+ ],
+ "hero_daoshi": [
+  24,
+  48
+ ],
+ "hero_daoshi_f": [
+  26,
+  47
+ ],
+ "hero_daoshi_f_sit": [
+  31,
+  44
+ ],
+ "hero_daoshi_sit": [
+  25,
+  45
+ ],
+ "hero_langzhong": [
+  24,
+  48
+ ],
+ "hero_langzhong_f": [
+  24,
+  45
+ ],
+ "hero_langzhong_f_sit": [
+  30,
+  42
+ ],
+ "hero_langzhong_sit": [
+  27,
+  44
+ ],
+ "hero_lieren": [
+  32,
+  49
+ ],
+ "hero_lieren_f": [
+  28,
+  47
+ ],
+ "hero_lieren_f_sit": [
+  34,
+  44
+ ],
+ "hero_lieren_sit": [
+  39,
+  46
+ ],
+ "hero_youxia": [
+  25,
+  48
+ ],
+ "hero_youxia_f": [
+  25,
+  48
+ ],
+ "hero_youxia_f_sit": [
+  30,
+  44
+ ],
+ "hero_youxia_sit": [
+  28,
+  45
+ ],
+ "hua_rong": [
+  25,
+  48
+ ],
+ "huyan_zhuo": [
+  31,
+  49
+ ],
+ "jiang_men_shen": [
+  42,
+  55
+ ],
+ "jiu_bao": [
+  23,
+  50
+ ],
+ "lei_heng": [
+  26,
+  51
+ ],
+ "lei_tai_jiao_tou": [
+  23,
+  49
+ ],
+ "li_kui": [
+  25,
+  46
+ ],
+ "li_si": [
+  19,
+  43
+ ],
+ "li_zhong": [
+  24,
+  52
+ ],
+ "lian_gun_zhuang_ke": [
+  23,
+  49
+ ],
+ "lie_hu": [
+  37,
+  52
+ ],
+ "lin_chong": [
+  30,
+  50
+ ],
+ "lin_zhong_qiang_ren": [
+  23,
+  44
+ ],
+ "ling_zhen": [
+  32,
+  48
+ ],
+ "lu_qian": [
+  22,
+  51
+ ],
+ "lu_zhishen": [
+  28,
+  50
+ ],
+ "ma_zei": [
+  25,
+  46
+ ],
+ "mai_hua": [
+  24,
+  48
+ ],
+ "meng_tong": [
+  17,
+  38
+ ],
+ "miao_zhu": [
+  22,
+  49
+ ],
+ "old_monk": [
+  20,
+  37
+ ],
+ "qiao_fu": [
+  33,
+  47
+ ],
+ "qin_bing": [
+  26,
+  56
+ ],
+ "qin_ming": [
+  34,
+  50
+ ],
+ "qiu_xiaoyi": [
+  24,
+  52
+ ],
+ "shan_zei_tou_mu": [
+  31,
+  45
+ ],
+ "shi_en": [
+  26,
+  52
+ ],
+ "shi_jin": [
+  34,
+  46
+ ],
+ "shi_qian": [
+  19,
+  44
+ ],
+ "shou_zhai_lou_luo": [
+  32,
+  54
+ ],
+ "shui_kou": [
+  23,
+  49
+ ],
+ "shuo_shu": [
+  27,
+  48
+ ],
+ "song_wan": [
+  27,
+  47
+ ],
+ "sun_erniang": [
+  20,
+  45
+ ],
+ "tai_wei_jia_ding": [
+  26,
+  46
+ ],
+ "tian_jiang": [
+  31,
+  52
+ ],
+ "tie_jiang": [
+  24,
+  50
+ ],
+ "wang_dingliu": [
+  18,
+  40
+ ],
+ "wang_lun": [
+  23,
+  50
+ ],
+ "wang_si": [
+  24,
+  48
+ ],
+ "wu_song": [
+  33,
+  46
+ ],
+ "wu_yong": [
+  21,
+  45
+ ],
+ "wutai_seng": [
+  31,
+  48
+ ],
+ "xi_men_qing": [
+  23,
+  51
+ ],
+ "xiao_fan": [
+  36,
+  44
+ ],
+ "xue_ba": [
+  24,
+  52
+ ],
+ "xun_jie_ya_yi": [
+  27,
+  50
+ ],
+ "yan_po": [
+  19,
+  38
+ ],
+ "yang_zhi": [
+  24,
+  52
+ ],
+ "ye_lang": [
+  38,
+  34
+ ],
+ "ye_zhu": [
+  34,
+  32
+ ],
+ "ye_zhu_wang": [
+  42,
+  41
+ ],
+ "yin_bing": [
+  29,
+  52
+ ],
+ "yu_baosi": [
+  26,
+  58
+ ],
+ "yu_fu": [
+  29,
+  48
+ ],
+ "zhang_du_jian": [
+  28,
+  50
+ ],
+ "zhang_qing": [
+  25,
+  50
+ ],
+ "zhang_san": [
+  21,
+  42
+ ],
+ "zhu_gui": [
+  23,
+  45
+ ],
+ "zhu_tong": [
+  30,
+  54
+ ],
+ "zhu_wu": [
+  28,
+  49
+ ]
+}
