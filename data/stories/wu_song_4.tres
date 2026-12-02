@@ -7,7 +7,7 @@
 script = ExtResource("2_qdou5")
 id = &"wu_song_4"
 hero = &"wu_song"
-order = 4
+order = 5
 title = "血溅鸳鸯楼"
 location = &"kuaihuolin"
 scene = "kuaihuolin"

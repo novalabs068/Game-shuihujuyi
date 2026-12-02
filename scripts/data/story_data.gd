@@ -6,7 +6,8 @@ extends Resource
 
 @export var id: StringName
 @export var hero: StringName
-## 第几段（从 1 开始），前一段打完才解锁这一段
+## 第几段（从 1 开始），前一段打完才解锁这一段。
+## id 是存档标记，补段后不改：例 wu_song_2 是「斗杀西门庆」，排第 3 段
 @export var order := 1
 @export var title: String
 @export var location: StringName
@@ -44,11 +45,21 @@ func missing_heroes(owns: Callable) -> Array[StringName]:
 
 
 ## 前面的段都打完了（合传不算在内）。done：StoryData → 打完没有。
+## 后来补进中间的段（例：武松「兄弟相逢」），旧存档可能已经看过它后面的段：
+## 某段没看，但这位好汉排在它后面的段已经看过了，就当它不挡路，可以回头补看。
 func reached(all: Array[StoryData], done: Callable) -> bool:
 	for s in all:
-		if s.hero == hero and s.order < order and not s.is_joint() and not done.call(s):
+		if s.hero == hero and s.order < order and not s.is_joint() and not done.call(s) and not _passed(s, all, done):
 			return false
 	return true
+
+
+## 这位好汉排在 s 后面的段（合传不算）已经看过了一段。
+static func _passed(s: StoryData, all: Array[StoryData], done: Callable) -> bool:
+	for later in all:
+		if later.hero == s.hero and later.order > s.order and not later.is_joint() and done.call(later):
+			return true
+	return false
 
 
 func flag() -> String:

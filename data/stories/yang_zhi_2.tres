@@ -6,12 +6,12 @@
 script = ExtResource("1_vpvah")
 id = &"yang_zhi_2"
 hero = &"yang_zhi"
-order = 2
+order = 3
 title = "汴京卖刀"
 location = &"dongjing"
 scene = "dongjing_street"
 cell = Vector2i(58, 39)
-recommended_level = 38
+recommended_level = 20
 script_path = "res://data/stories/yang_zhi/2_mai_dao.txt"
 tokens = 3
 silver = 50

@@ -6,7 +6,7 @@
 script = ExtResource("1_e3bcg")
 id = &"wu_song_2"
 hero = &"wu_song"
-order = 2
+order = 3
 title = "斗杀西门庆"
 location = &"yanggu"
 scene = "yanggu"

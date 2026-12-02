@@ -69,6 +69,7 @@ func _initialize() -> void:
 		"test_gacha",
 		"test_flee",
 		"test_joint_story",
+		"test_story_inserted",
 		"test_unlocks",
 		"test_starter_pick",
 		"test_quick_win",
@@ -2372,7 +2373,7 @@ func test_story_data() -> bool:
 	check_eq(StoryScript.background_before(bg_ops, 0), "", "no background before the first op")
 	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
 	var stories: Array = GameDB.load_dir("res://data/stories/")
-	check_eq(stories.size(), 24, "林冲、武松、杨志、鲁智深、吴用、史进列传各 4 段")
+	check_eq(stories.size(), 26, "林冲、鲁智深、吴用、史进列传各 4 段，武松、杨志各 5 段")
 	var map: WorldMapData = load("res://data/maps/ch1.tres")
 	for res in stories:
 		var story: StoryData = res
@@ -2400,8 +2401,8 @@ func test_story_data() -> bool:
 						check(StoryScript.find_label(ops, option["label"]) >= 0, "%s: label %s exists" % [story.title, option["label"]])
 				"goto":
 					check(StoryScript.find_label(ops, op["label"]) >= 0, "%s: goto %s exists" % [story.title, op["label"]])
-		# 这几段只有剧情：原著里回少华山、说三阮、智取生辰纲都没有仗
-		check_eq(battles, 0 if story.id in [&"shi_jin_4", &"wu_yong_1", &"wu_yong_2", &"yang_zhi_3"] else 1, "%s battles" % story.title)
+		# 这几段只有剧情：原著里回少华山、说三阮、智取生辰纲、兄弟相逢、殿帅府求官都没有仗
+		check_eq(battles, 0 if story.id in [&"shi_jin_4", &"wu_yong_1", &"wu_yong_2", &"yang_zhi_3", &"wu_song_xiang_feng", &"yang_zhi_qiu_guan"] else 1, "%s battles" % story.title)
 	return true
 
 
@@ -2588,6 +2589,39 @@ func test_unlocks() -> bool:
 	check_eq(Unlocks.announce(1), "新开：装备、升星、甲马", "初露锋芒")
 	return true
 
+
+## 后来补进中间的段：新档照顺序走；旧档已经看过后面的段，补的这段不挡路，可以回头补看。
+func test_story_inserted() -> bool:
+	var list: Array[StoryData] = []
+	for i in 4:
+		var s := StoryData.new()
+		s.id = StringName("wu_song_%d" % (i + 1))
+		s.hero = &"wu_song"
+		s.order = i + 1
+		list.append(s)
+	var finished := [list[0]]
+	var done := func(s: StoryData) -> bool: return s in finished
+	check(list[1].reached(list, done), "第一段看完，补的第二段能看")
+	check(not list[2].reached(list, done), "新档没看补的第二段，第三段不开")
+	finished.append(list[2])
+	check(list[1].reached(list, done), "旧档看过第三段，补的第二段照样能补看")
+	check(list[3].reached(list, done), "旧档看过第三段，没看补的第二段也不挡第四段")
+	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
+	for hero in [&"wu_song", &"yang_zhi"]:
+		var orders: Array[int] = []
+		var last_level := 0
+		var mine: Array = GameDB.load_dir("res://data/stories/").filter(func(r: Resource) -> bool: return (r as StoryData).hero == hero)
+		mine.sort_custom(func(a: StoryData, b: StoryData) -> bool: return a.order < b.order)
+		for st: StoryData in mine:
+			orders.append(st.order)
+			check(st.recommended_level >= last_level, "%s 推荐等级不倒退" % st.title)
+			last_level = st.recommended_level
+		check_eq(orders, [1, 2, 3, 4, 5] as Array[int], "%s 列传五段顺序不重不漏" % hero)
+	var xiang_feng: StoryData = load("res://data/stories/wu_song_xiang_feng.tres")
+	check(xiang_feng.order == 2 and xiang_feng.location == &"yanggu", "兄弟相逢排第二段，在阳谷")
+	var mai_dao: StoryData = load("res://data/stories/yang_zhi_2.tres")
+	check(mai_dao.order == 3 and mai_dao.recommended_level == 20, "汴京卖刀挪到第三段、20 级")
+	return true
 
 ## 合传：要同时有两位好汉；没看也不挡后面的段。
 func test_joint_story() -> bool:
