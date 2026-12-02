@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="2_event"]
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_choice")
+label = "说要上山入伙"
+result_text = "店主取出一张鹊画弓，朝对岸芦苇里射了一枝响箭，不多时摇出一只船来。山上的王头领见你来历不明，只叫人送了二十两盘缠，好言打发你下山。"
+silver = 20
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_choice")
+label = "只吃酒"
+result_text = "店主不再多问。你吃了几碗酒，望着烟波浩渺的水泊出了一会儿神。"
+experience = 100
+
+[resource]
+script = ExtResource("2_event")
+id = &"hu_bian_jiu_dian"
+title = "湖边酒店"
+text = "梁山泊边一家酒店，店主是个瘦长汉子，打量你好一阵才问：「客人要渡水么？」"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_c0"), SubResource("Resource_c1")])
+once = true

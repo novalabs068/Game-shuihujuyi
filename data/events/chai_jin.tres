@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="2_event"]
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_choice")
+label = "去庄上做客"
+result_text = "柴进亲自出来相迎，酒肉款待了一夜，临行又送了四十两盘缠和一枚聚义令：「江湖上用得着。」"
+tokens = 1
+silver = 40
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_choice")
+label = "谢过不去"
+result_text = "庄客也不勉强，说大官人的门，随时为好汉开着。"
+
+[resource]
+script = ExtResource("2_event")
+id = &"chai_jin"
+title = "柴大官人的庄客"
+text = "路口一个庄客迎上来，说他家柴大官人专一招接天下往来的好汉，今日打猎回来，听说有客路过，请到庄上歇一歇。"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_c0"), SubResource("Resource_c1")])
+once = true

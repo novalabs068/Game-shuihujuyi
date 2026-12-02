@@ -45,6 +45,7 @@ func _initialize() -> void:
 		"test_guard_halves_damage",
 		"test_events_carry_hp",
 		"test_battle_stats",
+		"test_battle_report",
 		"test_faster_unit_acts_first",
 		"test_taunt_forces_target",
 		"test_stun_skips_turn",
@@ -68,6 +69,7 @@ func _initialize() -> void:
 		"test_gacha",
 		"test_flee",
 		"test_joint_story",
+		"test_story_inserted",
 		"test_unlocks",
 		"test_starter_pick",
 		"test_quick_win",
@@ -1193,6 +1195,41 @@ func test_events_carry_hp() -> bool:
 	return true
 
 
+## 战报：打完一仗记下我方每人的数、对手、结果；所得拆开记；只留最近 KEEP 份；存档能原样读回。
+func test_battle_report() -> bool:
+	var m := battle([unit_data(&"a", [500, 100, 0, 100])], [unit_data(&"e", [150, 1, 0, 1]), unit_data(&"e", [150, 1, 0, 1])])
+	var a := by_id(m, &"a")
+	for e in m.units:
+		while e.side == BattleUnit.Side.ENEMY and e.is_alive() and m.result == BattleModel.Result.ONGOING:
+			advance_to(m, &"a")
+			m.act(BattleModel.Action.ATTACK, e)
+	check_eq(m.result, BattleModel.Result.WIN, "the test battle is won")
+	var r := BattleReport.build(m, "遇敌", "郓城", BattleReport.WIN, 1764650000)
+	check_eq(r["team"].size(), 1, "one row per player unit")
+	check_eq(r["team"][0]["dealt"], m.stats.total(a, "dealt"), "dealt copied from the stats")
+	check_eq(r["team"][0]["kills"], 2, "both kills counted")
+	check_eq(r["foes"].size(), 2, "both foes listed")
+	check(String(r["title"]).contains("×2"), "untitled stage is named after its foes: %s" % r["title"])
+	check_eq(BattleReport.top_dealer(r), String(a.display_name()), "top dealer")
+	check(r["stars"] >= 1, "a win has at least one star")
+	BattleReport.add_gain(r, "聚义令 +3　银两 +20")
+	BattleReport.add_gain(r, "")
+	check_eq(r["gains"], ["聚义令 +3", "银两 +20"], "gain text split into items, empty skipped")
+	# 存档走 JSON：读回来一样能用
+	var back: Dictionary = JSON.parse_string(JSON.stringify(r))
+	check_eq(int(back["team"][0]["kills"]), 2, "survives JSON")
+	check_eq(BattleReport.top_dealer(back), BattleReport.top_dealer(r), "top dealer after JSON")
+	var reports: Array = []
+	for i in BattleReport.KEEP + 5:
+		BattleReport.push(reports, {"result": BattleReport.FLEE if i == 0 else BattleReport.WIN, "time": i})
+	check_eq(reports.size(), BattleReport.KEEP, "only the newest KEEP reports kept")
+	check_eq(reports[0]["time"], BattleReport.KEEP + 4, "newest first")
+	check_eq(BattleReport.tally(reports)[BattleReport.FLEE], 0, "the oldest one was dropped")
+	check_eq(BattleReport.foe_text([{"name": "喽啰"}, {"name": "王英", "boss": true}, {"name": "喽啰"}]), "王英、喽啰 ×2", "boss first, same names merged")
+	check_eq(BattleReport.time_text(0), "", "no time, no text")
+	return true
+
+
 func test_battle_stats() -> bool:
 	var m := battle([unit_data(&"a", [500, 100, 0, 100])], [unit_data(&"e", [150, 1, 0, 1])])
 	var a := by_id(m, &"a")
@@ -2156,7 +2193,7 @@ func test_bounties_and_events_data() -> bool:
 		check(not b.stage.enemies.is_empty() and b.stage.enemy_level > 0, "bounty %s has a fight" % b.id)
 		check(b.tokens() == BountyData.GRADE_TOKENS[b.grade], "bounty %s pays by grade" % b.id)
 	var events: Array[Resource] = GameDB.load_dir("res://data/events/")
-	check_eq(events.size(), 6, "six roadside events")
+	check_eq(events.size(), 22, "22 条野外路，一路一件奇遇")
 	for res in events:
 		var e := res as EventData
 		check(e.choices.size() >= 2, "event %s offers a real choice" % e.id)
@@ -2166,13 +2203,23 @@ func test_bounties_and_events_data() -> bool:
 	var li_si: NpcData = scene.npcs.filter(func(n: NpcData) -> bool: return n.id == &"li_si")[0]
 	check(li_si.event != null and li_si.event.choices.size() == 3, "garden quest has three choices")
 	check(li_si.event.choices.all(func(c: EventChoice) -> bool: return c.flag == "garden_done"), "every garden choice finishes the quest")
-	# 郓城、东溪、石碣、华州、史家村、少华山各有一件事，事件 id 不重样（做过的标记按 id 记）
+	# 场景和野外路上挂的事件 id 不重样：做过的标记按 id 记，同一件挂两处，第二处永远碰不到
 	var seen: Array[StringName] = []
+	var roads_with_event := 0
 	for res in GameDB.load_dir("res://data/scenes/"):
-		for npc in (res as SceneData).npcs:
-			if npc.event != null and not (res as SceneData).id.begins_with("road_"):
-				check(not npc.event.id in seen, "scene event %s is listed once" % npc.event.id)
-				seen.append(npc.event.id)
+		var sd := res as SceneData
+		for npc in sd.npcs:
+			if npc.event == null:
+				continue
+			check(not npc.event.id in seen, "scene event %s is listed once" % npc.event.id)
+			seen.append(npc.event.id)
+			if sd.id.begins_with("road_"):
+				roads_with_event += 1
+			if npc.event.choices.any(func(c: EventChoice) -> bool: return c.battle_from_region):
+				check(map.location(sd.region) != null, "event %s fights in a real region" % npc.event.id)
+	check_eq(roads_with_event, 22, "每条野外路都有一件奇遇")
+	for res in events:
+		check((res as EventData).id in seen, "roadside event %s is placed on a road" % (res as EventData).id)
 	for id: StringName in [&"yan_po_guan", &"shi_ta_tuo", &"jin_se_li_yu", &"hua_zhou_pan_cha", &"da_mai_chang", &"ku_rou_ji"]:
 		check(id in seen, "event %s is placed in a scene" % id)
 	return true
@@ -2326,7 +2373,7 @@ func test_story_data() -> bool:
 	check_eq(StoryScript.background_before(bg_ops, 0), "", "no background before the first op")
 	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
 	var stories: Array = GameDB.load_dir("res://data/stories/")
-	check_eq(stories.size(), 24, "林冲、武松、杨志、鲁智深、吴用、史进列传各 4 段")
+	check_eq(stories.size(), 26, "林冲、鲁智深、吴用、史进列传各 4 段，武松、杨志各 5 段")
 	var map: WorldMapData = load("res://data/maps/ch1.tres")
 	for res in stories:
 		var story: StoryData = res
@@ -2354,8 +2401,8 @@ func test_story_data() -> bool:
 						check(StoryScript.find_label(ops, option["label"]) >= 0, "%s: label %s exists" % [story.title, option["label"]])
 				"goto":
 					check(StoryScript.find_label(ops, op["label"]) >= 0, "%s: goto %s exists" % [story.title, op["label"]])
-		# 这几段只有剧情：原著里回少华山、说三阮、智取生辰纲都没有仗
-		check_eq(battles, 0 if story.id in [&"shi_jin_4", &"wu_yong_1", &"wu_yong_2", &"yang_zhi_3"] else 1, "%s battles" % story.title)
+		# 这几段只有剧情：原著里回少华山、说三阮、智取生辰纲、兄弟相逢、殿帅府求官都没有仗
+		check_eq(battles, 0 if story.id in [&"shi_jin_4", &"wu_yong_1", &"wu_yong_2", &"yang_zhi_3", &"wu_song_xiang_feng", &"yang_zhi_qiu_guan"] else 1, "%s battles" % story.title)
 	return true
 
 
@@ -2542,6 +2589,39 @@ func test_unlocks() -> bool:
 	check_eq(Unlocks.announce(1), "新开：装备、升星、甲马", "初露锋芒")
 	return true
 
+
+## 后来补进中间的段：新档照顺序走；旧档已经看过后面的段，补的这段不挡路，可以回头补看。
+func test_story_inserted() -> bool:
+	var list: Array[StoryData] = []
+	for i in 4:
+		var s := StoryData.new()
+		s.id = StringName("wu_song_%d" % (i + 1))
+		s.hero = &"wu_song"
+		s.order = i + 1
+		list.append(s)
+	var finished := [list[0]]
+	var done := func(s: StoryData) -> bool: return s in finished
+	check(list[1].reached(list, done), "第一段看完，补的第二段能看")
+	check(not list[2].reached(list, done), "新档没看补的第二段，第三段不开")
+	finished.append(list[2])
+	check(list[1].reached(list, done), "旧档看过第三段，补的第二段照样能补看")
+	check(list[3].reached(list, done), "旧档看过第三段，没看补的第二段也不挡第四段")
+	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
+	for hero in [&"wu_song", &"yang_zhi"]:
+		var orders: Array[int] = []
+		var last_level := 0
+		var mine: Array = GameDB.load_dir("res://data/stories/").filter(func(r: Resource) -> bool: return (r as StoryData).hero == hero)
+		mine.sort_custom(func(a: StoryData, b: StoryData) -> bool: return a.order < b.order)
+		for st: StoryData in mine:
+			orders.append(st.order)
+			check(st.recommended_level >= last_level, "%s 推荐等级不倒退" % st.title)
+			last_level = st.recommended_level
+		check_eq(orders, [1, 2, 3, 4, 5] as Array[int], "%s 列传五段顺序不重不漏" % hero)
+	var xiang_feng: StoryData = load("res://data/stories/wu_song_xiang_feng.tres")
+	check(xiang_feng.order == 2 and xiang_feng.location == &"yanggu", "兄弟相逢排第二段，在阳谷")
+	var mai_dao: StoryData = load("res://data/stories/yang_zhi_2.tres")
+	check(mai_dao.order == 3 and mai_dao.recommended_level == 20, "汴京卖刀挪到第三段、20 级")
+	return true
 
 ## 合传：要同时有两位好汉；没看也不挡后面的段。
 func test_joint_story() -> bool:

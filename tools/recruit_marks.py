@@ -7,7 +7,7 @@
 - Zen Antique（宋体字形，像刻出来的）
 - Ma Shan Zheng（毛笔楷书，只有简体）
 输出到 art/ui/：
-- juyi_token_old.png 做旧的聚义令（底图是 art/ui/juyi_token.png）：铜边氧化出铜绿、高处磨亮，乌木牌面有划痕、裂纹、污渍，「聚義」刻进木里、描金剥落
+- juyi_token_old.png 做旧的聚义令（底图是 art/source/ui/juyi_token.png，不进安装包）：铜边氧化出铜绿、高处磨亮，乌木牌面有划痕、裂纹、污渍，「聚義」刻进木里、描金剥落
 - card_back.png 卡背（440×660，游戏里缩到 220×330）
 - role_<n>.png 五个职业徽章（n 是 UnitData.Role 的序号：战、刺、射、道、医）
 --preview 时不写 art/ui，而是把几种候选拼成对比图放到给定目录（当初给用户挑的几版）。
@@ -23,6 +23,8 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "art" / "ui"
+## 聚义令底图（干净的乌木铜边牌）：只给这个脚本做旧用，放在 art/source 不进安装包
+SOURCE_TOKEN = ROOT / "art" / "source" / "ui" / "juyi_token.png"
 FONTS = ROOT / "tools" / "fonts_src"
 SYUKU = FONTS / "YujiSyuku-Regular.ttf"
 BOKU = FONTS / "YujiBoku-Regular.ttf"
@@ -79,13 +81,13 @@ def to_img(rgb: np.ndarray, alpha: np.ndarray) -> Image.Image:
 
 # ---------- 聚义令 ----------
 
-## 牌面空白区（见 art/ui/juyi_token.png）
+## 牌面空白区（见 art/source/ui/juyi_token.png）
 FACE = (30, 67, 138, 326)
 
 
 def aged_token(seed: int = 3) -> np.ndarray:
     """把原来的聚义令做旧，返回 RGBA float 数组。"""
-    src = np.asarray(Image.open(OUT / "juyi_token.png").convert("RGBA"), np.float32)
+    src = np.asarray(Image.open(SOURCE_TOKEN).convert("RGBA"), np.float32)
     rgb, a = src[..., :3].copy(), src[..., 3] / 255.0
     h, w = a.shape
     rng = np.random.default_rng(seed)
@@ -483,7 +485,7 @@ def label(img: Image.Image, text: str, xy, size=22, fill=(240, 228, 200)) -> Non
 def preview(out_dir: Path) -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     base = aged_token()
-    orig = Image.open(OUT / "juyi_token.png").convert("RGBA")
+    orig = Image.open(SOURCE_TOKEN).convert("RGBA")
     # 原来的：游戏里用思源黑体金字描边，这里近似画一下
     old = orig.copy()
     od = ImageDraw.Draw(old)

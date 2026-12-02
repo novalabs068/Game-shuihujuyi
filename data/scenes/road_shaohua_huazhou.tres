@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://art/props/chest_open.png" id="2_3c4gm"]
 [ext_resource type="Script" path="res://scripts/data/chest_data.gd" id="3_of46r"]
 [ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="4_hwjr8"]
-[ext_resource type="Resource" path="res://data/events/mai_yi.tres" id="5_om76r"]
+[ext_resource type="Resource" path="res://data/events/jie_liang.tres" id="5_om76r"]
 [ext_resource type="Texture2D" path="res://art/characters/shou_zhai_lou_luo.png" id="6_s0egp"]
 [ext_resource type="Texture2D" path="res://art/props/fence.png" id="7_qjvyo"]
 [ext_resource type="Texture2D" path="res://art/props/song_shu.png" id="8_x38nx"]
@@ -37,10 +37,10 @@ medicine_count = 2
 [sub_resource type="Resource" id="Resource_6qw86"]
 script = ExtResource("4_hwjr8")
 id = &"traveller"
-display_name = "过路人"
+display_name = "喽啰"
 sprite = ExtResource("6_s0egp")
 cell = Vector2i(52, 19)
-lines = PackedStringArray("过路人：这位好汉，留步！")
+lines = PackedStringArray("喽啰：站住！少华山借粮！")
 event = ExtResource("5_om76r")
 
 [resource]

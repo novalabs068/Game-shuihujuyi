@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="2_event"]
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_choice")
+label = "买碗二陈汤"
+cost_silver = 5
+result_text = "汤是热的，一碗下肚，走了半日的乏气都散了。"
+experience = 100
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_choice")
+label = "帮他挑一程"
+result_text = "王公一路说着宋押司的好处。到了岔路口，他从担子底下摸出一枚聚义令：「是早年一位好汉留下的，老汉用不着，送你吧。」"
+tokens = 1
+
+[resource]
+script = ExtResource("2_event")
+id = &"wang_gong"
+title = "卖汤药的王公"
+text = "一个挑汤药担子的老汉坐在路边歇脚，说郓城县宋押司仗义疏财，人称及时雨，前些日子还许了他一口棺材钱。"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_c0"), SubResource("Resource_c1")])
+once = true
