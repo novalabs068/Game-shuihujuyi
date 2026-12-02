@@ -13,6 +13,7 @@ func _initialize() -> void:
 	for t: String in [
 		"test_data_loads",
 		"test_font_covers_text",
+		"test_name_pool",
 		"test_volumes",
 		"test_guide_track",
 		"test_city_jobs",
@@ -348,6 +349,33 @@ func test_font_covers_text() -> bool:
 				if ch.unicode_at(0) > 0x2000 and not have.has(ch):
 					missing[ch] = f
 	check(missing.is_empty(), "font has every character used in the game; missing: %s（重新生成字体，见 art/fonts/README.md）" % ", ".join(missing.keys().map(func(c: String) -> String: return "%s(%s)" % [c, missing[c]])))
+	return true
+
+
+## 随机古典名字：男女分开、不撞好汉和黑名单、不和上一个重复、长度不超过起名框
+func test_name_pool() -> bool:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var db: GDScript = load("res://scripts/autoload/game_db.gd")
+	var heroes: Array = db.load_dir("res://data/heroes/").map(func(u: UnitData) -> String: return u.display_name)
+	check(heroes.size() > 0, "好汉名单读到了")
+	var seen := {}
+	for i in 500:
+		var female := i % 2 == 1
+		var n := NamePool.random_name(female, rng, heroes, "")
+		seen[n] = true
+		check(n.length() >= 2 and n.length() <= 6, "名字不超过起名框的 6 个字：%s" % n)
+		check(not heroes.has(n) and not NamePool.BLOCKED.has(n), "不撞好汉和名人：%s" % n)
+		var given := n.substr(2) if NamePool.COMPOUND_SURNAMES.has(n.substr(0, 2)) else n.substr(1)
+		check((NamePool.FEMALE_GIVEN if female else NamePool.MALE_GIVEN).has(given), "男女名分开：%s" % n)
+	check(seen.size() > 200, "抽 500 次名字够多样：%d 种" % seen.size())
+	var a := NamePool.random_name(false, rng)
+	for i in 30:
+		check(NamePool.random_name(false, rng, [], a) != a, "「换」不会换出同一个")
+	# 好汉名单里的「林冲」之类：林 + 冲 本来就拼不出，但传进去的名字一定避开
+	var only := NamePool.random_name(true, rng)
+	for i in 30:
+		check(NamePool.random_name(true, rng, [only]) != only, "传进去要避开的名字抽不到")
 	return true
 
 
