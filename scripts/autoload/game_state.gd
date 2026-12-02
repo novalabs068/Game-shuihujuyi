@@ -1013,10 +1013,10 @@ func equipped(holder: StringName, slot: EquipData.Slot) -> Dictionary:
 	return {}
 
 
-## 给 holder 穿上这件：同一栏位原来那件卸下；这件原来在别人身上就从那人身上拿过来。
+## 给 holder（好汉或统领）穿上这件：同一栏位原来那件卸下；这件原来在别人身上就从那人身上拿过来。
 func equip(holder: StringName, uid: int) -> void:
 	var it := item(uid)
-	if it.is_empty() or (holder == PROTAGONIST_ID and item_data(it).slot != EquipData.Slot.MOUNT):
+	if it.is_empty():
 		return
 	var old := equipped(holder, item_data(it).slot)
 	if not old.is_empty():

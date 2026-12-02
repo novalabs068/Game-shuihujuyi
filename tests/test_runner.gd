@@ -73,6 +73,7 @@ func _initialize() -> void:
 		"test_opening",
 		"test_stars",
 		"test_equipment",
+		"test_protagonist_can_equip",
 		"test_story_script_parse",
 		"test_story_data",
 		"test_martial_data",
@@ -2194,6 +2195,17 @@ func test_equipment() -> bool:
 	check_eq(geared.gear_effects.size(), 2, "effects are merged without duplicates")
 	check(h.gear_effects.is_empty(), "original data untouched")
 	check(Equipment.apply(h, [] as Array[EquipData]) == h, "no gear returns the original")
+	return true
+
+
+## 统领和好汉一样四个栏位都能穿（0.3.32 里统领只穿得上坐骑）。GameState 牵着别的 autoload、会写真存档，这里只能读源码查。
+func test_protagonist_can_equip() -> bool:
+	var src := FileAccess.get_file_as_string("res://scripts/autoload/game_state.gd")
+	var from := src.find("func equip(")
+	check(from >= 0, "找得到 equip")
+	var body := src.substr(from, src.find("\nfunc ", from) - from)
+	check(not "PROTAGONIST_ID" in body, "穿装备不单独拦统领")
+	check(not "Slot.MOUNT" in body, "穿装备不限只能是坐骑")
 	return true
 
 
