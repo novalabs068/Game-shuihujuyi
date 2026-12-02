@@ -5,12 +5,9 @@ extends Control
 signal new_game_requested
 signal continue_requested
 
-## 开始画面背景：梁山泊水墨，崖上一面空白的杏黄旗（见 art/prompts/title_bg.txt）
+## 开始画面背景：梁山泊水墨，崖上杏黄旗（见 art/prompts/title_bg.txt）。
+## 旗面「替天行道」已经画进图里（tools/title_flag.py，底图 art/source/ui/title_bg.jpg），跟着背景缩放裁切，不会对不上
 const BG_TEXTURE := "res://art/ui/title_bg.jpg"
-## 旗面上写「替天行道」：按背景原图像素，右一行「替天」、左一行「行道」的中线横坐标，字顶、字号
-const FLAG_COLUMNS := [["替天", 1213.0], ["行道", 1167.0]]
-const FLAG_TEXT_TOP := 138.0
-const FLAG_TEXT_SIZE := 42.0
 
 
 func _ready() -> void:
@@ -20,28 +17,6 @@ func _ready() -> void:
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-
-	# 旗面上的「替天行道」：画里的旗是空白的，字叠上去，墨色略透，像写在旗上。
-	# 位置按背景算（背景铺满会按屏幕宽窄缩放裁切），换了屏幕比例也落在旗面上。
-	var flag_text: Array[Label] = []
-	for col: Array in FLAG_COLUMNS:
-		var l := UiKit.brush_label(UiKit.vertical_text(col[0]), int(FLAG_TEXT_SIZE), Color(0.1, 0.06, 0.04, 0.85))
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_constant_override("line_spacing", -int(FLAG_TEXT_SIZE * 0.3))
-		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(l)
-		flag_text.append(l)
-	var place_text := func() -> void:
-		var tex_size: Vector2 = bg.texture.get_size()
-		var s := maxf(size.x / tex_size.x, size.y / tex_size.y)
-		var offset := (size - tex_size * s) / 2
-		for i in flag_text.size():
-			var l := flag_text[i]
-			l.add_theme_font_size_override("font_size", int(FLAG_TEXT_SIZE * s))
-			l.size = Vector2(FLAG_TEXT_SIZE * 1.4, FLAG_TEXT_SIZE * 2.6) * s
-			l.position = offset + Vector2(FLAG_COLUMNS[i][1] - FLAG_TEXT_SIZE * 0.7, FLAG_TEXT_TOP) * s
-	resized.connect(place_text)
-	place_text.call()
 
 	# 竖排大标题，旁边一行小字和一方「聚义」印
 	var title := UiKit.brush_label(UiKit.vertical_text("水浒聚义"), 118, UiKit.INK)
