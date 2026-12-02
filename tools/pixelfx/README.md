@@ -1,5 +1,7 @@
 # pixelfx 特效
 
+> 2026-12-02 起，脚步扬土、爆炸、中咒三套不再用 pixelfx，改由 `tools/fx_paint.py` 直接画 2 倍水墨序列帧（格子、帧数、锚点不变）。下面的记录留作旧图来源。
+
 游戏里的像素特效（比如走路扬起的土）用 [pixelfx](https://github.com/patch-gg/pixelfx)（MIT License, Copyright (c) 2026 Patch）的工具画出来，再导出成序列帧图放进 `art/source/fx/`，用 `tools/fx_hd.py` 放大 4 倍出到 `art/fx/`。这里只放我们自己写的特效源码。
 
 重新生成：

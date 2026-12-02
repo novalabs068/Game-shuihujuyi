@@ -25,6 +25,8 @@ OUT = ROOT / "art" / "fx"
 ## 和 HdArt.FX_SCALE 一致（Real-ESRGAN 固定放 4 倍，再缩到这个倍数）
 SCALE = 2
 MODEL = "realesrgan-x4plus-anime"
+## 由 tools/fx_paint.py 画的特效
+PAINTED = {"explosion", "cursed", "step_dust"}
 
 
 def bleed(img: Image.Image) -> Image.Image:
@@ -73,7 +75,8 @@ def main() -> None:
     esr = esrgan_dir()
     if esr is None:
         sys.exit("先设 REALESRGAN 环境变量（realesrgan-ncnn-vulkan 所在目录）")
-    names = sys.argv[1:] or sorted(p.stem for p in SRC.glob("*.png"))
+    # 爆炸、中咒、扬土已改由 tools/fx_paint.py 直接画 2 倍，不再从像素图放大（不写名字时跳过，免得盖掉）
+    names = sys.argv[1:] or sorted(p.stem for p in SRC.glob("*.png") if p.stem not in PAINTED)
     for name in names:
         build(name, esr)
 

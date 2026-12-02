@@ -4177,14 +4177,14 @@
       "path": "art/fx/step_dust.png",
       "status": "prototype",
       "technical": {
-        "dimensions": "32×16 × 13 帧（每行 3 帧）",
+        "dimensions": "32×16 × 13 帧（每行 3 帧，按旧像素算；图是 2 倍）",
         "alpha": true,
-        "filtering": "nearest"
+        "filtering": "linear"
       },
       "source": {
         "kind": "code-generated",
-        "url_or_tool": "pixelfx（MIT, patch-gg/pixelfx）的渲染工具，特效源码 tools/pixelfx/step-dust.js 为本项目自写",
-        "date": "2026-11-19"
+        "url_or_tool": "tools/fx_paint.py（本项目自写，numpy 噪声画水墨序列帧，2 倍出图）",
+        "date": "2026-12-02"
       }
     },
     {
@@ -6567,8 +6567,8 @@
       "status": "prototype",
       "source": {
         "kind": "code-generated",
-        "url_or_tool": "pixelfx（MIT, patch-gg/pixelfx）",
-        "date": "2026-11-19"
+        "url_or_tool": "tools/fx_paint.py（本项目自写，numpy 噪声画水墨序列帧，2 倍出图）",
+        "date": "2026-12-02"
       }
     },
     {
@@ -7133,8 +7133,8 @@
       "status": "prototype",
       "source": {
         "kind": "code-generated",
-        "url_or_tool": "pixelfx（MIT, patch-gg/pixelfx）",
-        "date": "2026-11-20"
+        "url_or_tool": "tools/fx_paint.py（本项目自写，numpy 噪声画水墨序列帧，2 倍出图）",
+        "date": "2026-12-02"
       }
     },
     {
