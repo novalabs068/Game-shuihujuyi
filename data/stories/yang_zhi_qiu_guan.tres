@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_data.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"yang_zhi_qiu_guan"
+hero = &"yang_zhi"
+order = 2
+title = "殿帅府求官"
+location = &"dongjing"
+scene = "dongjing_street"
+cell = Vector2i(46, 33)
+recommended_level = 10
+script_path = "res://data/stories/yang_zhi/1b_qiu_guan.txt"
+tokens = 2
+silver = 40
+souls = 5

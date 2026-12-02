@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="StoryData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/story_data.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"wu_song_xiang_feng"
+hero = &"wu_song"
+order = 2
+title = "兄弟相逢"
+location = &"yanggu"
+scene = "yanggu"
+cell = Vector2i(55, 44)
+recommended_level = 22
+script_path = "res://data/stories/wu_song/1b_xiong_di_xiang_feng.txt"
+tokens = 2
+silver = 40
+souls = 5

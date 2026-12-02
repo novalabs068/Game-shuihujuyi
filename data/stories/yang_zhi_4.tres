@@ -7,7 +7,7 @@
 script = ExtResource("2_7fs48")
 id = &"yang_zhi_4"
 hero = &"yang_zhi"
-order = 4
+order = 5
 title = "夺取二龙山"
 location = &"erlongshan"
 scene = "erlongshan"
