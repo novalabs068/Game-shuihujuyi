@@ -13309,11 +13309,11 @@
     },
     {
       "id": "ui-recruit_hall",
-      "role": "招募画面背景（聚义厅供案、红烛、空白对联）",
+      "role": "招募画面背景（聚义厅供案、红烛，对联「四海英雄同聚义 / 八方豪杰共结盟」）",
       "path": "art/ui/recruit_hall.jpg",
       "status": "prototype",
       "technical": {
-        "dimensions": "1280×720",
+        "dimensions": "2560×1440",
         "alpha": false,
         "filtering": "linear"
       },
@@ -13328,7 +13328,7 @@
         "created_at": "2026-11-27",
         "license": "待确认：Cursor 服务条款对生成图片的商用约定",
         "attribution": "",
-        "prompt_or_source_record": "art/prompts/recruit_hall.txt；原图 art/inbox/recruit_hall.jpg（1280×720）",
+        "prompt_or_source_record": "art/prompts/recruit_hall.txt；原图 art/inbox/recruit_hall.jpg（1280×720），放大后的空白对联底图 art/source/ui/recruit_hall.jpg，对联由 tools/recruit_couplets.py 写上",
         "prompt_file": "art/prompts/recruit_hall.txt"
       }
     },
