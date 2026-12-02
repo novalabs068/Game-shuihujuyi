@@ -13,7 +13,7 @@ const CARD_SIZE := Vector2(190, 272)
 const FIGURE_HEIGHT := 206.0
 const ACTIVE_SHIFT := 30.0
 ## 脚下腰牌：纸色底、墨色字，敌人名字朱红
-const PLATE_WIDTH := 116.0
+const PLATE_WIDTH := 130.0
 const PLATE_PAPER := Color("eee4cd")
 const PLATE_INK := Color("2a2420")
 const PLATE_RED := Color("b0261e")
@@ -43,7 +43,14 @@ const REACH_RATIO := 0.42
 const AWAY_LAYER := 5
 ## 脚底在这个人自己坐标里的位置（立绘底边中点）
 const FEET := Vector2(CARD_SIZE.x / 2, FIGURE_HEIGHT)
+## 飘字：上一行飘出去不到这么久（毫秒）又来一行，就往上错开一行，最多错开几行再从头来
+const POPUP_STACK_MS := 450
+const POPUP_ROW := 56.0
+const POPUP_ROWS := 3
 
+## 飘字错开：上一行飘字的时刻（毫秒）、这是第几行
+var _popup_ms := -100000
+var _popup_row := 0
 var unit: BattleUnit
 var home_position := Vector2.ZERO
 
@@ -142,7 +149,8 @@ func setup(p_unit: BattleUnit) -> void:
 		top.add_child(IdentitySeal.make(unit.data.rarity, 18))
 	# 职业小标：敌我都显示，看一眼就知道谁克谁
 	top.add_child(UiKit.role_tag(unit.data, 12))
-	_name_label = UiKit.label("", 16, _name_color())
+	# 腰牌上的名字、状态、头顶小圆标都用毛笔字（毛笔字看着小一圈，字号放大一点）
+	_name_label = UiKit.brush_label("", 18, _name_color())
 	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_label.clip_text = true
 	top.add_child(_name_label)
@@ -166,7 +174,7 @@ func setup(p_unit: BattleUnit) -> void:
 	_hp_ghost.value = unit.hp
 	_rage_bar = _bar(UiKit.RAGE, 3)
 	v.add_child(_rage_bar)
-	_status_label = UiKit.label("", 12, PLATE_RED)
+	_status_label = UiKit.brush_label("", 15, PLATE_RED)
 	_status_label.clip_text = true
 	v.add_child(_status_label)
 
@@ -176,7 +184,7 @@ func setup(p_unit: BattleUnit) -> void:
 	_bubble.z_index = 6
 	_bubble.custom_minimum_size = Vector2(INTENT_SIZE, INTENT_SIZE)
 	add_child(_bubble)
-	_bubble_label = UiKit.label("", 17, PLATE_PAPER)
+	_bubble_label = UiKit.brush_label("", 21, PLATE_PAPER)
 	_bubble_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_bubble_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_bubble.add_child(_bubble_label)
@@ -597,7 +605,7 @@ func _pause_idle() -> void:
 
 
 ## 在头顶飘一行字，例如伤害数字。暴击的字更大、先放大再落下。
-## 纯文字（闪避、缴械、吼——）用毛笔，带数字的（伤害、「护盾 +30」）用宋体，数字才好认。
+## 都用毛笔字：毛笔字体不收数字，数字自动落到宋体，伤害数字照样好认；带数字的字号小一点（宋体数字显大）。
 ## 字以「克 」开头时（打在弱点上），数字旁边先盖一方朱红的「克」字小印。
 func popup(text: String, color: Color, big := false) -> void:
 	if text.begins_with("克 "):
@@ -606,6 +614,7 @@ func popup(text: String, color: Color, big := false) -> void:
 	var l: Label
 	if _has_digit(text):
 		l = UiKit.label(text, 52 if big else 36, color)
+		l.add_theme_font_override("font", UiKit.brush_font())
 	else:
 		l = UiKit.brush_label(text, 60 if big else 42, color)
 	l.add_theme_constant_override("outline_size", 10)
@@ -614,7 +623,11 @@ func popup(text: String, color: Color, big := false) -> void:
 	get_parent().add_child(l)
 	l.reset_size()
 	l.pivot_offset = l.size / 2
-	l.position = position + Vector2((CARD_SIZE.x - l.size.x) / 2 + randf_range(-16, 16), FIGURE_HEIGHT - _figure.size.y * _depth - 10.0)
+	# 连着挨几下（连击、追击、夹击）：后来的字往上错开一行，不叠在一起
+	var now := Time.get_ticks_msec()
+	_popup_row = (_popup_row + 1) % POPUP_ROWS if now - _popup_ms < POPUP_STACK_MS else 0
+	_popup_ms = now
+	l.position = position + Vector2((CARD_SIZE.x - l.size.x) / 2 + randf_range(-16, 16), FIGURE_HEIGHT - _figure.size.y * _depth - 10.0 - _popup_row * POPUP_ROW)
 	var t := l.create_tween()
 	if big:
 		l.scale = Vector2(1.8, 1.8)

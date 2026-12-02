@@ -66,14 +66,14 @@ const MAGATAMA_STEP := 0.12
 ## 抽卡按钮按下去下沉多久、缩到多小
 const PRESS_TIME := 0.15
 const PRESS_SCALE := 0.93
-## 聚义厅背景（供案、红烛、前排柱上两条空白红对联，见 art/prompts/recruit_hall.txt）
+## 聚义厅背景（供案、红烛，见 art/prompts/recruit_hall.txt）。前排两条红纸上的对联
+## 「四海英雄同聚义 / 八方豪杰共结盟」已经画进图里（tools/recruit_couplets.py，底图 art/source/ui/recruit_hall.jpg）
 const HALL_TEXTURE := "res://art/ui/recruit_hall.jpg"
-## 对联：写在背景画里那两条红纸上（横坐标是红纸的中线，按背景原图 1280×720 的像素算；
-## 屏幕更宽时背景放大裁切，对联和聚义令跟着背景换算位置，见 _place_on_hall）
-const COUPLETS := [["四海英雄同聚义", 143.0], ["八方豪杰共结盟", 1143.0]]
-const COUPLET_TOP := 98.0
-## 没在抽卡时，聚义令立在供案正中
-const IDLE_TOKEN_RECT := Rect2(590, 176, 100, 310)
+## 没在抽卡时，聚义令立在供案正中：按背景图（2560×1440）的像素算，屏幕更宽时背景放大裁切，
+## 聚义令跟着背景换算位置（见 _place_on_hall）
+const IDLE_TOKEN_RECT := Rect2(1180, 352, 200, 620)
+## 聚义令身后的光晕大小，也按背景图像素
+const IDLE_GLOW_SIZE := Vector2(720, 760)
 
 var _rng := RandomNumberGenerator.new()
 var _tokens_label: Label
@@ -95,7 +95,6 @@ var _idle_token: Control
 var _hall: TextureRect
 ## 右下角的招募榜文
 var _board: PanelContainer
-var _couplets: Array[Label] = []
 var _idle_glow: TextureRect
 var _idle_pic: TextureRect
 
@@ -116,13 +115,6 @@ func _ready() -> void:
 	hall.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hall)
 	hall.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for c: Array in COUPLETS:
-		var couplet := UiKit.brush_label(UiKit.vertical_text(c[0]), 40, Color(0.1, 0.06, 0.04, 0.85))
-		couplet.add_theme_constant_override("line_spacing", -12)
-		couplet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		couplet.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		add_child(couplet)
-		_couplets.append(couplet)
 
 	_idle_token = Control.new()
 	_idle_token.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -273,21 +265,15 @@ func _ready() -> void:
 	_refresh()
 
 
-## 对联、供案上的聚义令按背景画换算到屏幕上（背景铺满屏幕时会按宽窄放大裁切）。
+## 供案上的聚义令按背景画换算到屏幕上（背景铺满屏幕时会按宽窄放大裁切）。
 func _place_on_hall() -> void:
 	var t := UiKit.cover_transform(size, _hall.texture.get_size())
 	var s: float = t[0]
 	var offset: Vector2 = t[1]
-	for i in _couplets.size():
-		var l := _couplets[i]
-		l.add_theme_font_size_override("font_size", int(40 * s))
-		l.add_theme_constant_override("line_spacing", -int(12 * s))
-		l.size = Vector2(48, 420) * s
-		l.position = offset + Vector2(COUPLETS[i][1] - 24, COUPLET_TOP) * s
 	_idle_pic.position = offset + IDLE_TOKEN_RECT.position * s
 	_idle_pic.size = IDLE_TOKEN_RECT.size * s
-	_idle_glow.size = Vector2(360, 380) * s
-	_idle_glow.position = offset + (IDLE_TOKEN_RECT.get_center() - Vector2(180, 190)) * s
+	_idle_glow.size = IDLE_GLOW_SIZE * s
+	_idle_glow.position = offset + (IDLE_TOKEN_RECT.get_center() - IDLE_GLOW_SIZE / 2) * s
 
 
 ## 抽卡按钮的按压手感：按下时 0.15 秒沉下去、缩一点、变暗（像按进去），松开时弹回来。

@@ -257,7 +257,8 @@ func _finish_story(story: StoryData) -> void:
 	if learned != "":
 		parts.append("%s传授了%s" % [hero.display_name, learned.trim_prefix("学会")])
 	GameState.save_game()
-	_go_home("　".join(parts))
+	# 一条一行，回到场景后贴成一张字条（NoticeNote）
+	_go_home("\n".join(parts))
 
 
 func _show_heroes() -> void:
@@ -413,7 +414,8 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 			var hurt := _wounded_text()
 			if hurt != "" and not arena:
 				parts.append(hurt)
-			notice = "　".join(parts)
+			# 一条一行，回到场景后贴成一张字条（NoticeNote）
+			notice = "\n".join(parts)
 		else:
 			notice = "" if arena else "败下阵来，全队都受了重伤。先歇歇脚、吃点药再走。"
 		GameState.add_report(report)

@@ -65,6 +65,15 @@ const PAPER := Color("ecdcbc")
 const ENEMY_RED := Color("b0261e")
 const ALLY_BLUE := Color("4a6a9a")
 const ENEMY_THINK_DELAY := 0.2
+## 震屏：强度（像素）每秒衰减多少；隔多久换一次抖动的方向；最大多少（连着震也不会越叠越大）
+const SHAKE_DECAY := 80.0
+const SHAKE_STEP := 0.03
+const SHAKE_MAX := 20.0
+## 绝招切入停留多久：第一次看全，同一场里同一招再放就短一些；点一下屏幕可以提前收掉
+const CUTIN_HOLD := 0.38
+const CUTIN_HOLD_AGAIN := 0.1
+## 普通敌人放技能不切全屏，只在头顶写招名，停这么久
+const MOOK_SKILL_PAUSE := 0.45
 ## 结算：背景压暗到多少；大字（繁体「胜」「败」）中心的高度和边长；后面那笔横刷的大小；「大捷」小印的边长；手卷宽度
 const RESULT_DIM := 0.72
 const RESULT_MARK_Y := 128.0
@@ -165,6 +174,18 @@ var _strikes := 0
 var _show_source: BattleUnit
 ## 绝招给每一下普通出手换的样子（武松的虎影、时迁的快刀……），空着就是平常的
 var _strike_flavor: StringName = &""
+## 界面层（顶栏、底栏、圆钮、头目血条、撤退确认）：震屏、推镜头只动战场，界面层每帧抵消回去，不跟着晃
+var _hud: Control
+## 当前的震屏强度（像素），离下次换方向还有多久
+var _shake := 0.0
+var _shake_tick := 0.0
+## 推拉镜头的补间：新的一次先停掉旧的，免得两个一起改缩放
+var _zoom_tween: Tween
+## 这一场已经切入过的绝招（再放就短一些）
+var _cutins_seen: Dictionary[String, bool] = {}
+## 正在切入：点屏幕提前收掉
+var _in_cutin := false
+var _skip_cutin := false
 
 
 func _ready() -> void:
@@ -209,6 +230,10 @@ func _ready() -> void:
 	if weather != null:
 		weather.z_index = 4
 		add_child(weather)
+	_hud = Control.new()
+	_hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_hud)
+	_hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_top_bar()
 	_build_center()
 	_build_bottom_bar()
@@ -216,7 +241,7 @@ func _ready() -> void:
 		if u.side == BattleUnit.Side.ENEMY and u.data.is_boss and _boss_bar == null:
 			_boss_bar = BossBar.new()
 			_boss_bar.z_index = BAR_LAYER
-			add_child(_boss_bar)
+			_hud.add_child(_boss_bar)
 			_boss_bar.setup(u)
 			_boss_bar.position = Vector2((1280 - _boss_bar.size.x) / 2, 92)
 			_boss_bar.scale = Vector2(0.02, 1)
@@ -267,8 +292,45 @@ func _restack() -> void:
 		_cards[u].z_index = _slot_layer(u)
 
 
+func _enter_tree() -> void:
+	RenderingServer.frame_pre_draw.connect(_pin_hud)
+
+
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	RenderingServer.frame_pre_draw.disconnect(_pin_hud)
+
+
+## 每帧：震屏换方向、衰减。
+func _process(delta: float) -> void:
+	if _shake > 0.0:
+		_shake_tick -= delta
+		if _shake_tick <= 0.0:
+			_shake_tick = SHAKE_STEP
+			position = Vector2(randf_range(-_shake, _shake), randf_range(-_shake, _shake))
+		_shake = maxf(_shake - SHAKE_DECAY * delta, 0.0)
+		if _shake == 0.0:
+			position = Vector2.ZERO
+
+
+## 画之前：界面层抵消战场的位移和缩放。推拉镜头的补间在 _process 之后才走，所以放在这里，不然界面慢一帧跟着晃。
+func _pin_hud() -> void:
+	if _hud == null:
+		return
+	# 画面上一点 = position + pivot + scale * (本地 - pivot)；界面层反过来套一遍，就回到原位
+	_hud.scale = Vector2.ONE / scale
+	_hud.position = pivot_offset - (pivot_offset + position) / scale
+
+
+## 切入时点一下屏幕：提前收掉（不会点到底下的人和格子）。
+func _input(event: InputEvent) -> void:
+	if not _in_cutin:
+		return
+	var click := event as InputEventMouseButton
+	var touch := event as InputEventScreenTouch
+	if (click != null and click.pressed) or (touch != null and touch.pressed):
+		_skip_cutin = true
+		get_viewport().set_input_as_handled()
 
 
 # --- 主循环 ---
@@ -356,7 +418,10 @@ func _play(events: Array[Dictionary]) -> void:
 				_begin_move(e.get("area", SkillData.Area.SINGLE))
 				if unit.data.is_boss and e.get("charged", false):
 					await _boss_ultimate(unit, e.get("cells", []))
-				await _skill_cutin(unit, popup)
+				if unit.side == BattleUnit.Side.ENEMY and not unit.data.is_boss:
+					await _mook_skill(card, popup)
+				else:
+					await _skill_cutin(unit, popup)
 				var skill: SkillData = e.get("skill")
 				if skill != null:
 					var show := SkillShow.new(self, card, _targets_ahead(events, index, unit))
@@ -637,8 +702,7 @@ func _area_fx(unit: BattleUnit) -> void:
 		SkillData.Area.ALL:
 			if _area_hits.size() == 1:
 				var center := Vector2(size.x * (0.72 if unit.side == BattleUnit.Side.ENEMY else 0.28), size.y * 0.55)
-				pivot_offset = center
-				var t := create_tween()
+				var t := _zoom(center)
 				t.tween_property(self, "scale", Vector2(0.94, 0.94), 0.12).set_ease(Tween.EASE_OUT)
 				t.tween_property(self, "scale", Vector2.ONE, 0.35).set_ease(Tween.EASE_IN_OUT)
 				FxSprite.spawn(self, "explosion", center + Vector2(0, 40), 2.2)
@@ -721,8 +785,7 @@ func _finishing_blow(card: UnitCard) -> void:
 	vignette.z_index = 25
 	add_child(vignette)
 	vignette.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	pivot_offset = card.hit_point()
-	var t := create_tween().set_parallel()
+	var t := _zoom(card.hit_point()).set_parallel()
 	t.tween_property(self, "scale", Vector2(1.12, 1.12), 0.25).set_ease(Tween.EASE_OUT)
 	t.tween_property(vignette, "color:a", 0.35, 0.25)
 	Engine.time_scale = 0.3
@@ -730,7 +793,7 @@ func _finishing_blow(card: UnitCard) -> void:
 	if not is_inside_tree():
 		return
 	Engine.time_scale = 2.0 if _fast else 1.0
-	var back := create_tween().set_parallel()
+	var back := _zoom(pivot_offset).set_parallel()
 	back.tween_property(self, "scale", Vector2.ONE, 0.3).set_ease(Tween.EASE_IN_OUT)
 	back.tween_property(vignette, "color:a", 0.0, 0.3)
 	back.chain().tween_callback(vignette.queue_free)
@@ -868,6 +931,10 @@ func _boss_ultimate(boss: BattleUnit, cells: Array) -> void:
 ## 放绝招：画面压暗，版画全身像从出手那一侧滑进来，一笔浓墨刷开，招式名一个字一个字写出来。
 func _skill_cutin(unit: BattleUnit, skill_name: String) -> void:
 	var from_left := unit.side == BattleUnit.Side.PLAYER
+	var key := "%s/%s" % [unit.data.id, skill_name]
+	var hold := CUTIN_HOLD_AGAIN if _cutins_seen.has(key) else CUTIN_HOLD
+	_cutins_seen[key] = true
+	_begin_cutin()
 	Sfx.play(&"skill_drum", -2.0)
 	Sfx.play(&"skill_draw", -1.0)
 	var layer := Control.new()
@@ -904,11 +971,37 @@ func _skill_cutin(unit: BattleUnit, skill_name: String) -> void:
 	t.tween_property(stroke, "scale:x", 1.0, 0.22).set_delay(0.1).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
 	t.tween_property(title, "visible_ratio", 1.0, 0.3).set_delay(0.16)
 	await t.finished
-	await get_tree().create_timer(0.38).timeout
+	await _cutin_hold(hold)
 	var out := create_tween()
 	out.tween_property(layer, "modulate:a", 0.0, 0.14)
 	await out.finished
 	layer.queue_free()
+
+
+## 普通敌人放技能：不切全屏，头顶砸一行朱红招名、脚下一圈墨（不再写顶上横幅，后排的人头顶会和横幅叠在一起）。
+func _mook_skill(card: UnitCard, skill_name: String) -> void:
+	Sfx.play(&"skill_drum", -6.0)
+	InkFx.ring(self, card.feet_point(), 110.0, InkFx.RED)
+	card.pose(-0.1, Vector2(-10, 0), Vector2(0.96, 1.06), 0.15)
+	card.popup(skill_name, CRIT_RED, true)
+	await get_tree().create_timer(MOOK_SKILL_PAUSE).timeout
+	card.settle()
+
+
+## 切入开始：从现在起点屏幕可以提前收掉。
+func _begin_cutin() -> void:
+	_in_cutin = true
+	_skip_cutin = false
+
+
+## 切入停在画面上 seconds 秒，点了屏幕就提前走；走的时候不再接受点击。
+func _cutin_hold(seconds: float) -> void:
+	var left := seconds
+	while left > 0.0 and not _skip_cutin and is_inside_tree():
+		await get_tree().process_frame
+		left -= get_process_delta_time()
+	_in_cutin = false
+	_skip_cutin = false
 
 
 ## 一笔横向的朱红笔触（art/ui/brush_stroke.png 是白的，这里染色），从起笔那头往外刷开：scale.x 从 0 到 1。
@@ -933,6 +1026,7 @@ func _combo_cutin(a: BattleUnit, b: BattleUnit, combo_name: String) -> void:
 		a = BattleUnit.new(GameState.protagonist(), BattleUnit.Side.PLAYER, -1, 1)
 	Sfx.play(&"skill_drum")
 	Sfx.play(&"skill_draw")
+	_begin_cutin()
 	var layer := Control.new()
 	layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	layer.z_index = 30
@@ -971,7 +1065,7 @@ func _combo_cutin(a: BattleUnit, b: BattleUnit, combo_name: String) -> void:
 	t.tween_property(title, "visible_ratio", 1.0, 0.32).set_delay(0.2)
 	await t.finished
 	_shake_screen(14.0)
-	await get_tree().create_timer(0.75).timeout
+	await _cutin_hold(0.75)
 	var out := create_tween()
 	out.tween_property(layer, "modulate:a", 0.0, 0.18)
 	await out.finished
@@ -1046,18 +1140,25 @@ func _ink_splash(at: Vector2, from_left: bool, big: bool) -> void:
 
 ## 暴击：镜头往命中处轻轻推一下再回来。
 func _punch_zoom(at: Vector2) -> void:
-	pivot_offset = at
-	var t := create_tween()
+	var t := _zoom(at)
 	t.tween_property(self, "scale", Vector2(1.04, 1.04), 0.06).set_ease(Tween.EASE_OUT)
 	t.tween_property(self, "scale", Vector2.ONE, 0.22).set_ease(Tween.EASE_IN_OUT)
 
 
+## 开始一段推拉镜头：停掉上一段。画面没缩放时才换缩放中心（缩放着换中心，画面会跳一下）。
+func _zoom(center: Vector2) -> Tween:
+	if _zoom_tween != null and _zoom_tween.is_valid():
+		_zoom_tween.kill()
+	if scale.is_equal_approx(Vector2.ONE):
+		pivot_offset = center
+	_zoom_tween = create_tween()
+	return _zoom_tween
+
+
+## 震一下屏：取现在和新来的大的那个再叠一点，连着震不会忽大忽小，也不会越叠越猛。
 func _shake_screen(strength: float) -> void:
-	var t := create_tween()
-	for i in 6:
-		var k := strength * (1.0 - i / 6.0)
-		t.tween_property(self, "position", Vector2(randf_range(-k, k), randf_range(-k, k)), 0.03)
-	t.tween_property(self, "position", Vector2.ZERO, 0.03)
+	_shake = minf(maxf(_shake, strength) + strength * 0.2, SHAKE_MAX)
+	_shake_tick = 0.0
 
 
 # --- 输入 ---
@@ -1109,7 +1210,7 @@ func _ask_flee() -> void:
 		else:
 			_flee_wanted = true)
 	row.add_child(go)
-	add_child(_flee_panel)
+	_hud.add_child(_flee_panel)
 	await get_tree().process_frame
 	if _flee_panel != null:
 		_flee_panel.position = (size - _flee_panel.size) / 2
@@ -1469,7 +1570,7 @@ func _build_top_bar() -> void:
 	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shade.z_index = BAR_LAYER
-	add_child(shade)
+	_hud.add_child(shade)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	shade.offset_bottom = 96
 
@@ -1479,7 +1580,7 @@ func _build_top_bar() -> void:
 	round_plaque.z_index = BAR_LAYER
 	round_plaque.position = Vector2(18, 16)
 	round_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(round_plaque)
+	_hud.add_child(round_plaque)
 	_round_label = UiKit.brush_label("", 28, Color("f1d99c"))
 	round_plaque.add_child(_round_label)
 
@@ -1490,19 +1591,19 @@ func _build_top_bar() -> void:
 	line.z_index = BAR_LAYER
 	line.position = Vector2(196, 42)
 	line.size = Vector2(700, 6)
-	add_child(line)
+	_hud.add_child(line)
 	_order_box = HBoxContainer.new()
 	_order_box.add_theme_constant_override("separation", 22)
 	_order_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_order_box.z_index = BAR_LAYER
 	_order_box.position = Vector2(206, 44 - BEAD_BIG / 2 - 3)
 	_order_box.custom_minimum_size.y = BEAD_BIG + 6
-	add_child(_order_box)
+	_hud.add_child(_order_box)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
 	buttons.z_index = BAR_LAYER
-	add_child(buttons)
+	_hud.add_child(buttons)
 	buttons.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	buttons.offset_left = -230
 	buttons.offset_right = -18
@@ -1528,7 +1629,7 @@ func _build_top_bar() -> void:
 	_log_panel.z_index = BAR_LAYER
 	_log_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_log_panel.visible = false
-	add_child(_log_panel)
+	_hud.add_child(_log_panel)
 	_log_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_log_panel.offset_left = -420
 	_log_panel.offset_right = -18
@@ -1566,7 +1667,7 @@ func _build_center() -> void:
 	_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_banner.z_index = BAR_LAYER
-	add_child(_banner)
+	_hud.add_child(_banner)
 	_banner.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	_banner.offset_left = -300
 	_banner.offset_right = 300
@@ -1589,7 +1690,7 @@ func _build_bottom_bar() -> void:
 	glow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	glow.z_index = BAR_LAYER
-	add_child(glow)
+	_hud.add_child(glow)
 	glow.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	glow.offset_top = -280
 	glow.offset_right = 760
@@ -1602,7 +1703,7 @@ func _build_bottom_bar() -> void:
 	_actor_bust.material = fade
 	_actor_bust.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_actor_bust.z_index = BAR_LAYER
-	add_child(_actor_bust)
+	_hud.add_child(_actor_bust)
 	_actor_bust.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_actor_bust.offset_left = -12
 	_actor_bust.offset_top = -214
@@ -1613,7 +1714,7 @@ func _build_bottom_bar() -> void:
 	info.add_theme_constant_override("separation", 2)
 	info.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	info.z_index = BAR_LAYER
-	add_child(info)
+	_hud.add_child(info)
 	info.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	info.offset_left = 196
 	info.offset_right = 720
@@ -1627,7 +1728,7 @@ func _build_bottom_bar() -> void:
 	_actor_label = UiKit.outlined("", 40, PAPER)
 	_actor_label.add_theme_font_override("font", UiKit.brush_font())
 	name_row.add_child(_actor_label)
-	_target_label = UiKit.outlined("", 19, Color("d6c4a0"))
+	_target_label = UiKit.brush_outlined("", 23, Color("d6c4a0"))
 	_target_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	name_row.add_child(_target_label)
 	_hint_label = UiKit.outlined("", 19, UiKit.GOLD)
@@ -1670,7 +1771,7 @@ func _build_bottom_bar() -> void:
 func _corner_button(text: String, spot: Vector3, fill: Color, text_color: Color, font_size: int) -> Button:
 	var b := UiKit.round_button(text, spot.z, fill, text_color, font_size)
 	b.z_index = BAR_LAYER
-	add_child(b)
+	_hud.add_child(b)
 	b.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	b.offset_left = -spot.x - spot.z / 2
 	b.offset_right = -spot.x + spot.z / 2
@@ -1681,11 +1782,11 @@ func _corner_button(text: String, spot: Vector3, fill: Color, text_color: Color,
 
 ## 圆钮下面的一行小字。
 func _corner_caption(spot: Vector3) -> Label:
-	var l := UiKit.outlined("", 15, PAPER)
+	var l := UiKit.brush_outlined("", 18, PAPER)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.z_index = BAR_LAYER
-	add_child(l)
+	_hud.add_child(l)
 	l.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	l.offset_left = -spot.x - 70
 	l.offset_right = -spot.x + 70
