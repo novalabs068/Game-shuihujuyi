@@ -90,6 +90,7 @@
 
 1. `tools/gen_portrait.sh <id>`：用 Cursor 出图，原图存到 `art/inbox/<id>.png|jpg`（这个文件夹 Godot 不导入）。
 2. 和样板放在一起看，不合格就改 `art/prompts/<id>.txt` 重出。
+   兵器形状特别的（月牙铲、方天画戟之类）光靠文字 AI 常画错：照参考图量好比例，用程序画一张灰色剪影示意图放到 `art/source/weapons/<id>.png`，`gen_portrait.sh` 会自动当第二张参考图传进去；画小人时也用它。
 3. `tools/art_pipeline.py`：抠白底，输出 `art/portraits/<id>.png`（立绘）、`art/busts/<id>.png`（卡片半身）、`art/faces/<id>.png`（头像）。
 4. 在 `art/manifest.json` 记录来源（AI 生成，工具和日期），上架时回答商店的 AI 内容问卷要用。
 
