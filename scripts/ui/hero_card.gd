@@ -43,7 +43,7 @@ static func make(hero: UnitData, card_size: Vector2, lit := 0, tag := "", tag_co
 	var tex: Texture2D = hero.portrait if hero.portrait != null else hero.bust
 	var pixel := tex == null and hero.map_sprite != null
 	if pixel:
-		tex = hero.map_sprite
+		tex = HdArt.of(hero.map_sprite)
 	if tex != null:
 		var fig := TextureRect.new()
 		fig.texture = tex
@@ -51,7 +51,7 @@ static func make(hero: UnitData, card_size: Vector2, lit := 0, tag := "", tag_co
 		fig.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if pixel else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		fig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if pixel:
-			UiKit.pixel_crisp(fig)
+			HdArt.apply_filter(fig, tex)
 		fig.position = Vector2(0, h * 0.05)
 		fig.size = Vector2(w, h * 0.95)
 		if hidden:

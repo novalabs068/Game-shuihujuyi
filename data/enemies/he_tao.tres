@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/xun_jie_ya_yi.png" id="1_rv8ad"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/xun_jie_ya_yi.png" id="2_l6x8b"]
+[ext_resource type="Texture2D" path="res://art/battle/xun_jie_ya_yi.png" id="1_rv8ad"]
+[ext_resource type="Texture2D" path="res://art/characters/xun_jie_ya_yi.png" id="2_l6x8b"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="3_5p3dc"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="4_baddu"]
 

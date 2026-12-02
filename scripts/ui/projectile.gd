@@ -5,7 +5,7 @@ extends Node2D
 
 const ARROW_COLOR := Color("e8dcc0")
 const STONE_COLOR := Color("3a3430")
-const JAR := preload("res://art/pixel/fx/jar.png")
+const JAR := preload("res://art/skill/jar.png")
 ## 飞行速度（像素 / 秒）和最短时间：远处飞得久一点
 const SPEED := 2600.0
 const MIN_SECONDS := 0.14
@@ -21,7 +21,7 @@ static func fly(parent: Node, from: Vector2, to: Vector2, p_style: StringName, a
 	p.position = from
 	p.rotation = (to - from).angle()
 	p.z_index = 16
-	UiKit.pixel_crisp(p)
+	HdArt.apply_filter(p, JAR)
 	p.scale = Vector2(1.6, 1.6)
 	parent.add_child(p)
 	if seconds <= 0.0:
@@ -97,7 +97,8 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 9.0, STONE_COLOR)
 			draw_circle(Vector2(-3, -3), 3.0, Color(1, 1, 1, 0.4))
 		&"jar":
-			draw_texture_rect(JAR, Rect2(-JAR.get_width() / 1.6, -JAR.get_height() / 1.6, JAR.get_width() * 1.25, JAR.get_height() * 1.25), false)
+			var jar := HdArt.of(JAR)
+			draw_texture_rect(jar, Rect2(-jar.get_width() / 1.6, -jar.get_height() / 1.6, jar.get_width() * 1.25, jar.get_height() * 1.25), false)
 		_:
 			draw_circle(Vector2.ZERO, 10.0, InkFx.INK)
 			draw_circle(Vector2.ZERO, 8.0, STONE_COLOR)

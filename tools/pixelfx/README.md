@@ -1,6 +1,6 @@
 # pixelfx 特效
 
-游戏里的像素特效（比如走路扬起的土）用 [pixelfx](https://github.com/patch-gg/pixelfx)（MIT License, Copyright (c) 2026 Patch）的工具画出来，再导出成序列帧图放进 `art/fx/`。这里只放我们自己写的特效源码。
+游戏里的像素特效（比如走路扬起的土）用 [pixelfx](https://github.com/patch-gg/pixelfx)（MIT License, Copyright (c) 2026 Patch）的工具画出来，再导出成序列帧图放进 `art/source/fx/`，用 `tools/fx_hd.py` 放大 4 倍出到 `art/fx/`。这里只放我们自己写的特效源码。
 
 重新生成：
 

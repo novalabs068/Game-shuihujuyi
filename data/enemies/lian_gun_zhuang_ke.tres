@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/lian_gun_zhuang_ke.png" id="1_ooq7x"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/lian_gun_zhuang_ke.png" id="1_vv8st"]
+[ext_resource type="Texture2D" path="res://art/battle/lian_gun_zhuang_ke.png" id="1_ooq7x"]
+[ext_resource type="Texture2D" path="res://art/characters/lian_gun_zhuang_ke.png" id="1_vv8st"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_k1qpr"]
 
 [resource]

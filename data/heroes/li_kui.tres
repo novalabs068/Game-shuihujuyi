@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_eebhq"]
-[ext_resource type="Texture2D" path="res://art/pixel/battle/li_kui.png" id="1_hpdip"]
+[ext_resource type="Texture2D" path="res://art/battle/li_kui.png" id="1_hpdip"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_f2fy6"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/li_kui.png" id="3_hpdip"]
+[ext_resource type="Texture2D" path="res://art/characters/li_kui.png" id="3_hpdip"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_3ghyi"]
 
 [sub_resource type="Resource" id="Resource_s1ctg"]

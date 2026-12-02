@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/lu_zhishen.png" id="1_gnh42"]
+[ext_resource type="Texture2D" path="res://art/battle/lu_zhishen.png" id="1_gnh42"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_l7e01"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_a4odt"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/lu_zhishen.png" id="3_cfk01"]
+[ext_resource type="Texture2D" path="res://art/characters/lu_zhishen.png" id="3_cfk01"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_m8dm8"]
 
 [sub_resource type="Resource" id="Resource_sr7h7"]

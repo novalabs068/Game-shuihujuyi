@@ -32,7 +32,13 @@ var texture: Texture2D
 var glyph := ""
 var color := Color("8a6a4a")
 var facing_left := false
-var sprite: Texture2D
+## 像素小人或物件图；高清的物件图（宝箱、告示栏……见 PropData.HD_SCALE）缩回占地大小、平滑取样
+var sprite: Texture2D:
+	set(value):
+		# 高清人物图标回旧像素小人的大小（见 HdArt），走路分腿、脚底对齐照旧按像素算
+		sprite = HdArt.of(value)
+		_update_filter()
+		queue_redraw()
 var sprite_scale := PIXEL_SCALE
 ## 起步时从第几帧走起（几个人一起走时错开步子）
 var stride_offset := 0.0
@@ -60,7 +66,7 @@ var _dust: Array[Array] = []
 
 
 func _ready() -> void:
-	UiKit.pixel_crisp(self)
+	_update_filter()
 	# 时间错开一点，免得一群人同时呼吸
 	_time = randf() * 10.0
 
@@ -113,8 +119,17 @@ func mark(text: String, p_color: Color) -> void:
 	tag.add_theme_color_override("font_outline_color", Color.BLACK)
 	tag.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tag.size = Vector2(60, 30)
-	tag.position = Vector2(-30, -(sprite.get_height() * sprite_scale if sprite != null else LIFT + RADIUS) - 34)
+	tag.position = Vector2(-30, -(sprite.get_height() * _drawn_scale() if sprite != null else LIFT + RADIUS) - 34)
 	add_child(tag)
+
+
+## 图画在画面上放大几倍：高清物件图本身就大 HD_SCALE 倍，要缩回去
+func _drawn_scale() -> float:
+	return sprite_scale / PropData.HD_SCALE if PropData.is_hd(sprite) else sprite_scale
+
+
+func _update_filter() -> void:
+	HdArt.apply_filter(self, sprite)
 
 
 func _is_character() -> bool:
@@ -178,7 +193,8 @@ func _draw_dust(at: Vector2, age: float, left: bool) -> void:
 	@warning_ignore("integer_division")
 	var src := Rect2(Vector2((frame % DUST_COLUMNS) * DUST_FRAME.x, (frame / DUST_COLUMNS) * DUST_FRAME.y), Vector2(DUST_FRAME))
 	draw_set_transform(at, 0.0, Vector2(CHARACTER_SCALE * (-1.0 if left else 1.0), CHARACTER_SCALE))
-	draw_texture_rect_region(DUST_SHEET, Rect2(-DUST_PIVOT, Vector2(DUST_FRAME)), src)
+	# 扬尘图是放大的高清图，标回旧像素大小后 src 照旧按像素格算（见 HdArt）
+	draw_texture_rect_region(HdArt.of(DUST_SHEET), Rect2(-DUST_PIVOT, Vector2(DUST_FRAME)), src)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -196,7 +212,8 @@ func _draw() -> void:
 		_draw_dust(d[0] - position, d[1], d[2])
 	if sprite != null:
 		var flip := -1.0 if facing_left else 1.0
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(sprite_scale * flip, sprite_scale))
+		var scale_now := _drawn_scale()
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2(scale_now * flip, scale_now))
 		if _is_character():
 			_draw_character()
 		else:

@@ -1,3 +1,5 @@
+# 注意：人物小图已改成高清插画（tools/sprite_hd.py 出到 art/characters、art/battle），art/pixel 下的像素小人已删除；
+# 这个脚本只留作当初怎么切像素小人的记录，跑出来的图游戏不再用。
 """从像素小人的原图重新切一套战斗用的高清小人（art/pixel/battle/<名字>.png）。
 
     python tools/battle_sprites.py [原图名 ...]

@@ -72,7 +72,8 @@ const REGION_SCATTER := {
 const REED_CHANCE := 0.12
 ## 这些地区的草是枯黄的（黄土地面）
 const LOESS_REGIONS: Array[StringName] = [&"huangnigang", &"shizipo"]
-const PROP_DIR := "res://art/pixel/props/"
+## 树、草丛、石头等摆件（高清，见 PropData.HD_SCALE）
+const PROP_DIR := "res://art/props/"
 const CAMERA_FOLLOW := 8.0
 ## 随行的好汉刚进场景时站在主角身边哪几格（先左右，再后面、前面、斜角）
 const PARTY_SPOTS: Array[Vector2i] = [
@@ -204,8 +205,28 @@ func _process(delta: float) -> void:
 
 # --- 搭场景 ---
 
+## 地面图集是高清的：图集高度是 tile_block 格，每格比 tile_pixels 大这么多倍（见 tools/tile_variants.py）。
+## 旧的像素图集算出来是 1。
+func _ground_hd() -> int:
+	return maxi(1, _tileset.get_height() / (scene_data.tile_block * scene_data.tile_pixels))
+
+
+## 高清地面图层：缩回格子大小、平滑取样；每格只取自己那块，不从图集里旁边的图块渗色（接缝不出细线）
+func _ground_layer(tileset: TileSet, hd: int) -> TileMapLayer:
+	var layer := TileMapLayer.new()
+	layer.tile_set = tileset
+	layer.scale = Vector2.ONE * (float(PIXEL_SCALE) / hd)
+	if hd > 1:
+		tileset.uv_clipping = true
+		layer.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	else:
+		UiKit.pixel_crisp(layer)
+	return layer
+
+
 func _build_tiles() -> void:
-	var px := scene_data.tile_pixels
+	var hd := _ground_hd()
+	var px := scene_data.tile_pixels * hd
 	var tileset := TileSet.new()
 	tileset.tile_size = Vector2i(px, px)
 	var source := TileSetAtlasSource.new()
@@ -220,10 +241,7 @@ func _build_tiles() -> void:
 			source.create_tile(Vector2i(x, y))
 	tileset.add_source(source, 0)
 
-	var layer := TileMapLayer.new()
-	layer.tile_set = tileset
-	layer.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-	UiKit.pixel_crisp(layer)
+	var layer := _ground_layer(tileset, hd)
 	var rows := scene_data.rows()
 	for y in rows.size():
 		for x in rows[y].length():
@@ -277,8 +295,9 @@ func _build_edges() -> void:
 	path = path.get_base_dir() + "/edges_" + path.get_file()
 	if not ResourceLoader.exists(path):
 		return
+	var hd := _ground_hd()
 	var tileset := TileSet.new()
-	tileset.tile_size = Vector2i(scene_data.tile_pixels, scene_data.tile_pixels)
+	tileset.tile_size = Vector2i.ONE * scene_data.tile_pixels * hd
 	var source := TileSetAtlasSource.new()
 	source.texture = load(path)
 	source.texture_region_size = tileset.tile_size
@@ -288,11 +307,7 @@ func _build_edges() -> void:
 	tileset.add_source(source, 0)
 	var layers: Array[TileMapLayer] = []
 	for i in 8:
-		var layer := TileMapLayer.new()
-		layer.tile_set = tileset
-		layer.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-		UiKit.pixel_crisp(layer)
-		layers.append(layer)
+		layers.append(_ground_layer(tileset, hd))
 	var rows := scene_data.rows()
 	var bounds := Rect2i(Vector2i.ZERO, scene_data.size())
 	for y in rows.size():
@@ -507,7 +522,7 @@ func _spawn_objects() -> void:
 	_build_city_wall()
 	for prop in scene_data.props:
 		if prop.texture.resource_path.ends_with("city_gate.png"):
-			var dark := _pixel_sprite(load("res://art/pixel/props/city_gate_dark.png"), _cell_bottom(prop.cell) + prop.offset)
+			var dark := _pixel_sprite(load(PROP_DIR + "city_gate_dark.png"), _cell_bottom(prop.cell) + prop.offset)
 			_world.add_child(dark)
 			_world.move_child(dark, _actors.get_index())
 	for prop in scene_data.props:
@@ -701,10 +716,12 @@ func _spawn_stories(stories: Array[StoryData]) -> void:
 func _build_city_wall() -> void:
 	var bounds := Rect2i(Vector2i.ZERO, scene_data.size())
 	var wall := func(c: Vector2i) -> bool: return bounds.has_point(c) and scene_data.terrain_at(c) == "M"
-	var front: Texture2D = load("res://art/pixel/props/city_wall.png")
-	var top: Texture2D = load("res://art/pixel/props/city_wall_top.png")
-	var px := scene_data.tile_pixels
-	var lift := front.get_height() - 12
+	var front: Texture2D = load(PROP_DIR + "city_wall.png")
+	var top: Texture2D = load(PROP_DIR + "city_wall_top.png")
+	# 城墙件是高清图（tools/city_wall_hd.py），图上的像素是格子像素的 hd 倍
+	var hd := PropData.HD_SCALE if PropData.is_hd(front) else 1
+	var px := scene_data.tile_pixels * hd
+	var lift := front.get_height() - 12 * hd
 	for y in bounds.size.y:
 		for x in bounds.size.x:
 			var cell := Vector2i(x, y)
@@ -735,7 +752,7 @@ func _build_city_wall() -> void:
 
 
 func _add_wall_front(front: Texture2D, cell: Vector2i, cells: int) -> void:
-	var px := scene_data.tile_pixels
+	var px := scene_data.tile_pixels * (PropData.HD_SCALE if PropData.is_hd(front) else 1)
 	var s := _pixel_sprite(front, Vector2((cell.x + cells / 2.0) * _tile, (cell.y + 1) * _tile + 0.5))
 	s.region_enabled = true
 	s.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
@@ -747,7 +764,7 @@ func _add_wall_front(front: Texture2D, cell: Vector2i, cells: int) -> void:
 ## 人走到城门楼背后时，门楼淡下去，看得见人。
 func _fade_gates(delta: float) -> void:
 	for gate in _gates:
-		var size := gate.texture.get_size() * PIXEL_SCALE
+		var size := gate.texture.get_size() * gate.scale
 		var dy := gate.position.y - _player.position.y
 		# 已经走进门洞（离门楼底边不到三格）就不用淡了
 		var behind := dy > _tile * 3.0 and dy < size.y + _tile * 0.5 and absf(gate.position.x - _player.position.x) < size.x * 0.5
@@ -1156,7 +1173,7 @@ func _gate_target(pos: Vector2) -> Vector2i:
 	for prop in scene_data.props:
 		if prop.texture == null:
 			continue
-		var size := prop.texture.get_size() * PIXEL_SCALE
+		var size := prop.art_size() * PIXEL_SCALE
 		var bottom := _cell_bottom(prop.cell) + prop.offset
 		var rect := Rect2(bottom - Vector2(size.x / 2.0, size.y), size)
 		if not rect.has_point(pos):
@@ -1754,14 +1771,18 @@ func _flash(text: String) -> void:
 
 # --- 工具 ---
 
-## 像素物件图：底边中点放在 bottom，放大到和瓦片同样的倍数。
+## 物件图：底边中点放在 bottom。像素图放大到和瓦片同样的倍数；高清的建筑、摆件图缩回占地大小，平滑取样。
 func _pixel_sprite(texture: Texture2D, bottom: Vector2) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = texture
 	s.centered = false
 	s.offset = Vector2(-texture.get_width() / 2.0, -texture.get_height())
-	s.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-	UiKit.pixel_crisp(s)
+	if PropData.is_hd(texture):
+		s.scale = Vector2.ONE * (float(PIXEL_SCALE) / PropData.HD_SCALE)
+		s.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	else:
+		s.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
+		UiKit.pixel_crisp(s)
 	s.position = bottom
 	return s
 

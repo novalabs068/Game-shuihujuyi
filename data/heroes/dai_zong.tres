@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/dai_zong.png" id="1_bs"]
+[ext_resource type="Texture2D" path="res://art/battle/dai_zong.png" id="1_bs"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/dai_zong.png" id="3_m"]
+[ext_resource type="Texture2D" path="res://art/characters/dai_zong.png" id="3_m"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_t"]
 
 [sub_resource type="Resource" id="Resource_skill"]

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/wutai_seng.png" id="1_c6ycc"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/wutai_seng.png" id="4_63c2t"]
+[ext_resource type="Texture2D" path="res://art/battle/wutai_seng.png" id="1_c6ycc"]
+[ext_resource type="Texture2D" path="res://art/characters/wutai_seng.png" id="4_63c2t"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_l266p"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_i8hga"]
 

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/li_si.png" id="1_j1d0k"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/li_si.png" id="4_tpd6h"]
+[ext_resource type="Texture2D" path="res://art/battle/li_si.png" id="1_j1d0k"]
+[ext_resource type="Texture2D" path="res://art/characters/li_si.png" id="4_tpd6h"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_nkcv6"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_ej3bg"]
 

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/cui_daocheng.png" id="1_70xm2"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/cui_daocheng.png" id="4_lehaw"]
+[ext_resource type="Texture2D" path="res://art/battle/cui_daocheng.png" id="1_70xm2"]
+[ext_resource type="Texture2D" path="res://art/characters/cui_daocheng.png" id="4_lehaw"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_gccmo"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_uh0lv"]
 

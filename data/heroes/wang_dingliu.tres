@@ -1,8 +1,8 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/wang_dingliu.png" id="1_otxbb"]
+[ext_resource type="Texture2D" path="res://art/battle/wang_dingliu.png" id="1_otxbb"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="4_otxbb"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/wang_dingliu.png" id="4_tqjco"]
+[ext_resource type="Texture2D" path="res://art/characters/wang_dingliu.png" id="4_tqjco"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="5_tqjco"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="6_kvesg"]
 
