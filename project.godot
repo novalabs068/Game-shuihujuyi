@@ -31,6 +31,9 @@ window/handheld/orientation=4
 
 [rendering]
 
+; 版画、水墨、界面图缩小显示时用多级纹理（mipmap），线条不起锯齿；像素图由 UiKit.pixel_crisp 单独设线性取样
+textures/canvas_textures/default_texture_filter=3
+
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true

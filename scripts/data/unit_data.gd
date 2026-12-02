@@ -32,9 +32,27 @@ const ROLE_NAMES: Array[String] = ["战士", "刺客", "射手", "道士", "治�
 
 @export_group("立绘")
 ## 由 tools/art_pipeline.py 生成：整身立绘、卡片半身像、出手顺序头像。原图都是脸朝右。
-@export var portrait: Texture2D
-@export var bust: Texture2D
-@export var face: Texture2D
+## 只存路径，用到 portrait / bust / face 时才载入：八十多个人物的高清立绘要是读数据时一起载入，
+## 光贴图就要上千 MB，手机吃不消。没人用了，引擎会自己放掉。
+@export_file("*.png") var portrait_path: String
+@export_file("*.png") var bust_path: String
+@export_file("*.png") var face_path: String
+## 读写都按图来：读的时候按路径载入，写一张图就记下它的路径（复制一份 UnitData 也跟着走）
+var portrait: Texture2D:
+	get:
+		return _picture(portrait_path)
+	set(value):
+		portrait_path = _path_of(value)
+var bust: Texture2D:
+	get:
+		return _picture(bust_path)
+	set(value):
+		bust_path = _path_of(value)
+var face: Texture2D:
+	get:
+		return _picture(face_path)
+	set(value):
+		face_path = _path_of(value)
 ## 俯视场景里的像素小人（全身、脸朝右），由 tools/pixel_pipeline.py 生成
 @export var map_sprite: Texture2D
 ## 战斗里的高清小人（同一个人，按 2 倍高度切的，见 tools/battle_sprites.py）；没有就用 map_sprite
@@ -83,3 +101,16 @@ func res() -> int:
 ## 实际的敏捷：填了就用填的，没填用职业默认值。
 func agi() -> int:
 	return base_agi if base_agi >= 0 else Roles.DEFAULT_AGI[role]
+
+
+## 按路径载入人物图（引擎有缓存，同一张图正被别处用着就直接拿来）；没有路径返回 null。
+static func _picture(path: String) -> Texture2D:
+	return null if path == "" else load(path) as Texture2D
+
+
+## 一张图的路径；null 或不是从文件载入的图记成空。
+static func _path_of(texture: Texture2D) -> String:
+	if texture == null:
+		return ""
+	assert(texture.resource_path != "", "人物图要是 res:// 下的文件，按需载入才找得到")
+	return texture.resource_path

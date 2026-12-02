@@ -7,7 +7,8 @@
   x、y 是落脚点（红点）；size 小景边长；lift 小景中心比落脚点高 size×lift；open 开放了没有。
 小景：art/inbox/map_lm_<地点>.png 或 .jpg（白纸中间一处景）。还没画的按种类拿现成的顶替（STAND_IN）。
 开放的地点彩色，没开放的淡墨。做法：纸色校成纯白，正片叠底，边缘羽化融进底图。
-输出：art/maps/jianghu/<行>_<列>.jpg、overview.jpg（看全图用）；ch1.tres 里的落脚点、路线、远处的地点。需要 numpy、Pillow。
+输出：1 倍整图 art/inbox/jianghu_1x.png（再跑 tools/map_hd.py 放大成高清、切块成 art/maps/jianghu/<行>_<列>.jpg 和 overview.jpg）；
+ch1.tres 里的落脚点、路线、远处的地点。需要 numpy、Pillow。
 """
 import heapq
 import json
@@ -20,11 +21,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 INBOX = ROOT / "art/inbox"
-OUT = ROOT / "art/maps/jianghu"
 MAP_TRES = ROOT / "data/maps/ch1.tres"
 PAPER = np.array([.945, .922, .872], np.float32)
-TILE = (2048, 1024)
-OVERVIEW = (1536, 768)
 FADED = .42
 STAND_IN = {"京": "dongjing", "府": "yanggu", "州": "yanggu", "军": "yanggu", "县": "yanggu", "山寨": "erlongshan", "名山": "erlongshan",
             "镇寨": "kuaihuolin", "冈林": "huangnigang", "寺庙": "cangzhou", "村庄": "shizipo", "市店": "shizipo", "渡口": "shizipo"}
@@ -141,9 +139,9 @@ def write_tres(roads: dict, size: tuple) -> None:
     for k, p in far:
         subs.append(f'[sub_resource type="Resource" id="far_{k}"]\nscript = ExtResource("30_far")\nid = &"{k}"\ndisplay_name = "{p["name"]}"\nlevel = {p["level"]}\nmap_position = Vector2({p["x"]}, {p["y"]})\n')
     head, tail = t.split("\n[resource]\n")
-    tail = re.sub(r"(?m)^(size|roads|distant|tile_dir|tile_size) = .*\n", "", tail)
+    tail = re.sub(r"(?m)^(size|roads|distant) = .*\n", "", tail)
     ids = lambda kind, names: "Array[ExtResource(\"%s\")]([%s])" % (kind, ", ".join(f'SubResource("{n}")' for n in names))
-    tail += (f"size = Vector2({size[0]}, {size[1]})\ntile_dir = \"res://art/maps/jianghu/\"\ntile_size = Vector2i({TILE[0]}, {TILE[1]})\n"
+    tail += (f"size = Vector2({size[0]}, {size[1]})\n"
              f"roads = {ids('18_0brh0', ['road_' + q.replace('-', '_') for q in roads])}\n"
              f"distant = {ids('30_far', ['far_' + k for k, _ in far])}\n")
     MAP_TRES.write_text(head.rstrip("\n") + "\n\n" + "\n".join(subs) + "\n[resource]\n" + tail)
@@ -155,11 +153,8 @@ def main() -> None:
     cost = road_costs(base)
     compose(base)
     im = Image.fromarray((np.clip(base, 0, 1) * 255).astype("uint8"))
-    OUT.mkdir(exist_ok=True)
-    for y in range(0, im.height, TILE[1]):
-        for x in range(0, im.width, TILE[0]):
-            im.crop((x, y, x + TILE[0], y + TILE[1])).save(OUT / f"{y // TILE[1]}_{x // TILE[0]}.jpg", quality=90, subsampling=0)
-    im.resize(OVERVIEW, Image.LANCZOS).save(OUT / "overview.jpg", quality=92)
+    # 分块和缩略图由 tools/map_hd.py 放大后再切
+    im.save(INBOX / "jianghu_1x.png")
     roads = {q: find_road(cost, *(PLACES[k] for k in q.split("-"))) for q in ROADS}
     write_tres(roads, im.size)
     for q, pts in roads.items():

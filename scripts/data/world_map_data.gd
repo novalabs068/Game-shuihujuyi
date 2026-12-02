@@ -8,9 +8,11 @@ extends Resource
 @export var texture: Texture2D
 ## 底图在游戏里的大小（比屏幕大时可以拖动）
 @export var size := Vector2(1280, 720)
-## 底图切成的块放在哪里：<行>_<列>.jpg，每块 tile_size 像素
+## 底图切成的块放在哪里：<行>_<列>.jpg，每块管 tile_size 大的地方（地图坐标）
 @export var tile_dir: String
 @export var tile_size := Vector2i(2048, 1024)
+## 块的图比地图坐标放大几倍（高清底图，见 tools/map_hd.py）：图是 tile_size × tile_scale 像素，画的时候缩回 tile_size
+@export var tile_scale := 1
 @export var roads: Array[RoadData] = []
 @export var locations: Array[LocationData] = []
 ## 还没开放的地点（淡墨）

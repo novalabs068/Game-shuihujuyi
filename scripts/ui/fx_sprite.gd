@@ -21,7 +21,7 @@ static func spawn(parent: Node, name: String, at: Vector2, scale_k: float, flip 
 	fx._loop = spec[5] if loop_override < 0 else loop_override == 1
 	fx.centered = false
 	fx.offset = -Vector2(spec[6], spec[7])
-	fx.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	UiKit.pixel_crisp(fx)
 	fx.scale = Vector2(-scale_k if flip else scale_k, scale_k)
 	fx.position = at
 	fx.z_index = 15

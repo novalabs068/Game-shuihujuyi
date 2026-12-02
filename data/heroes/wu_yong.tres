@@ -1,11 +1,8 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/busts/wu_yong.png" id="1_2r81q"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/wu_yong.png" id="1_rxncs"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_y4tmg"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_fjwj3"]
-[ext_resource type="Texture2D" path="res://art/faces/wu_yong.png" id="2_rin8f"]
-[ext_resource type="Texture2D" path="res://art/portraits/wu_yong.png" id="3_orvyx"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/wu_yong.png" id="3_rin8f"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_orvyx"]
 
@@ -39,9 +36,9 @@ base_def = 17
 base_spd = 115
 base_res = 48
 base_agi = 50
-portrait = ExtResource("3_orvyx")
-bust = ExtResource("1_2r81q")
-face = ExtResource("2_rin8f")
+portrait_path = "res://art/portraits/wu_yong.png"
+bust_path = "res://art/busts/wu_yong.png"
+face_path = "res://art/faces/wu_yong.png"
 map_sprite = ExtResource("3_rin8f")
 battle_sprite = ExtResource("1_rxncs")
 attack_style = &"heavy"

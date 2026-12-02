@@ -1893,7 +1893,7 @@ func _result_scroll(won: bool, top: float) -> void:
 		inner.add_child(line)
 	for left in [true, false]:
 		var brocade := TextureRect.new()
-		brocade.texture = load("res://art/ui/result_brocade.png")
+		brocade.texture = UiKit.hd_texture("res://art/ui/result_brocade.png", 2)
 		brocade.stretch_mode = TextureRect.STRETCH_TILE
 		brocade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		brocade.size = Vector2(SCROLL_BROCADE_W, paper_h)

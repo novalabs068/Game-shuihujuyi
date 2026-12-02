@@ -1,8 +1,5 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/portraits/xun_jie_ya_yi.png" id="t0"]
-[ext_resource type="Texture2D" path="res://art/busts/xun_jie_ya_yi.png" id="t1"]
-[ext_resource type="Texture2D" path="res://art/faces/xun_jie_ya_yi.png" id="t2"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/xun_jie_ya_yi.png" id="t3"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/xun_jie_ya_yi.png" id="t4"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="u"]
@@ -24,9 +21,9 @@ base_hp = 900
 base_atk = 126
 base_def = 27
 base_spd = 100
-portrait = ExtResource("t0")
-bust = ExtResource("t1")
-face = ExtResource("t2")
+portrait_path = "res://art/portraits/xun_jie_ya_yi.png"
+bust_path = "res://art/busts/xun_jie_ya_yi.png"
+face_path = "res://art/faces/xun_jie_ya_yi.png"
 map_sprite = ExtResource("t3")
 battle_sprite = ExtResource("t4")
 attack_style = &"heavy"

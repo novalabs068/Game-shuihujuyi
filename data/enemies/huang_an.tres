@@ -1,10 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/busts/huang_an.png" id="1_vslho"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/lei_tai_jiao_tou.png" id="1_y1rv2"]
-[ext_resource type="Texture2D" path="res://art/faces/huang_an.png" id="2_y1rv2"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/lei_tai_jiao_tou.png" id="3_ml2yb"]
-[ext_resource type="Texture2D" path="res://art/portraits/huang_an.png" id="4_7do1a"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="5_whc5x"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="6_0x0nh"]
 
@@ -27,9 +24,9 @@ role = 0
 base_hp = 980
 base_atk = 136
 base_def = 30
-portrait = ExtResource("4_7do1a")
-bust = ExtResource("1_vslho")
-face = ExtResource("2_y1rv2")
+portrait_path = "res://art/portraits/huang_an.png"
+bust_path = "res://art/busts/huang_an.png"
+face_path = "res://art/faces/huang_an.png"
 map_sprite = ExtResource("3_ml2yb")
 battle_sprite = ExtResource("1_y1rv2")
 skill = SubResource("Resource_6fb4m")

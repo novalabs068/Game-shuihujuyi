@@ -235,8 +235,8 @@ func _reroll_name(fill: bool) -> void:
 func _refresh_portrait() -> void:
 	if _chosen == null or _portrait == null:
 		return
-	var female := _gender == GameState.GENDER_FEMALE and _chosen.portrait_female != null
-	_portrait.texture = _chosen.portrait_female if female else _chosen.unit.portrait
+	var female := _gender == GameState.GENDER_FEMALE and _chosen.portrait_female_path != ""
+	_portrait.texture = load(_chosen.portrait_female_path) if female else _chosen.unit.portrait
 
 
 ## 选中的职业木签往上抬一截；选中的男女是朱印，另一个是乌木钮。

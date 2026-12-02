@@ -2,11 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://art/pixel/battle/ye_lang.png" id="1_38vqg"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/ye_lang.png" id="2_04w5a"]
-[ext_resource type="Texture2D" path="res://art/busts/ye_lang.png" id="2_b17je"]
-[ext_resource type="Texture2D" path="res://art/faces/ye_lang.png" id="3_fm1hx"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="3_r8rm1"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="4_b17je"]
-[ext_resource type="Texture2D" path="res://art/portraits/ye_lang.png" id="5_r0mof"]
 
 [sub_resource type="Resource" id="Resource_fm1hx"]
 script = ExtResource("4_b17je")
@@ -27,9 +24,9 @@ base_hp = 1000
 base_atk = 118
 base_def = 26
 base_spd = 116
-portrait = ExtResource("5_r0mof")
-bust = ExtResource("2_b17je")
-face = ExtResource("3_fm1hx")
+portrait_path = "res://art/portraits/ye_lang.png"
+bust_path = "res://art/busts/ye_lang.png"
+face_path = "res://art/faces/ye_lang.png"
 map_sprite = ExtResource("2_04w5a")
 battle_sprite = ExtResource("1_38vqg")
 attack_style = &"claw"

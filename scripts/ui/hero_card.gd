@@ -51,7 +51,7 @@ static func make(hero: UnitData, card_size: Vector2, lit := 0, tag := "", tag_co
 		fig.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED if pixel else TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		fig.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if pixel:
-			fig.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			UiKit.pixel_crisp(fig)
 		fig.position = Vector2(0, h * 0.05)
 		fig.size = Vector2(w, h * 0.95)
 		if hidden:

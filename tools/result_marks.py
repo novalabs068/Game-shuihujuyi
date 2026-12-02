@@ -145,12 +145,13 @@ def stroke(w: int = 1100, h: int = 240, seed: int = 21) -> Image.Image:
     return out
 
 
-def paper(w: int = 640, h: int = 400, seed: int = 5) -> Image.Image:
-    """宣纸：米黄底，细纤维和淡水渍。"""
+def paper(w: int = 1600, h: int = 1000, seed: int = 5) -> Image.Image:
+    """宣纸：米黄底，细纤维和淡水渍。游戏里拉伸铺满对话框（最宽约 1200），按 2.5 倍画；纹理尺度跟着放大，样子和原来 640 宽的一样。"""
+    k = w / 640
     rng = np.random.default_rng(seed)
     base = np.array([236, 224, 196], np.float32)
-    tone = noise(rng, (h, w), 40) * 14 - 7
-    fiber = (noise(rng, (h, w), 0.5, (1, 10)) - 0.5) * 10
+    tone = noise(rng, (h, w), 40 * k) * 14 - 7
+    fiber = (noise(rng, (h, w), 0.5 * k, (1, round(10 * k))) - 0.5) * 10
     grain = rng.normal(0, 3, (h, w))
     img = base[None, None, :] + (tone + fiber + grain)[:, :, None] * np.array([1, 1, 1.2])[None, None, :]
     return Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
@@ -182,21 +183,27 @@ def cap() -> Image.Image:
     return im
 
 
+## 锦缎按 2 倍画（72×72），游戏里用 UiKit.hd_texture 标成 36×36 平铺
+BROCADE_SCALE = 2
+
+
 def brocade() -> Image.Image:
-    """锦缎花样的一块（36×36，两行错开，平铺不露缝）：靛青底，金色回纹小方格，中间一点。"""
+    """锦缎花样的一块（1 倍 36×36，两行错开，平铺不露缝）：靛青底，金色回纹小方格，中间一点。"""
     gold = (206, 166, 86)
-    im = Image.new("RGBA", (36, 36), (38, 56, 84, 255))
+    k = BROCADE_SCALE
+    im = Image.new("RGBA", (36 * k, 36 * k), (38, 56, 84, 255))
     d = ImageDraw.Draw(im)
     for x, y in ((4, 4), (22, 22)):
-        d.rectangle((x, y, x + 9, y + 9), outline=gold + (150,), width=1)
-        d.rectangle((x + 4, y + 4, x + 5, y + 5), fill=gold + (210,))
+        d.rectangle((x * k, y * k, (x + 10) * k - 1, (y + 10) * k - 1), outline=gold + (150,), width=k)
+        d.rectangle(((x + 4) * k, (y + 4) * k, (x + 6) * k - 1, (y + 6) * k - 1), fill=gold + (210,))
     return im
 
 
-def plaque(primary: bool, w: int = 380, h: int = 120) -> Image.Image:
-    """云头木牌：中间一块圆角长板，两头各鼓出三个小圆像如意云头；金边，里面一圈细金线，有横向木纹。"""
+def plaque(primary: bool, w: int = 760, h: int = 240) -> Image.Image:
+    """云头木牌：中间一块圆角长板，两头各鼓出三个小圆像如意云头；金边，里面一圈细金线，有横向木纹。
+    按钮最大显示约 220×70，图按 760×240 画，平板上也清楚；边宽、圆角按原来 380 宽的比例放大。"""
     rng = np.random.default_rng(41 if primary else 43)
-    s = 2  # 先画两倍大再缩小，边缘平滑
+    s = 2 * w // 380  # 先画两倍大再缩小，边缘平滑（再乘上比原来 380 宽放大的倍数）
     W, H = w * s, h * s
     m = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(m)
@@ -209,7 +216,7 @@ def plaque(primary: bool, w: int = 380, h: int = 120) -> Image.Image:
             d.ellipse((cx - rr, H / 2 + dy - rr, cx + rr, H / 2 + dy + rr), fill=255)
     fill = (150, 34, 24) if primary else (66, 44, 28)
     body = np.zeros((H, W, 4), np.float32)
-    body[:, :, :3] = np.array(fill) * (0.86 + 0.22 * noise(rng, (H, W), 1.0, (1, 30)))[:, :, None]
+    body[:, :, :3] = np.array(fill) * (0.86 + 0.22 * noise(rng, (H, W), s / 2, (1, 15 * s)))[:, :, None]
     gold = np.array([206, 166, 86], np.float32)
     shrink = lambda im, k: im.filter(ImageFilter.MinFilter(k))
     inner = shrink(m, 5 * s + 1)          # 金边以内是木头
@@ -242,14 +249,14 @@ def tassel(w: int = 40, h: int = 110) -> Image.Image:
 
 
 def main() -> None:
-    for f in (BRUSH, CARVE):
-        if not f.exists():
-            sys.exit(f"找不到字体 {f}：从 https://github.com/google/fonts/tree/main/ofl 下载")
     OUT.mkdir(parents=True, exist_ok=True)
-    brush_char("勝", 3, 0.35).save(OUT / "result_win.png")
-    brush_char("敗", 8, 0.55).save(OUT / "result_lose.png")
-    seal("大捷", 13).save(OUT / "result_seal.png")
-    stroke().save(OUT / "result_stroke.png")
+    if all(f.exists() for f in (BRUSH, CARVE)):
+        brush_char("勝", 3, 0.35).save(OUT / "result_win.png")
+        brush_char("敗", 8, 0.55).save(OUT / "result_lose.png")
+        seal("大捷", 13).save(OUT / "result_seal.png")
+        stroke().save(OUT / "result_stroke.png")
+    else:
+        print(f"没有字体（{FONT_DIR}），跳过「勝」「敗」「大捷」和笔触；字体从 https://github.com/google/fonts/tree/main/ofl 下载")
     paper().save(OUT / "result_paper.png")
     rod().save(OUT / "result_rod.png")
     cap().save(OUT / "result_cap.png")

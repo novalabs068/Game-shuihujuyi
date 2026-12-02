@@ -1,8 +1,5 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/faces/zhi_zhuan_po_pi.png" id="art_face"]
-[ext_resource type="Texture2D" path="res://art/busts/zhi_zhuan_po_pi.png" id="art_bust"]
-[ext_resource type="Texture2D" path="res://art/portraits/zhi_zhuan_po_pi.png" id="art_portrait"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/zhang_san.png" id="1_map"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/zhang_san.png" id="2_bat"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="3_unit"]
@@ -16,9 +13,9 @@ base_hp = 230
 base_atk = 70
 base_def = 12
 base_spd = 100
-portrait = ExtResource("art_portrait")
-bust = ExtResource("art_bust")
-face = ExtResource("art_face")
+portrait_path = "res://art/portraits/zhi_zhuan_po_pi.png"
+bust_path = "res://art/busts/zhi_zhuan_po_pi.png"
+face_path = "res://art/faces/zhi_zhuan_po_pi.png"
 map_sprite = ExtResource("1_map")
 battle_sprite = ExtResource("2_bat")
 attack_style = &"throw"

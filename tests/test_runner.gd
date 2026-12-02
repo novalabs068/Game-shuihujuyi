@@ -1748,6 +1748,9 @@ func test_hero_pool_tiers() -> bool:
 		counts[h.tier] += 1
 		check(h.skill != null and h.skill.description != "", "%s has a described skill" % h.display_name)
 		check(h.portrait != null and h.bust != null and h.face != null, "%s has art" % h.display_name)
+		# 高清人物图（手机、平板屏幕放大后不糊，见 tools/art_pipeline.py）
+		if h.portrait != null:
+			check(h.portrait.get_height() >= 1536 and h.bust.get_width() >= 512 and h.face.get_width() >= 256, "%s art is hi-res" % h.display_name)
 	check_eq(counts, [8, 7, 8, 5], "tier spread 甲8 乙7 丙8 丁5（新加戴宗乙）")
 	# 三位召唤型道士：绝招是召唤、带召唤物、召唤物有战斗小人
 	for id in [&"gongsun_sheng", &"zhu_wu", &"fan_rui"]:
@@ -1811,10 +1814,13 @@ func test_map_routes() -> bool:
 		names.append(place.id)
 		check(Rect2(Vector2.ZERO, map.size).has_point(place.map_position), "%s is on the map" % place.display_name)
 	var count := map.tile_count()
-	check_eq(count, Vector2i(3, 3), "the map is cut into 3×3 tiles")
+	check_eq(count, Vector2i(6, 6), "the map is cut into 6×6 tiles")
 	for y in count.y:
 		for x in count.x:
 			check(ResourceLoader.exists(map.tile_path(x, y)), "tile %s exists" % map.tile_path(x, y))
+	# 高清底图：每块的图是 tile_size × tile_scale 像素（tools/map_hd.py）
+	var tile: Texture2D = load(map.tile_path(0, 0))
+	check_eq(Vector2i(tile.get_size()), map.tile_size * map.tile_scale, "map tiles are %d× hi-res" % map.tile_scale)
 	# 路从路的一头通到另一头，路图里西口通 a、东口通 b
 	for road in map.roads:
 		check(road.points[0].distance_to(map.location(road.a).map_position) < 1.0 and road.points[-1].distance_to(map.location(road.b).map_position) < 1.0, "road %s-%s ends at its places" % [road.a, road.b])

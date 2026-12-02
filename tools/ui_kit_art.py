@@ -2,7 +2,7 @@
 
     python3 tools/ui_kit_art.py
 
-输出到 art/ui/kit_*.png，游戏里用 StyleBoxTexture 九宫格拉伸（边距见 scripts/ui/ui_kit.gd 的 KIT_MARGINS）：
+输出到 art/ui/kit_*.png（2 倍大小），游戏里用 StyleBoxTexture 九宫格拉伸（边距按 1 倍，见 scripts/ui/ui_kit.gd 的 KIT）：
 - kit_slip.png     挂木签（竖着的乌木签，顶上一个系绳的小孔，金边；主菜单「招募、好汉、编队、江湖榜」用）
 - kit_slip_red.png 选中的木签（朱漆）
 - kit_lacquer.png  黑漆金边框（匾额、题签、资源条、名牌）
@@ -22,8 +22,9 @@ from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "art" / "ui"
-## 九宫格零件按 1 倍出图（StyleBoxTexture 的边按图上的像素原样画，不缩放）
-S = 1
+## 九宫格零件按 2 倍出图：游戏里 UiKit.kit_box 把图标成 1 倍大小（ImageTexture.set_size_override），
+## 边距照旧按 1 倍算，手机、平板屏幕按 1.5～2 倍放大时边框还是清楚的
+S = 2
 ## 圆钮整张拉伸显示，画 2 倍更细腻
 DISC_SCALE = 2
 
@@ -44,7 +45,7 @@ def noise(rng: np.random.Generator, h: int, w: int, blur: float, stretch=(1, 1))
 def wood(w: int, h: int, base: tuple, seed: int, vertical=True) -> np.ndarray:
     """木纹：顺着长边的细纹 + 中间亮两边暗的圆柱感。"""
     rng = np.random.default_rng(seed)
-    grain = noise(rng, h, w, 1.2, (16, 1) if vertical else (1, 16))
+    grain = noise(rng, h, w, 1.2 * S, (16 * S, 1) if vertical else (1, 16 * S))
     across = np.linspace(-1, 1, w if vertical else h)
     shade = 1.0 - 0.35 * across ** 2
     shade = shade[None, :] if vertical else shade[:, None]
@@ -81,7 +82,7 @@ def lacquer() -> None:
     w, h = 96 * S, 64 * S
     rng = np.random.default_rng(3)
     g = np.linspace(1.0, 0.62, h)[:, None]
-    n = noise(rng, h, w, 3)
+    n = noise(rng, h, w, 3 * S)
     rgb = np.array((44, 30, 19), np.float32)[None, None, :] * (g * (0.9 + 0.2 * n))[..., None]
     img = to_image(rgb, np.ones((h, w), np.float32))
     d = ImageDraw.Draw(img)
@@ -93,8 +94,8 @@ def lacquer() -> None:
 
 def paper(w: int, h: int, seed: int) -> np.ndarray:
     rng = np.random.default_rng(seed)
-    fib = noise(rng, h, w, 0.8, (1, 6))
-    blot = noise(rng, h, w, 18)
+    fib = noise(rng, h, w, 0.8 * S, (1, 6 * S))
+    blot = noise(rng, h, w, 18 * S)
     rgb = np.array(PAPER, np.float32)[None, None, :] * (0.94 + 0.05 * fib[..., None] - 0.05 * blot[..., None])
     return np.clip(rgb, 0, 255)
 
@@ -112,7 +113,7 @@ def huiwen(d: ImageDraw.ImageDraw, x: int, y: int, sx: int, sy: int, color: tupl
 
 
 def brocade_border(img: Image.Image, width: int) -> None:
-    tile = Image.open(OUT / "result_brocade.png").convert("RGBA").resize((18, 18), Image.LANCZOS)
+    tile = Image.open(OUT / "result_brocade.png").convert("RGBA").resize((18 * S, 18 * S), Image.LANCZOS)
     w, h = img.size
     band = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     for yy in range(0, h, tile.height):

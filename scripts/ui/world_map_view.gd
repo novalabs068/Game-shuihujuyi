@@ -28,9 +28,10 @@ const FIRST_VISIT_TOKENS := 3
 const PAPER := Color("efe7d4")
 const INK := Color("1e1c1a")
 const CINNABAR := Color("be3226")
-## 屏幕外多远以内的底图块先载入；离屏幕再远一截才丢掉，免得在边上来回拖时反复载入
+## 屏幕外多远以内的底图块先载入；离屏幕再远一截才丢掉，免得在边上来回拖时反复载入。
+## 高清底图块小（1024×512），留得太远会攒下几十块，所以只多留半块多
 const TILE_AHEAD := 320.0
-const TILE_KEEP := 1100.0
+const TILE_KEEP := 640.0
 ## 点在落脚点周围这么大一块算点中（三分之二在上面，那里是小景）
 const TAP_AREA := Vector2(190, 210)
 ## 没开放的地名（按级别）：字号
@@ -383,6 +384,9 @@ func _process(_delta: float) -> void:
 			ResourceLoader.THREAD_LOAD_LOADED:
 				var tile := TextureRect.new()
 				tile.texture = ResourceLoader.load_threaded_get(_loading[key])
+				# 高清块（图比地图坐标大 tile_scale 倍）缩回一块的大小
+				tile.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tile.size = Vector2(map.tile_size)
 				tile.position = Vector2(key * map.tile_size)
 				tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 				_tile_layer.add_child(tile)

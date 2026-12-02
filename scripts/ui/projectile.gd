@@ -21,7 +21,7 @@ static func fly(parent: Node, from: Vector2, to: Vector2, p_style: StringName, a
 	p.position = from
 	p.rotation = (to - from).angle()
 	p.z_index = 16
-	p.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	UiKit.pixel_crisp(p)
 	p.scale = Vector2(1.6, 1.6)
 	parent.add_child(p)
 	if seconds <= 0.0:

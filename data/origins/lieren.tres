@@ -2,17 +2,11 @@
 
 [ext_resource type="Resource" path="res://data/martial/chuan_lin_zhui_hun_jian.tres" id="1_fx6um"]
 [ext_resource type="Script" path="res://scripts/data/origin_data.gd" id="1_jtk5r"]
-[ext_resource type="Texture2D" path="res://art/busts/hero_lieren.png" id="2_fx6um"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/hero_lieren_sit.png" id="3_by7k2"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/hero_lieren.png" id="3_mdv2h"]
-[ext_resource type="Texture2D" path="res://art/faces/hero_lieren.png" id="3_red7e"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/hero_lieren.png" id="4_mdv2h"]
-[ext_resource type="Texture2D" path="res://art/portraits/hero_lieren.png" id="5_by7k2"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_2vrm8"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_oxwai"]
-[ext_resource type="Texture2D" path="res://art/portraits/hero_lieren_f.png" id="f_portrait"]
-[ext_resource type="Texture2D" path="res://art/busts/hero_lieren_f.png" id="f_bust"]
-[ext_resource type="Texture2D" path="res://art/faces/hero_lieren_f.png" id="f_face"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/hero_lieren_f.png" id="f_map_sprite"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/hero_lieren_f.png" id="f_battle_sprite"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/hero_lieren_f_sit.png" id="f_sit_sprite"]
@@ -34,9 +28,9 @@ base_hp = 440
 base_atk = 80
 base_def = 30
 base_spd = 114
-portrait = ExtResource("5_by7k2")
-bust = ExtResource("2_fx6um")
-face = ExtResource("3_red7e")
+portrait_path = "res://art/portraits/hero_lieren.png"
+bust_path = "res://art/busts/hero_lieren.png"
+face_path = "res://art/faces/hero_lieren.png"
 map_sprite = ExtResource("4_mdv2h")
 battle_sprite = ExtResource("3_mdv2h")
 attack_style = &"arrow"
@@ -52,9 +46,9 @@ unit = SubResource("Resource_6qvw8")
 start_location = &"dongjing"
 martial = ExtResource("1_fx6um")
 sit_sprite = ExtResource("3_by7k2")
-portrait_female = ExtResource("f_portrait")
-bust_female = ExtResource("f_bust")
-face_female = ExtResource("f_face")
+portrait_female_path = "res://art/portraits/hero_lieren_f.png"
+bust_female_path = "res://art/busts/hero_lieren_f.png"
+face_female_path = "res://art/faces/hero_lieren_f.png"
 map_sprite_female = ExtResource("f_map_sprite")
 battle_sprite_female = ExtResource("f_battle_sprite")
 sit_sprite_female = ExtResource("f_sit_sprite")

@@ -1,10 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Texture2D" path="res://art/pixel/battle/wutai_seng.png" id="1_c6ycc"]
-[ext_resource type="Texture2D" path="res://art/busts/wutai_seng.png" id="2_ksoqx"]
-[ext_resource type="Texture2D" path="res://art/faces/wutai_seng.png" id="3_rie8y"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/wutai_seng.png" id="4_63c2t"]
-[ext_resource type="Texture2D" path="res://art/portraits/wutai_seng.png" id="5_bobmu"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_l266p"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_i8hga"]
 
@@ -25,9 +22,9 @@ base_hp = 430
 base_atk = 104
 base_def = 24
 base_spd = 96
-portrait = ExtResource("5_bobmu")
-bust = ExtResource("2_ksoqx")
-face = ExtResource("3_rie8y")
+portrait_path = "res://art/portraits/wutai_seng.png"
+bust_path = "res://art/busts/wutai_seng.png"
+face_path = "res://art/faces/wutai_seng.png"
 map_sprite = ExtResource("4_63c2t")
 battle_sprite = ExtResource("1_c6ycc")
 attack_style = &"heavy"
