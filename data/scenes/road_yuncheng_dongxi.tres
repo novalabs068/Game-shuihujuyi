@@ -4,8 +4,8 @@
 [ext_resource type="Texture2D" path="res://art/props/chest_open.png" id="2_e2kej"]
 [ext_resource type="Script" path="res://scripts/data/chest_data.gd" id="3_c26t4"]
 [ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="4_4yjn7"]
-[ext_resource type="Resource" path="res://data/events/bao_fu.tres" id="5_jqwp2"]
-[ext_resource type="Texture2D" path="res://art/characters/zhu_tong.png" id="6_wmrhh"]
+[ext_resource type="Resource" path="res://data/events/ling_guan_miao.tres" id="5_jqwp2"]
+[ext_resource type="Texture2D" path="res://art/characters/lei_heng.png" id="6_wmrhh"]
 [ext_resource type="Texture2D" path="res://art/props/fence.png" id="7_44gsy"]
 [ext_resource type="Texture2D" path="res://art/props/willow.png" id="8_bj48o"]
 [ext_resource type="Texture2D" path="res://art/props/well.png" id="9_egqih"]
@@ -37,10 +37,10 @@ medicine_count = 2
 [sub_resource type="Resource" id="Resource_rl2wb"]
 script = ExtResource("4_4yjn7")
 id = &"traveller"
-display_name = "过路人"
+display_name = "雷横"
 sprite = ExtResource("6_wmrhh")
 cell = Vector2i(51, 33)
-lines = PackedStringArray("过路人：这位好汉，留步！")
+lines = PackedStringArray("雷横：你是哪里来的？可曾见着形迹可疑的人？")
 event = ExtResource("5_jqwp2")
 
 [resource]

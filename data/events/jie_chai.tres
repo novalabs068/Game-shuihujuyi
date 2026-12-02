@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="EventData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/event_choice.gd" id="1_choice"]
+[ext_resource type="Script" path="res://scripts/data/event_data.gd" id="2_event"]
+
+[sub_resource type="Resource" id="Resource_c0"]
+script = ExtResource("1_choice")
+label = "替犯人塞二十两"
+cost_silver = 20
+result_text = "公人掂了掂银子，脸色好看了许多。犯人千恩万谢，偷偷塞给你一枚聚义令：「这是一位江湖朋友早年给的，小人带着也是白带。」"
+tokens = 1
+
+[sub_resource type="Resource" id="Resource_c1"]
+script = ExtResource("1_choice")
+label = "喝住公人"
+result_text = "「天子脚下的官道，也由得你们这般作践人？」两个公人对望一眼，悻悻地押着犯人走了。"
+experience = 150
+
+[sub_resource type="Resource" id="Resource_c2"]
+script = ExtResource("1_choice")
+label = "不关我事"
+result_text = "你压低斗笠走了过去，背后传来水火棍落在皮肉上的声音。"
+
+[resource]
+script = ExtResource("2_event")
+id = &"jie_chai"
+title = "解差的规矩"
+text = "树下两个公人押着一个刺配的犯人，正逼他拿钱：「不使钱，这一路上有你的苦头吃！」犯人哭丧着脸，只是说没有。"
+choices = Array[ExtResource("1_choice")]([SubResource("Resource_c0"), SubResource("Resource_c1"), SubResource("Resource_c2")])
+once = true
