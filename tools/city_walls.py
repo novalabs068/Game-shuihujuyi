@@ -93,13 +93,13 @@ def main():
         change(rows)
         text = text[:found.start(1)] + "\n".join("".join(r) for r in rows) + text[found.end(1):]
         # 图换了名字，uid 也不要了
-        text = re.sub(r'(<?)( uid="[^"]*")?( path="res://art/pixel/buildings/)cheng_men\.png"', r'\1\3city_gate.png"', text)
+        text = re.sub(r'(<?)( uid="[^"]*")?( path="res://art/buildings/)cheng_men\.png"', r'\1\3city_gate.png"', text)
         if name.startswith("dongjing"):
             text = text.replace("cell = Vector2i(55, 55)\noffset = Vector2(0, 24)", "cell = Vector2i(55, 55)", 1)
             for x in (52, 58):
                 text = text.replace("cell = Vector2i(%d, 51)" % x, "cell = Vector2i(%d, 56)" % x, 1)
-            gate = "res://art/pixel/buildings/city_side_gate.png"
-            pier = "res://art/pixel/props/city_pier.png"
+            gate = "res://art/buildings/city_side_gate.png"
+            pier = "res://art/props/city_pier.png"
             text = add_props(text, [(gate, (28, 31), (0, 4)), (gate, (83, 31), (0, 4)), (pier, (28, 38), (0, 2)), (pier, (83, 38), (0, 2))])
         else:
             # 宝箱原来在门楼背后，看不见，往西挪几格

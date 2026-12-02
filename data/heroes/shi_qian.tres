@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_l0n7y"]
-[ext_resource type="Texture2D" path="res://art/pixel/battle/shi_qian.png" id="1_p8fww"]
+[ext_resource type="Texture2D" path="res://art/battle/shi_qian.png" id="1_p8fww"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_r4hhm"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/shi_qian.png" id="3_mhilm"]
+[ext_resource type="Texture2D" path="res://art/characters/shi_qian.png" id="3_mhilm"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_l6byi"]
 
 [sub_resource type="Resource" id="Resource_ekhxr"]

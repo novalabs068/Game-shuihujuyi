@@ -3,12 +3,12 @@
 [ext_resource type="Script" path="res://scripts/data/origin_data.gd" id="1_o"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_u"]
 [ext_resource type="Resource" path="res://data/martial/zhu_sha_qu_xie_fu.tres" id="3_m"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/hero_daoshi.png" id="t3"]
-[ext_resource type="Texture2D" path="res://art/pixel/battle/hero_daoshi.png" id="t4"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/hero_daoshi_sit.png" id="t5"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/hero_daoshi_f.png" id="t9"]
-[ext_resource type="Texture2D" path="res://art/pixel/battle/hero_daoshi_f.png" id="t10"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/hero_daoshi_f_sit.png" id="t11"]
+[ext_resource type="Texture2D" path="res://art/characters/hero_daoshi.png" id="t3"]
+[ext_resource type="Texture2D" path="res://art/battle/hero_daoshi.png" id="t4"]
+[ext_resource type="Texture2D" path="res://art/characters/hero_daoshi_sit.png" id="t5"]
+[ext_resource type="Texture2D" path="res://art/characters/hero_daoshi_f.png" id="t9"]
+[ext_resource type="Texture2D" path="res://art/battle/hero_daoshi_f.png" id="t10"]
+[ext_resource type="Texture2D" path="res://art/characters/hero_daoshi_f_sit.png" id="t11"]
 
 [sub_resource type="Resource" id="Resource_unit"]
 script = ExtResource("2_u")

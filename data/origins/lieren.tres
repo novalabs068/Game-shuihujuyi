@@ -2,14 +2,14 @@
 
 [ext_resource type="Resource" path="res://data/martial/chuan_lin_zhui_hun_jian.tres" id="1_fx6um"]
 [ext_resource type="Script" path="res://scripts/data/origin_data.gd" id="1_jtk5r"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/hero_lieren_sit.png" id="3_by7k2"]
-[ext_resource type="Texture2D" path="res://art/pixel/battle/hero_lieren.png" id="3_mdv2h"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/hero_lieren.png" id="4_mdv2h"]
+[ext_resource type="Texture2D" path="res://art/characters/hero_lieren_sit.png" id="3_by7k2"]
+[ext_resource type="Texture2D" path="res://art/battle/hero_lieren.png" id="3_mdv2h"]
+[ext_resource type="Texture2D" path="res://art/characters/hero_lieren.png" id="4_mdv2h"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_2vrm8"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_oxwai"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/hero_lieren_f.png" id="f_map_sprite"]
-[ext_resource type="Texture2D" path="res://art/pixel/battle/hero_lieren_f.png" id="f_battle_sprite"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/hero_lieren_f_sit.png" id="f_sit_sprite"]
+[ext_resource type="Texture2D" path="res://art/characters/hero_lieren_f.png" id="f_map_sprite"]
+[ext_resource type="Texture2D" path="res://art/battle/hero_lieren_f.png" id="f_battle_sprite"]
+[ext_resource type="Texture2D" path="res://art/characters/hero_lieren_f_sit.png" id="f_sit_sprite"]
 
 [sub_resource type="Resource" id="Resource_lqkfy"]
 script = ExtResource("7_oxwai")

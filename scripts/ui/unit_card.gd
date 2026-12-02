@@ -48,6 +48,8 @@ var unit: BattleUnit
 var home_position := Vector2.ZERO
 
 var _figure: TextureRect
+## 身上贴的是像素小人（化墨着色器按像素格子化开）；高清小人、版画立绘都不是
+var _figure_pixel := false
 var _plate: PanelContainer
 var _name_label: Label
 var _hp_bar: ProgressBar
@@ -96,11 +98,12 @@ func setup(p_unit: BattleUnit) -> void:
 	_facing = -1.0 if enemy else 1.0
 	_figure.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_figure)
-	var sprite := unit.data.battle_sprite if unit.data.battle_sprite != null else unit.data.map_sprite
+	var sprite := HdArt.of(unit.data.battle_sprite if unit.data.battle_sprite != null else unit.data.map_sprite)
 	if sprite != null:
-		# 像素小人按整数倍放大，底边中点对齐脚底
+		# 小人按整数倍放大，底边中点对齐脚底（高清图已标回旧像素大小，倍数照旧算）
 		_figure.texture = sprite
-		_figure.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+		_figure_pixel = not HdArt.is_hd(sprite)
+		_figure.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR if _figure_pixel else CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		# 高清战斗小人是按 2 倍高度切的，所以少放大一半；大家像素粗细一样，高矮就和原图一样（野兽矮一截）
 		var k := PIXEL_SCALE / 2 if unit.data.battle_sprite != null else PIXEL_SCALE
 		while k > 1 and sprite.get_height() * k > FIGURE_HEIGHT + 24:
@@ -558,7 +561,7 @@ func _fall() -> void:
 	_stop(_pose)
 	var mat := ShaderMaterial.new()
 	mat.shader = DISSOLVE
-	mat.set_shader_parameter("pixel_art", _figure.texture == unit.data.battle_sprite or _figure.texture == unit.data.map_sprite)
+	mat.set_shader_parameter("pixel_art", _figure_pixel)
 	_figure.material = mat
 	var t := create_tween()
 	if not unit.is_summon():

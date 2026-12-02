@@ -1859,8 +1859,8 @@ func test_arrivals_not_hidden() -> bool:
 					continue
 				var bottom := prop.cell.y + 0.95 + prop.offset.y / (tp * 3)
 				var cx := prop.cell.x + 0.5 + prop.offset.x / (tp * 3)
-				var half := prop.texture.get_width() / tp / 2.0
-				var top := bottom - prop.texture.get_height() / tp
+				var half := prop.art_size().x / tp / 2.0
+				var top := bottom - prop.art_size().y / tp
 				var hidden := absf(feet.x - cx) < half and feet.y > top and feet.y < bottom
 				check(not hidden, "%s 的到达格 %s 藏在 %s 后面" % [id, cell, prop.texture.resource_path.get_file()])
 	return true

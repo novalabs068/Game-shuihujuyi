@@ -1,12 +1,12 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/fan_rui.png" id="1_bs"]
+[ext_resource type="Texture2D" path="res://art/battle/fan_rui.png" id="1_bs"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/fan_rui.png" id="3_m"]
+[ext_resource type="Texture2D" path="res://art/characters/fan_rui.png" id="3_m"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_t"]
-[ext_resource type="Texture2D" path="res://art/pixel/battle/yin_bing.png" id="8_sb"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/yin_bing.png" id="8_sm"]
+[ext_resource type="Texture2D" path="res://art/battle/yin_bing.png" id="8_sb"]
+[ext_resource type="Texture2D" path="res://art/characters/yin_bing.png" id="8_sm"]
 
 [sub_resource type="Resource" id="Resource_summon"]
 script = ExtResource("1_u")

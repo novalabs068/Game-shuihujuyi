@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/bounty_data.gd" id="1_butb5"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="2_8pxwq"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/ma_zei.png" id="3_at3mu"]
+[ext_resource type="Texture2D" path="res://art/characters/ma_zei.png" id="3_at3mu"]
 [ext_resource type="Resource" path="res://data/enemies/ma_zei.tres" id="4_p3j4o"]
 [ext_resource type="Script" path="res://scripts/data/stage_data.gd" id="5_ntpdx"]
 

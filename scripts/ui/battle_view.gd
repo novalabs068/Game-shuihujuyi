@@ -983,8 +983,8 @@ func _portrait(unit: BattleUnit, height: float, flip: bool) -> TextureRect:
 	rect.texture = unit.data.portrait
 	if rect.texture == null:
 		# 没有版画立绘的（少数敌人）：用放大的像素小人
-		rect.texture = unit.data.battle_sprite if unit.data.battle_sprite != null else unit.data.map_sprite
-		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		rect.texture = HdArt.of(unit.data.battle_sprite if unit.data.battle_sprite != null else unit.data.map_sprite)
+		rect.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS if HdArt.is_hd(rect.texture) else CanvasItem.TEXTURE_FILTER_NEAREST
 	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
 	rect.flip_h = flip
@@ -1189,7 +1189,8 @@ func _refresh() -> void:
 		var art := actor.data.bust
 		var pixel := art == null
 		if pixel:
-			art = actor.data.battle_sprite if actor.data.battle_sprite != null else actor.data.map_sprite
+			art = HdArt.of(actor.data.battle_sprite if actor.data.battle_sprite != null else actor.data.map_sprite)
+			pixel = not HdArt.is_hd(art)
 		_actor_bust.texture = art
 		_actor_bust.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST if pixel else CanvasItem.TEXTURE_FILTER_PARENT_NODE
 		_actor_label.text = actor.display_name()
@@ -1352,8 +1353,9 @@ func _bead(u: BattleUnit, current: bool) -> Control:
 	var face := TextureRect.new()
 	var art := u.data.face if u.data.face != null else u.data.bust
 	if art == null:
-		art = u.data.battle_sprite if u.data.battle_sprite != null else u.data.map_sprite
-		face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		art = HdArt.of(u.data.battle_sprite if u.data.battle_sprite != null else u.data.map_sprite)
+		if not HdArt.is_hd(art):
+			face.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	face.texture = art
 	face.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	face.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/bai_sheng.png" id="1_pv6if"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/bai_sheng.png" id="4_i42m8"]
+[ext_resource type="Texture2D" path="res://art/battle/bai_sheng.png" id="1_pv6if"]
+[ext_resource type="Texture2D" path="res://art/characters/bai_sheng.png" id="4_i42m8"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="4_pv6if"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="5_i42m8"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="6_1od8b"]

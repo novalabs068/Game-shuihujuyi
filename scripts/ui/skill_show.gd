@@ -18,17 +18,17 @@ const SHOWS := {
 }
 ## 照平常一下一下打的绝招，每一下加的影子
 const FLAVORS := {"景阳伏虎拳": &"tiger", "泰岳争跤": &"tiger"}
-const WILLOW := preload("res://art/pixel/fx/willow.png")
-const CHAIN_HORSE := preload("res://art/pixel/fx/chain_horse.png")
+const WILLOW := preload("res://art/skill/willow.png")
+const CHAIN_HORSE := preload("res://art/skill/chain_horse.png")
 ## 甲马图横排几帧（四个步态）
 const HORSE_FRAMES := 4
-const CANNON := preload("res://art/pixel/fx/cannon.png")
+const CANNON := preload("res://art/skill/cannon.png")
 ## 炮口在火炮图里的位置（从底边中点量，像素，炮口朝右）
 const CANNON_MUZZLE := Vector2(37, -51)
 ## 横抡时上下方向压扁多少（斜俯视的地面）
 const SWEEP_FLAT := 0.6
-const DRAGON := preload("res://art/pixel/fx/dragon.png")
-const TIGER := preload("res://art/pixel/battle/da_chong.png")
+const DRAGON := preload("res://art/skill/dragon.png")
+const TIGER := preload("res://art/battle/da_chong.png")
 ## 像素画放大几倍（和人物一样粗细）
 const PIXEL := 2.0
 const LEAF_GREEN := Color("7fb040")
@@ -149,8 +149,8 @@ func _flash(strength := 0.8) -> void:
 ## 放一张像素画（底边中点对准 at）。
 func _picture(tex: Texture2D, at: Vector2, k := PIXEL, layer := 6) -> Sprite2D:
 	var s := Sprite2D.new()
-	s.texture = tex
-	UiKit.pixel_crisp(s)
+	s.texture = HdArt.of(tex)
+	HdArt.apply_filter(s, s.texture)
 	s.centered = false
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
 	s.position = at
@@ -252,8 +252,9 @@ func _show_willow() -> void:
 	var spot := _center() - Vector2(255.0 * f, 0)
 	await view.engage(me, spot)
 	var root := spot + Vector2(84.0 * f, 8)
-	var w := WILLOW.get_width()
-	var h := WILLOW.get_height()
+	# 高清图，按标回的旧像素大小算（见 HdArt）
+	var w := HdArt.of(WILLOW).get_width()
+	var h := HdArt.of(WILLOW).get_height()
 	# 树先长在地上：根埋着，只露上面八成
 	var tree := _picture(WILLOW, root, PIXEL, 2)
 	tree.region_enabled = true
@@ -405,7 +406,7 @@ func _show_horses() -> void:
 func _horse(at: Vector2, k: float, layer: int) -> Sprite2D:
 	var s := _picture(CHAIN_HORSE, at, k, layer)
 	s.hframes = HORSE_FRAMES
-	s.offset.x = -CHAIN_HORSE.get_width() / float(HORSE_FRAMES) / 2.0
+	s.offset.x = -HdArt.of(CHAIN_HORSE).get_width() / float(HORSE_FRAMES) / 2.0
 	return s
 
 
@@ -417,7 +418,7 @@ func _show_dragon() -> void:
 	var c := _center()
 	var from := me.hit_point()
 	var pic := _picture(DRAGON, from, 0.4, 6)
-	pic.offset.y = -DRAGON.get_height() / 2.0
+	pic.offset.y = -HdArt.of(DRAGON).get_height() / 2.0
 	pic.modulate = Color(1.2, 1.2, 1.2, 0.0)
 	var up := Vector2(lerpf(from.x, c.x, 0.2), 170)
 	var t := pic.create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
@@ -973,8 +974,8 @@ static func strike_shadow(p_view: BattleView, card: UnitCard, kind: StringName, 
 		return
 	var dir := card.facing()
 	var s := Sprite2D.new()
-	s.texture = TIGER
-	UiKit.pixel_crisp(s)
+	s.texture = HdArt.of(TIGER)
+	HdArt.apply_filter(s, s.texture)
 	s.scale = Vector2(3.2 * dir, 3.2)
 	s.position = card.hit_point() + Vector2(-90.0 * dir, -50 - step * 14)
 	s.rotation = -0.35 * dir

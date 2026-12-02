@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/shan_zei_tou_mu.png" id="1_2v82s"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/shan_zei_tou_mu.png" id="4_asp6p"]
+[ext_resource type="Texture2D" path="res://art/battle/shan_zei_tou_mu.png" id="1_2v82s"]
+[ext_resource type="Texture2D" path="res://art/characters/shan_zei_tou_mu.png" id="4_asp6p"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_52m8u"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_hd1cg"]
 

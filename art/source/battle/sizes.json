@@ -1,0 +1,298 @@
+{
+ "an_daoquan": [
+  42,
+  84
+ ],
+ "bai_sheng": [
+  56,
+  78
+ ],
+ "cao_zheng": [
+  54,
+  102
+ ],
+ "cha_bo": [
+  44,
+  94
+ ],
+ "cui_daocheng": [
+  61,
+  94
+ ],
+ "da_chong": [
+  70,
+  64
+ ],
+ "dai_zong": [
+  45,
+  94
+ ],
+ "dao_mu_zei": [
+  47,
+  88
+ ],
+ "deng_long": [
+  64,
+  98
+ ],
+ "dong_chao": [
+  50,
+  94
+ ],
+ "du_fang_da_shou": [
+  54,
+  92
+ ],
+ "du_qian": [
+  44,
+  114
+ ],
+ "fan_rui": [
+  55,
+  96
+ ],
+ "fu_an": [
+  40,
+  96
+ ],
+ "gongsun_sheng": [
+  57,
+  96
+ ],
+ "guan_bing_gong_shou": [
+  48,
+  88
+ ],
+ "hero_biaoshi": [
+  59,
+  94
+ ],
+ "hero_biaoshi_f": [
+  51,
+  90
+ ],
+ "hero_daoshi": [
+  46,
+  94
+ ],
+ "hero_daoshi_f": [
+  50,
+  92
+ ],
+ "hero_langzhong": [
+  47,
+  94
+ ],
+ "hero_langzhong_f": [
+  45,
+  88
+ ],
+ "hero_lieren": [
+  62,
+  96
+ ],
+ "hero_lieren_f": [
+  54,
+  92
+ ],
+ "hero_youxia": [
+  48,
+  94
+ ],
+ "hero_youxia_f": [
+  47,
+  94
+ ],
+ "hua_rong": [
+  48,
+  94
+ ],
+ "huyan_zhuo": [
+  59,
+  96
+ ],
+ "jiang_men_shen": [
+  82,
+  108
+ ],
+ "lei_tai_jiao_tou": [
+  45,
+  96
+ ],
+ "li_kui": [
+  48,
+  90
+ ],
+ "li_si": [
+  36,
+  84
+ ],
+ "li_zhong": [
+  45,
+  102
+ ],
+ "lian_gun_zhuang_ke": [
+  46,
+  100
+ ],
+ "lie_hu": [
+  73,
+  102
+ ],
+ "lin_chong": [
+  58,
+  98
+ ],
+ "lin_zhong_qiang_ren": [
+  45,
+  86
+ ],
+ "ling_zhen": [
+  64,
+  96
+ ],
+ "lu_qian": [
+  43,
+  100
+ ],
+ "lu_zhishen": [
+  54,
+  98
+ ],
+ "ma_zei": [
+  48,
+  90
+ ],
+ "old_monk": [
+  37,
+  72
+ ],
+ "qiao_fu": [
+  63,
+  92
+ ],
+ "qin_bing": [
+  50,
+  110
+ ],
+ "qin_ming": [
+  66,
+  98
+ ],
+ "qiu_xiaoyi": [
+  45,
+  102
+ ],
+ "shan_zei_tou_mu": [
+  59,
+  88
+ ],
+ "shi_en": [
+  51,
+  102
+ ],
+ "shi_jin": [
+  67,
+  90
+ ],
+ "shi_qian": [
+  37,
+  86
+ ],
+ "shui_kou": [
+  44,
+  96
+ ],
+ "song_wan": [
+  52,
+  92
+ ],
+ "sun_erniang": [
+  38,
+  88
+ ],
+ "tai_wei_jia_ding": [
+  49,
+  90
+ ],
+ "tian_jiang": [
+  59,
+  102
+ ],
+ "wang_dingliu": [
+  35,
+  78
+ ],
+ "wang_lun": [
+  44,
+  98
+ ],
+ "wu_song": [
+  64,
+  90
+ ],
+ "wu_yong": [
+  40,
+  88
+ ],
+ "wutai_seng": [
+  61,
+  94
+ ],
+ "xi_men_qing": [
+  43,
+  100
+ ],
+ "xue_ba": [
+  47,
+  102
+ ],
+ "xun_jie_ya_yi": [
+  51,
+  98
+ ],
+ "yang_zhi": [
+  46,
+  102
+ ],
+ "ye_lang": [
+  74,
+  66
+ ],
+ "ye_zhu": [
+  66,
+  62
+ ],
+ "ye_zhu_wang": [
+  82,
+  80
+ ],
+ "yin_bing": [
+  55,
+  102
+ ],
+ "yu_baosi": [
+  51,
+  114
+ ],
+ "zhang_du_jian": [
+  55,
+  98
+ ],
+ "zhang_qing": [
+  47,
+  97
+ ],
+ "zhang_san": [
+  39,
+  82
+ ],
+ "zhu_gui": [
+  44,
+  88
+ ],
+ "zhu_wu": [
+  54,
+  96
+ ]
+}

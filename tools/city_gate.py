@@ -4,14 +4,16 @@
 
 原图 art/inbox/pixel_fix_citygate_a.jpg（取城楼）、_b.jpg（取城台）、pixel_fix_sidegate.jpg（敌楼）；
 门洞、城墙、走道、矮墩是程序画的，砖色从城台上取。需要 Pillow、numpy。
+城门楼和便门敌楼后来换成了高清图（tools/building_hd.py 出到 art/buildings），这里画的像素版
+只存到 art/inbox 留作对照，不再覆盖游戏里的图。
 """
 import sys
 sys.path.insert(0,'tools')
 from pixel_pipeline import *
 import numpy as np
 IN=Path('art/inbox')
-BUILD=Path('art/pixel/buildings')
-PROPS=Path('art/pixel/props')
+BUILD=Path('art/inbox')
+PROPS=Path('art/inbox')
 def load(name):
     i=Image.open(IN/name).convert('RGBA');i.putalpha(background_mask(i));return i
 a=load('pixel_fix_citygate_a.jpg');b=load('pixel_fix_citygate_b.jpg')
@@ -41,7 +43,7 @@ for y in range(H-60,H):
             edge=(np.degrees(np.arctan2(sp-y,x-cx))%15)<2.6 if y<sp else y%6==0
             if edge: n[y,x]=D
         elif d<R+6 : n[y,x]=INK
-Image.fromarray(n).save(BUILD/'city_gate.png')
+Image.fromarray(n).save(BUILD/'city_gate_pixel.png')
 # 门洞里的暗影（画在地上、人脚底下），上深下浅
 s=np.zeros((44,44,4),np.uint8)
 for y in range(44):
@@ -98,7 +100,7 @@ q=np.array(e);edge=[x for x in range(q.shape[1]) if x<6 or x>=q.shape[1]-6]
 q[int(q.shape[0]*.82):,edge]=0;e=Image.fromarray(q)
 pier=w[:,:W2].copy();pier[10:,0]=pier[10:,W2-1]=(44,45,48,255)
 out=Image.new('RGBA',(W2,e.height+WH-5));out.paste(e,(1,0),e);pi=Image.fromarray(pier);out.paste(pi,(0,e.height-5),pi)
-out.save(BUILD/'city_side_gate.png')
+out.save(BUILD/'city_side_gate_pixel.png')
 # 便门矮墩：俯视的台面 + 正面
 PW=32;DECK=16;m=np.zeros((DECK+WH-9,PW,4),np.uint8)
 m[DECK:]=w[9:,:PW];m[DECK:,0]=m[DECK:,PW-1]=(44,45,48,255)

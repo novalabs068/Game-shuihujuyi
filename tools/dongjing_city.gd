@@ -5,7 +5,7 @@ extends SceneTree
 ##     godot --headless --path . --script res://tools/dongjing_city.gd
 
 const PATH := "res://data/scenes/dongjing_street.tres"
-const HOUSES := "res://art/pixel/buildings/"
+const HOUSES := "res://art/buildings/"
 ## 城墙里面（不含墙）
 const INSIDE := Rect2i(29, 25, 54, 30)
 ## 相国寺院墙里面，不动

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/deng_long.png" id="1_x7crf"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/deng_long.png" id="4_7fvns"]
+[ext_resource type="Texture2D" path="res://art/battle/deng_long.png" id="1_x7crf"]
+[ext_resource type="Texture2D" path="res://art/characters/deng_long.png" id="4_7fvns"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_5aaek"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_oqisj"]
 

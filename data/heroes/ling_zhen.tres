@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_kna12"]
-[ext_resource type="Texture2D" path="res://art/pixel/battle/ling_zhen.png" id="1_ycvgd"]
+[ext_resource type="Texture2D" path="res://art/battle/ling_zhen.png" id="1_ycvgd"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_4fyqs"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/ling_zhen.png" id="3_ycvgd"]
+[ext_resource type="Texture2D" path="res://art/characters/ling_zhen.png" id="3_ycvgd"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_65r65"]
 
 [sub_resource type="Resource" id="Resource_sjr6a"]

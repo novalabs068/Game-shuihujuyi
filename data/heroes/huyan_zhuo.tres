@@ -1,9 +1,9 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/pixel/battle/huyan_zhuo.png" id="1_0jnoo"]
+[ext_resource type="Texture2D" path="res://art/battle/huyan_zhuo.png" id="1_0jnoo"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_s84ih"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_jgosu"]
-[ext_resource type="Texture2D" path="res://art/pixel/characters/huyan_zhuo.png" id="3_0jnoo"]
+[ext_resource type="Texture2D" path="res://art/characters/huyan_zhuo.png" id="3_0jnoo"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_uy7e6"]
 
 [sub_resource type="Resource" id="Resource_8viyb"]

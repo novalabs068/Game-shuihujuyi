@@ -219,10 +219,10 @@ static func unit_picture(data: UnitData, side: int, flip := false, prefer_face :
 	var texture: Texture2D = data.face if prefer_face else data.bust
 	var pixel := texture == null and data.map_sprite != null
 	if pixel:
-		texture = data.map_sprite
+		texture = HdArt.of(data.map_sprite)
 	var rect := picture(texture, side, flip)
 	if pixel:
-		pixel_crisp(rect)
+		HdArt.apply_filter(rect, texture)
 	return rect
 
 

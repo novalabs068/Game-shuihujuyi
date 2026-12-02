@@ -1,3 +1,5 @@
+# 注意：人物小图已改成高清插画（tools/sprite_hd.py 出到 art/characters、art/battle），art/pixel 下的像素小人已删除；
+# 这个脚本只留作当初怎么切像素小人的记录，跑出来的图游戏不再用。
 """美术效果修复那一批像素图的切图记录：小人、建筑、铺面、树、行囊图标（原图 art/inbox/pixel_fix_*、icons_items）。
 
     python3 tools/art_fix_slice.py    # 在项目根目录跑，跑完再跑 tools/sprite_cleanup.py
