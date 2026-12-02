@@ -84,7 +84,9 @@ var scrolls: Array[Dictionary] = []
 ## 选用的阵法（Formations 的 id）
 var formation: StringName = Formations.DEFAULT
 ## 江湖履历：打赢几场、其中游荡小怪几只、闯荡了多少秒（主角页显示）
-var record: Dictionary = {"wins": 0, "roamers": 0, "play_seconds": 0.0, "arena": 0, "odd_jobs": 0, "city_jobs": 0}
+var record: Dictionary = {"wins": 0, "roamers": 0, "play_seconds": 0.0, "arena": 0, "odd_jobs": 0, "city_jobs": 0, "losses": 0, "flees": 0}
+## 战报：最近 BattleReport.KEEP 场仗，新的在前（每份的格式见 BattleReport.build）
+var battle_reports: Array = []
 ## 小悬赏：{地区 id: [{enemy, name, need, have, silver, exp, tokens}, ...]}，见 OddJobs
 var jobs: Dictionary = {}
 ## 地图左上「指引」正在追踪的一件事（江湖榜某一行的 kind、text、detail、location）；空 = 默认追踪「上梁山」（境界）
@@ -1121,6 +1123,22 @@ func vitality_of(id: StringName) -> float:
 
 
 ## 打完一仗（赢、输、撤退都算）记下我方每人剩的气血。擂台不算（main 不调这里）。
+## 记一份战报（BattleReport.build 生成的），顺带记总的输、撤场数（赢的场数 record_win 记）。
+func add_report(report: Dictionary) -> void:
+	BattleReport.push(battle_reports, report)
+	match report.get("result", ""):
+		BattleReport.LOSE:
+			record["losses"] = int(record.get("losses", 0)) + 1
+		BattleReport.FLEE:
+			record["flees"] = int(record.get("flees", 0)) + 1
+
+
+## 眼下所在地点的名字（战报用）；不在大地图的地点上返回空。
+func location_name() -> String:
+	var loc: LocationData = GameDB.maps[DEFAULT_MAP].location(location_id)
+	return loc.display_name if loc != null else ""
+
+
 func record_battle(model: BattleModel) -> void:
 	var after := Vitality.after_battle(model)
 	for id in after:
@@ -1322,7 +1340,8 @@ func reset() -> void:
 	martial_side = &""
 	martial_levels.clear()
 	positions.clear()
-	record = {"wins": 0, "roamers": 0, "play_seconds": 0.0, "arena": 0, "odd_jobs": 0, "city_jobs": 0}
+	record = {"wins": 0, "roamers": 0, "play_seconds": 0.0, "arena": 0, "odd_jobs": 0, "city_jobs": 0, "losses": 0, "flees": 0}
+	battle_reports = []
 	jobs = {}
 	tracked = {}
 	city_jobs = {}
@@ -1413,6 +1432,7 @@ func save_game() -> void:
 		"yiqi": yiqi,
 		"pages": pages,
 		"record": record,
+		"battle_reports": battle_reports,
 		"jobs": jobs,
 		"tracked": tracked,
 		"city_jobs": city_jobs,
@@ -1516,6 +1536,9 @@ func load_game() -> void:
 	var saved_record: Dictionary = data.get("record", {})
 	for key in record:
 		record[key] = saved_record.get(key, record[key])
+	# 老存档没有战报，从空的开始
+	var saved_reports: Array = data.get("battle_reports", [])
+	battle_reports = saved_reports.filter(func(r: Variant) -> bool: return r is Dictionary)
 	jobs = data.get("jobs", {})
 	tracked = data.get("tracked", {})
 	city_jobs = data.get("city_jobs", {})

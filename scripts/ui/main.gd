@@ -192,19 +192,28 @@ func _start_story_battle(stage: StageData, resume_at: int, story: StoryData) -> 
 	screen.allow_retry = true
 	screen.free_exit = true
 	screen.retry_requested.connect(_start_story_battle.bind(stage, resume_at, story))
+	var story_place := _place_name(where)
 	screen.exit_requested.connect(func() -> void:
 		GameState.record_battle(screen.model)
+		GameState.add_report(BattleReport.build(screen.model, "列传", story_place, BattleReport.FLEE, _now()))
 		GameState.save_game()
 		_go_home())
 	screen.finished.connect(func(won: bool) -> void:
 		GameState.record_battle(screen.model)
+		var report := BattleReport.build(screen.model, "列传", story_place, BattleReport.WIN if won else BattleReport.LOSE, _now())
 		if not won:
+			GameState.add_report(report)
 			GameState.save_game()
 			_go_home("「%s」没能打赢，下次从这一段开头再来。" % story.title)
 			return
 		var r: Dictionary = Encounters.rewards(screen.model)
-		GameState.add_rewards(r["exp"], r["silver"])
-		GameState.record_win()
+		var ups := GameState.add_rewards(r["exp"], r["silver"])
+		_add_base_gains(report, r)
+		for up in ups:
+			BattleReport.add_gain(report, up)
+		var bond_text := GameState.record_win()
+		BattleReport.add_gain(report, bond_text)
+		GameState.add_report(report)
 		GameState.save_game()
 		_start_story(story, resume_at))
 	_set_screen(screen)
@@ -325,10 +334,13 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 	screen.retry_requested.connect(_start_battle.bind(stage, destination, progress, bonus, return_scene))
 	var leave := func(notice: String) -> void:
 		_go_home(notice)
+	var kind := _battle_kind(bonus)
+	var place: String = (GameDB.scenes[return_scene] as SceneData).title if return_scene != "" else _place_name(where)
 	screen.exit_requested.connect(func() -> void:
+		GameState.add_report(BattleReport.build(screen.model, kind, place, BattleReport.FLEE, _now()))
 		if not arena:
 			GameState.record_battle(screen.model)
-			GameState.save_game()
+		GameState.save_game()
 		leave.call(""))
 	screen.finished.connect(func(won: bool) -> void:
 		if not arena:
@@ -336,15 +348,18 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 		GameState.finish_roamer(won)
 		var bond_text := GameState.record_win() if won else ""
 		var notice := ""
+		var report := BattleReport.build(screen.model, kind, place, BattleReport.WIN if won else BattleReport.LOSE, _now())
 		if won:
 			var renown_before := GameState.renown()
 			var r: Dictionary = Encounters.rewards(screen.model)
 			var ups := GameState.add_rewards(r["exp"], r["silver"])
+			_add_base_gains(report, r)
 			# 修为：打赢一场和银两一样多
 			GameState.xiuwei += r["silver"]
 			var parts := PackedStringArray()
 			if r["silver"] > 0:
 				parts.append("修为 +%d" % r["silver"])
+				BattleReport.add_gain(report, "修为 +%d" % r["silver"])
 			if bonus.get("text", "") != "":
 				parts.append(GameState.fill_text(String(bonus["text"])))
 			# 悬赏给指定品质的装备；普通遇敌有机会掉一件凡品
@@ -356,6 +371,7 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 			var extra := Rewards.grant(bonus.get("tokens", 0), bonus.get("silver", 0), bonus.get("experience", 0), drop, bonus.get("medicine", &""))
 			if extra != "":
 				parts.append(extra)
+				BattleReport.add_gain(report, extra)
 			# 残页（合成技能书用）：乙甲等悬赏、擂台指定关给；普通遇敌偶尔掉一张
 			var page_count: int = bonus.get("pages", 0)
 			if bonus.has("miji_quality"):
@@ -365,6 +381,7 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 			var scroll_text := Rewards.grant_pages(page_count)
 			if scroll_text != "":
 				parts.append(scroll_text)
+				BattleReport.add_gain(report, scroll_text)
 			GameState.set_flag(bonus.get("flag", ""))
 			if bonus.has("arena_round"):
 				GameState.record["arena"] = maxi(Arena.best(), bonus["arena_round"])
@@ -372,6 +389,7 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 				var up := GameState.pass_trial(bonus["trial"])
 				if up != "":
 					parts.append(up)
+					BattleReport.add_gain(report, up)
 			# 头目第一次被打败，记下来（算名望）
 			for e in stage.enemies:
 				if e.is_boss:
@@ -388,18 +406,57 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 			parts.append_array(ups)
 			if bond_text != "":
 				parts.append(bond_text)
+			for text in [mingqi, job_text, city_text] + Array(ups) + [bond_text]:
+				BattleReport.add_gain(report, text)
 			if GameState.can_try_trial() and not Renown.can_try(GameState.realm, renown_before):
 				parts.append("江湖名望到了 %d，可以去主角页纳「投名状」升境界了" % GameState.renown())
 			var hurt := _wounded_text()
 			if hurt != "" and not arena:
 				parts.append(hurt)
 			notice = "　".join(parts)
-			GameState.save_game()
-		elif not won:
+		else:
 			notice = "" if arena else "败下阵来，全队都受了重伤。先歇歇脚、吃点药再走。"
-			GameState.save_game()
+		GameState.add_report(report)
+		GameState.save_game()
 		leave.call(notice))
 	_set_screen(screen)
+
+
+## 战报里这一仗的来历：看 main 收到的额外奖励（bonus）是哪一种。
+func _battle_kind(bonus: Dictionary) -> String:
+	if bonus.has("opening"):
+		return "初出茅庐"
+	if bonus.has("arena_round"):
+		return "擂台"
+	if bonus.has("trial"):
+		return "投名状"
+	if bonus.has("equip_quality"):
+		return "悬赏"
+	if not bonus.is_empty():
+		return "奇遇"
+	return "遇敌"
+
+
+## 战报里的地点名：大地图上的地点用它的名字，是场景的用场景名；都不是就写眼下所在的地点。
+func _place_name(where: StringName) -> String:
+	var loc: LocationData = GameDB.maps[GameState.DEFAULT_MAP].location(where)
+	if loc != null:
+		return loc.display_name
+	if GameDB.scenes.has(String(where)):
+		return (GameDB.scenes[String(where)] as SceneData).title
+	return GameState.location_name()
+
+
+## 打赢的基本所得（经验、银两）记进战报。
+func _add_base_gains(report: Dictionary, r: Dictionary) -> void:
+	if r["exp"] > 0:
+		BattleReport.add_gain(report, "经验 +%d" % r["exp"])
+	if r["silver"] > 0:
+		BattleReport.add_gain(report, "银两 +%d" % r["silver"])
+
+
+func _now() -> int:
+	return int(Time.get_unix_time_from_system())
 
 
 func _set_screen(screen: Control) -> void:
