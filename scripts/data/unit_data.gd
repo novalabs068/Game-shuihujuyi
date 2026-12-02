@@ -41,7 +41,7 @@ const ROLE_NAMES: Array[String] = ["战士", "刺客", "射手", "道士", "治�
 @export var battle_sprite: Texture2D
 
 @export_group("技能")
-## 普攻的样子（战斗里按这个放动作和特效）：slash 刀剑、thrust 枪矛、heavy 斧棒禅杖、fist 拳脚、claw 爪牙（野兽）、arrow 弓箭、throw 暗器飞石火炮
+## 普攻的样子（战斗里按这个放动作和特效）：slash 刀剑、thrust 枪矛、heavy 斧棒禅杖、fist 拳脚、claw 爪牙（野兽）、arrow 弓箭、throw 暗器飞石、cannon 火炮
 @export var attack_style: StringName = &"slash"
 ## 普攻打几格（SkillData.Area）：大多数是单人，林冲的枪是穿透
 @export var basic_area: SkillData.Area = SkillData.Area.SINGLE

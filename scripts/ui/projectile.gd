@@ -37,7 +37,8 @@ static func fly(parent: Node, from: Vector2, to: Vector2, p_style: StringName, a
 	var t := p.create_tween()
 	if arc > 0.0:
 		t.tween_method(func(k: float) -> void: p.position = from.lerp(to, k) + Vector2(0, -arc * 4.0 * k * (1.0 - k)), 0.0, 1.0, seconds)
-		t.parallel().tween_property(p, "rotation", p.rotation + TAU * 1.5 * signf(to.x - from.x), seconds)
+		if p_style != &"shell":
+			t.parallel().tween_property(p, "rotation", p.rotation + TAU * 1.5 * signf(to.x - from.x), seconds)
 	else:
 		t.tween_property(p, "position", to, seconds)
 	await t.finished
@@ -88,6 +89,13 @@ func _draw() -> void:
 			for y: float in [-7.0, 0.0, 7.0]:
 				draw_line(Vector2(-24, y), Vector2(14, y), Color(InkFx.INK, 0.9), 4.0)
 				draw_line(Vector2(-22, y), Vector2(14, y), Color("e6f0ea"), 2.0)
+		&"shell":
+			# 炮弹：乌黑的铁球，拖着火和烟
+			for k in 5:
+				draw_circle(Vector2(-12 - k * 11, sin(_time * 40 + k) * 3), 9.0 - k * 1.5, Color(Color("e0702a") if k < 2 else Color("6a6058"), 0.75 - k * 0.12))
+			draw_circle(Vector2.ZERO, 11.0, InkFx.INK)
+			draw_circle(Vector2.ZERO, 9.0, STONE_COLOR)
+			draw_circle(Vector2(-3, -3), 3.0, Color(1, 1, 1, 0.4))
 		&"jar":
 			draw_texture_rect(JAR, Rect2(-JAR.get_width() / 1.6, -JAR.get_height() / 1.6, JAR.get_width() * 1.25, JAR.get_height() * 1.25), false)
 		_:

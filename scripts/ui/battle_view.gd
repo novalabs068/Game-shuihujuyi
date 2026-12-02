@@ -42,7 +42,7 @@ const BANNER_HINT_SIZE := 30
 ## 特效放大倍数（pixelfx 按 24×38 的小人画的，我们的人物大得多）
 const FX_SCALE := 2.6
 ## 远程普攻：不冲上去，原地出手，箭或石子飞过去
-const RANGED_STYLES: Array[StringName] = [&"arrow", &"throw"]
+const RANGED_STYLES: Array[StringName] = [&"arrow", &"throw", &"cannon"]
 ## 右下角圆钮：中心离屏幕右边、下边的距离和直径
 const ATTACK_SPOT := Vector3(110, 112, 124)
 const SKILL_SPOT := Vector3(252, 72, 86)
@@ -553,6 +553,9 @@ func _targets_ahead(events: Array[Dictionary], index: int, source: BattleUnit) -
 func _attack(source: BattleUnit, target: UnitCard, all: Array[UnitCard]) -> void:
 	var me := _cards[source]
 	var style := source.data.attack_style
+	if style == &"cannon":
+		await SkillShow.new(self, me, [target] as Array[UnitCard]).one_cannon()
+		return
 	if style in RANGED_STYLES or not source.is_melee():
 		var shot := Projectile.style_of(source.data)
 		if shot in [&"talisman", &"ink"]:
@@ -999,7 +1002,7 @@ func _hit_sound(source: BattleUnit, big: bool) -> void:
 		return
 	var style := source.data.attack_style if source != null else &""
 	var sound := &"hit_slash"
-	if style == &"heavy":
+	if style in [&"heavy", &"cannon"]:
 		sound = &"hit_blunt"
 	elif style in [&"fist", &"claw"]:
 		sound = &"hit_fist"

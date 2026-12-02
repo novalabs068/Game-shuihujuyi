@@ -12,7 +12,7 @@
 [sub_resource type="Resource" id="Resource_sr7h7"]
 script = ExtResource("2_a4odt")
 display_name = "倒拔垂杨柳"
-description = "禅杖横扫敌方一排（每人 150% 的七成），然后嘲讽全体敌人 2 回合，自身减伤 40%。"
+description = "拔起柳树横扫敌方一排（每人 150% 的七成），然后嘲讽全体敌人 2 回合，自身减伤 40%。"
 effect = 4
 power = 1.5
 area = 1

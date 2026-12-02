@@ -46,6 +46,6 @@ bust = ExtResource("1_sjr6a")
 face = ExtResource("2_65r65")
 map_sprite = ExtResource("3_ycvgd")
 battle_sprite = ExtResource("1_ycvgd")
-attack_style = &"throw"
+attack_style = &"cannon"
 skill = SubResource("Resource_sjr6a")
 talent = SubResource("Resource_ycvgd")
