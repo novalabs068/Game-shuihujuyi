@@ -165,7 +165,10 @@ func _ready() -> void:
 	resized.connect(_center_camera.bind(true))
 	_center_camera(true)
 	if notice != "":
-		_flash(notice)
+		if NoticeNote.fits_toast(notice):
+			_flash(notice)
+		else:
+			NoticeNote.pop(self, notice)
 	_play_opening.call_deferred()
 
 

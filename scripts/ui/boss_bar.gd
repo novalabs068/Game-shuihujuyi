@@ -24,8 +24,8 @@ func setup(p_unit: BattleUnit) -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(620, 64)
 	size = custom_minimum_size
-	_name = UiKit.outlined(unit.display_name(), 20, PAPER)
-	_name.position = Vector2(0, -6)
+	_name = UiKit.brush_outlined(unit.display_name(), 24, PAPER)
+	_name.position = Vector2(0, -10)
 	add_child(_name)
 	_count = UiKit.outlined("", 22, Color("ffcf6a"))
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -100,7 +100,7 @@ func _draw() -> void:
 	var tough := float(unit.toughness) / BattleUnit.TOUGHNESS_MAX
 	var tc := Color("f0c060") if unit.broken_turns == 0 else Color("ff6a4a")
 	draw_rect(Rect2(0, ty, w * (tough if unit.broken_turns == 0 else 1.0), TOUGH_H), tc)
-	draw_string(UiKit.cjk_font(), Vector2(0, ty + TOUGH_H + 16), "韧性", HORIZONTAL_ALIGNMENT_LEFT, -1, 13, Color(PAPER, 0.8))
+	draw_string(UiKit.brush_font(), Vector2(0, ty + TOUGH_H + 17), "韧性", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(PAPER, 0.8))
 	# 阶段小菱形
 	for i in 3:
 		var c := Vector2(w - 50 + i * 18, ty + TOUGH_H + 10)

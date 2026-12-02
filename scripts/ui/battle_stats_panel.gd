@@ -42,7 +42,7 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", 12)
 	v.add_child(head)
-	var title := UiKit.label("战斗统计　共 %d 回合" % model.round_number(), 26, UiKit.GOLD)
+	var title := UiKit.brush_label("战斗统计　共 %d 回合" % model.round_number(), 30, UiKit.GOLD)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	for tab: Array in [["总览", "total"], ["每回合", "rounds"]]:
@@ -138,7 +138,7 @@ func _name_cell(u: BattleUnit) -> HBoxContainer:
 	dot.custom_minimum_size = Vector2(6, 24)
 	row.add_child(dot)
 	row.add_child(UiKit.picture(u.data.face, 30))
-	var name := UiKit.label(u.display_name(), 18, UiKit.TEXT if u.is_alive() else UiKit.TEXT_DIM)
+	var name := UiKit.brush_label(u.display_name(), 21, UiKit.TEXT if u.is_alive() else UiKit.TEXT_DIM)
 	name.clip_text = true
 	name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name)
@@ -217,7 +217,7 @@ func _build_rounds() -> void:
 		swatch.custom_minimum_size = Vector2(18, 6)
 		swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		item.add_child(swatch)
-		item.add_child(UiKit.label(u.display_name(), 17))
+		item.add_child(UiKit.brush_label(u.display_name(), 20, UiKit.TEXT))
 		legend.add_child(item)
 	var rounds := model.stats.rounds
 	var chart := RoundChart.new()

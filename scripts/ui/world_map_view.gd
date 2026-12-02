@@ -122,7 +122,10 @@ func _ready() -> void:
 	_show_panel(shown)
 	_layout()
 	if notice != "":
-		_flash_toast(notice)
+		if NoticeNote.fits_toast(notice):
+			_flash_toast(notice)
+		else:
+			NoticeNote.pop(self, notice)
 
 
 # --- 搭界面 ---
