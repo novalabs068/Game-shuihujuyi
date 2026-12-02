@@ -17,6 +17,8 @@ static var _cache: Dictionary[String, WeakRef] = {}
 
 
 ## 高清人物图标回旧尺寸的版本（还有人用着的就复用）；别的图原样返回
+## 注意：缓存只是弱引用，返回的图要存在变量里（节点成员、texture 属性）；在 _draw 里临时取来就画，
+## 画完图就被回收，显卡拿到空贴图会画成白块。
 static func of(tex: Texture2D) -> Texture2D:
 	if tex == null or tex.has_meta(&"hd"):
 		return tex

@@ -63,6 +63,8 @@ var _caption: Label
 var _alert: Label
 ## 扬起的尘土：[扬起的位置（和自己同一个坐标系）, 已存在时间, 是否朝左]
 var _dust: Array[Array] = []
+## 扬尘图标回旧尺寸的高清版。要自己拿着：HdArt 只留弱引用，临时取来画完就被回收，画出来是白块
+var _dust_tex: Texture2D
 
 
 func _ready() -> void:
@@ -194,7 +196,9 @@ func _draw_dust(at: Vector2, age: float, left: bool) -> void:
 	var src := Rect2(Vector2((frame % DUST_COLUMNS) * DUST_FRAME.x, (frame / DUST_COLUMNS) * DUST_FRAME.y), Vector2(DUST_FRAME))
 	draw_set_transform(at, 0.0, Vector2(CHARACTER_SCALE * (-1.0 if left else 1.0), CHARACTER_SCALE))
 	# 扬尘图是放大的高清图，标回旧像素大小后 src 照旧按像素格算（见 HdArt）
-	draw_texture_rect_region(HdArt.of(DUST_SHEET), Rect2(-DUST_PIVOT, Vector2(DUST_FRAME)), src)
+	if _dust_tex == null:
+		_dust_tex = HdArt.of(DUST_SHEET)
+	draw_texture_rect_region(_dust_tex, Rect2(-DUST_PIVOT, Vector2(DUST_FRAME)), src)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 

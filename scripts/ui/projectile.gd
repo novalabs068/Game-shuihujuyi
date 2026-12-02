@@ -12,6 +12,8 @@ const MIN_SECONDS := 0.14
 
 var style: StringName = &"arrow"
 var _time := 0.0
+## 酒坛的高清图。要自己拿着：HdArt 只留弱引用，临时取来画完就被回收，画出来是白块
+var _jar: Texture2D
 
 
 ## 在 parent 里从 from 飞到 to，飞到时返回。arc > 0 是抛物线，数值是最高点抬多少像素；seconds 不填按距离算。
@@ -97,7 +99,9 @@ func _draw() -> void:
 			draw_circle(Vector2.ZERO, 9.0, STONE_COLOR)
 			draw_circle(Vector2(-3, -3), 3.0, Color(1, 1, 1, 0.4))
 		&"jar":
-			var jar := HdArt.of(JAR)
+			if _jar == null:
+				_jar = HdArt.of(JAR)
+			var jar := _jar
 			draw_texture_rect(jar, Rect2(-jar.get_width() / 1.6, -jar.get_height() / 1.6, jar.get_width() * 1.25, jar.get_height() * 1.25), false)
 		_:
 			draw_circle(Vector2.ZERO, 10.0, InkFx.INK)
