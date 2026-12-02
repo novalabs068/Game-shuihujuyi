@@ -150,7 +150,7 @@ func _flash(strength := 0.8) -> void:
 func _picture(tex: Texture2D, at: Vector2, k := PIXEL, layer := 6) -> Sprite2D:
 	var s := Sprite2D.new()
 	s.texture = tex
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	UiKit.pixel_crisp(s)
 	s.centered = false
 	s.offset = Vector2(-tex.get_width() / 2.0, -tex.get_height())
 	s.position = at
@@ -974,7 +974,7 @@ static func strike_shadow(p_view: BattleView, card: UnitCard, kind: StringName, 
 	var dir := card.facing()
 	var s := Sprite2D.new()
 	s.texture = TIGER
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	UiKit.pixel_crisp(s)
 	s.scale = Vector2(3.2 * dir, 3.2)
 	s.position = card.hit_point() + Vector2(-90.0 * dir, -50 - step * 14)
 	s.rotation = -0.35 * dir

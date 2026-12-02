@@ -100,7 +100,7 @@ func setup(p_unit: BattleUnit) -> void:
 	if sprite != null:
 		# 像素小人按整数倍放大，底边中点对齐脚底
 		_figure.texture = sprite
-		_figure.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_figure.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 		# 高清战斗小人是按 2 倍高度切的，所以少放大一半；大家像素粗细一样，高矮就和原图一样（野兽矮一截）
 		var k := PIXEL_SCALE / 2 if unit.data.battle_sprite != null else PIXEL_SCALE
 		while k > 1 and sprite.get_height() * k > FIGURE_HEIGHT + 24:
@@ -117,6 +117,7 @@ func setup(p_unit: BattleUnit) -> void:
 	_figure.pivot_offset = Vector2(_figure.size.x / 2, _figure.size.y)
 	var flash_material := ShaderMaterial.new()
 	flash_material.shader = FLASH
+	flash_material.set_shader_parameter("pixel_art", sprite != null)
 	_figure.material = flash_material
 
 	_plate = PanelContainer.new()
@@ -557,6 +558,7 @@ func _fall() -> void:
 	_stop(_pose)
 	var mat := ShaderMaterial.new()
 	mat.shader = DISSOLVE
+	mat.set_shader_parameter("pixel_art", _figure.texture == unit.data.battle_sprite or _figure.texture == unit.data.map_sprite)
 	_figure.material = mat
 	var t := create_tween()
 	if not unit.is_summon():

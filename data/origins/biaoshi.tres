@@ -2,17 +2,11 @@
 
 [ext_resource type="Script" path="res://scripts/data/origin_data.gd" id="1_jdeac"]
 [ext_resource type="Resource" path="res://data/martial/ya_biao_heng_dao.tres" id="1_qf3mf"]
-[ext_resource type="Texture2D" path="res://art/busts/hero_biaoshi.png" id="2_qf3mf"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/hero_biaoshi.png" id="3_3axxw"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/hero_biaoshi_sit.png" id="3_gn8rf"]
-[ext_resource type="Texture2D" path="res://art/faces/hero_biaoshi.png" id="3_jx0uc"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/hero_biaoshi.png" id="4_3axxw"]
-[ext_resource type="Texture2D" path="res://art/portraits/hero_biaoshi.png" id="5_gn8rf"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="6_pgnk1"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="7_nsnri"]
-[ext_resource type="Texture2D" path="res://art/portraits/hero_biaoshi_f.png" id="f_portrait"]
-[ext_resource type="Texture2D" path="res://art/busts/hero_biaoshi_f.png" id="f_bust"]
-[ext_resource type="Texture2D" path="res://art/faces/hero_biaoshi_f.png" id="f_face"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/hero_biaoshi_f.png" id="f_map_sprite"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/hero_biaoshi_f.png" id="f_battle_sprite"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/hero_biaoshi_f_sit.png" id="f_sit_sprite"]
@@ -34,9 +28,9 @@ role = 0
 base_hp = 540
 base_atk = 72
 base_def = 42
-portrait = ExtResource("5_gn8rf")
-bust = ExtResource("2_qf3mf")
-face = ExtResource("3_jx0uc")
+portrait_path = "res://art/portraits/hero_biaoshi.png"
+bust_path = "res://art/busts/hero_biaoshi.png"
+face_path = "res://art/faces/hero_biaoshi.png"
 map_sprite = ExtResource("4_3axxw")
 battle_sprite = ExtResource("3_3axxw")
 skill = SubResource("Resource_fksru")
@@ -51,9 +45,9 @@ unit = SubResource("Resource_66qdh")
 start_location = &"dongjing"
 martial = ExtResource("1_qf3mf")
 sit_sprite = ExtResource("3_gn8rf")
-portrait_female = ExtResource("f_portrait")
-bust_female = ExtResource("f_bust")
-face_female = ExtResource("f_face")
+portrait_female_path = "res://art/portraits/hero_biaoshi_f.png"
+bust_female_path = "res://art/busts/hero_biaoshi_f.png"
+face_female_path = "res://art/faces/hero_biaoshi_f.png"
 map_sprite_female = ExtResource("f_map_sprite")
 battle_sprite_female = ExtResource("f_battle_sprite")
 sit_sprite_female = ExtResource("f_sit_sprite")

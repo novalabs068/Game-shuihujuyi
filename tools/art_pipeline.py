@@ -5,9 +5,11 @@
 --refine：没有原图、或原图处理得没问题只想补抠封闭的白底、重裁头像时用，直接从现有的 art/portraits 出发。
 
 每个 id（对应 art/prompts/<id>.txt）输出：
-    art/portraits/<id>.png  抠掉白底、裁掉空白、高 1024 的立绘
-    art/busts/<id>.png      256×256 半身像，用在战斗卡片和选人卡片
-    art/faces/<id>.png      128×128 头像，用在出手顺序条
+    art/portraits/<id>.png  抠掉白底、裁掉空白、高 1536 的立绘
+    art/busts/<id>.png      512×512 半身像，用在战斗卡片和选人卡片
+    art/faces/<id>.png      256×256 头像，用在出手顺序条
+原图只有 864×1152，要设 REALESRGAN 环境变量（realesrgan-ncnn-vulkan 所在目录），用 tools/art_hd.py 放大到 1536 高，
+手机、平板屏幕放大 1.5～2 倍时立绘、半身像也不糊；没设就直接拉伸（会糊，只适合先看看效果）。
 头部位置是自动找的；不准时在 art/crops.json 里按 id 微调：
     {"wu_song": {"dx": -0.03, "dy": 0.02, "zoom": 1.1}}，或写死 {"ma_zei": {"cx": 0.45, "top": 0.2}}
 dx/dy 是占立绘宽高的比例，zoom > 1 裁得更近。需要 Pillow（tools/requirements.txt）。
@@ -21,13 +23,14 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
+import art_hd
+
 ROOT = Path(__file__).resolve().parent.parent
 ART = ROOT / "art"
-PORTRAIT_HEIGHT = 1024
-BUST_SIZE = 256
-FACE_SIZE = 128
-# 立绘存成 128 色调色板 PNG：版画是平涂，看不出差别，文件从 1.5 MB 左右降到 250 KB 左右
-PORTRAIT_COLORS = 128
+## 立绘最大显示约 650 高，屏幕再放大 2 倍多也够；半身像最大显示约 220、头像约 80
+PORTRAIT_HEIGHT = 1536
+BUST_SIZE = 512
+FACE_SIZE = 256
 BG_TOLERANCE = 30
 # 被线条完全围住的白色空隙（弓弦和弓背之间、胳膊和身子之间）也是背景：大于这么多像素、
 # 又几乎是纯白的连通块一起挖掉。小块的白（眼白、雪点、高光）留着。
@@ -169,7 +172,13 @@ def process(hero_id: str, crops: dict, from_portrait: bool = False) -> Image.Ima
         return None
     else:
         figure = remove_background(Image.open(sources[0]))
-    figure = figure.resize((round(figure.width * PORTRAIT_HEIGHT / figure.height), PORTRAIT_HEIGHT), Image.LANCZOS)
+    esr = art_hd.esrgan_dir()
+    if figure.height < PORTRAIT_HEIGHT and esr is not None:
+        figure = art_hd.upscale(figure, PORTRAIT_HEIGHT, esr, seed=hero_id)
+    else:
+        if figure.height < PORTRAIT_HEIGHT:
+            print(f"{hero_id}：没设 REALESRGAN，直接拉伸放大（会糊）")
+        figure = figure.resize((round(figure.width * PORTRAIT_HEIGHT / figure.height), PORTRAIT_HEIGHT), Image.LANCZOS)
 
     cx, top = find_head(figure.getchannel("A"))
     tweak = crops.get(hero_id, {})
@@ -182,16 +191,11 @@ def process(hero_id: str, crops: dict, from_portrait: bool = False) -> Image.Ima
 
     for folder in ("portraits", "busts", "faces"):
         (ART / folder).mkdir(exist_ok=True)
-    save_palette(figure, ART / "portraits" / f"{hero_id}.png")
+    figure.save(ART / "portraits" / f"{hero_id}.png", optimize=True)
     square_crop(figure, cx, top, 0.52 / zoom, BUST_SIZE).save(ART / "busts" / f"{hero_id}.png")
     square_crop(figure, cx, top, 0.30 / zoom, FACE_SIZE).save(ART / "faces" / f"{hero_id}.png")
     print(f"{hero_id}: 立绘 {figure.size}，头部中心 x={cx:.2f} 顶 y={top:.2f}")
     return figure
-
-
-def save_palette(img: Image.Image, path: Path) -> None:
-    """压成调色板 PNG（保留透明度）。同一张图每次压出来完全一样。"""
-    img.convert("RGBA").quantize(colors=PORTRAIT_COLORS, method=Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(path, optimize=True)
 
 
 def contact_sheet(ids: list[str], path: Path) -> None:

@@ -2,11 +2,8 @@
 
 [ext_resource type="Texture2D" path="res://art/pixel/battle/shan_zei_tou_mu.png" id="1_onbbu"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/shan_zei_tou_mu.png" id="2_cgo1w"]
-[ext_resource type="Texture2D" path="res://art/busts/shan_zei_tou_mu.png" id="2_xgx0m"]
-[ext_resource type="Texture2D" path="res://art/faces/shan_zei_tou_mu.png" id="3_4xtmb"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="3_le6h5"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="4_xgx0m"]
-[ext_resource type="Texture2D" path="res://art/portraits/shan_zei_tou_mu.png" id="5_srgfc"]
 
 [sub_resource type="Resource" id="Resource_4xtmb"]
 script = ExtResource("4_xgx0m")
@@ -24,9 +21,9 @@ role = 0
 base_hp = 950
 base_atk = 144
 base_def = 30
-portrait = ExtResource("5_srgfc")
-bust = ExtResource("2_xgx0m")
-face = ExtResource("3_4xtmb")
+portrait_path = "res://art/portraits/shan_zei_tou_mu.png"
+bust_path = "res://art/busts/shan_zei_tou_mu.png"
+face_path = "res://art/faces/shan_zei_tou_mu.png"
 map_sprite = ExtResource("2_cgo1w")
 battle_sprite = ExtResource("1_onbbu")
 attack_style = &"heavy"

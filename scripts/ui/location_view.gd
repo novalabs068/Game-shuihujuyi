@@ -223,7 +223,7 @@ func _build_tiles() -> void:
 	var layer := TileMapLayer.new()
 	layer.tile_set = tileset
 	layer.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-	layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	UiKit.pixel_crisp(layer)
 	var rows := scene_data.rows()
 	for y in rows.size():
 		for x in rows[y].length():
@@ -291,7 +291,7 @@ func _build_edges() -> void:
 		var layer := TileMapLayer.new()
 		layer.tile_set = tileset
 		layer.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		UiKit.pixel_crisp(layer)
 		layers.append(layer)
 	var rows := scene_data.rows()
 	var bounds := Rect2i(Vector2i.ZERO, scene_data.size())
@@ -1761,7 +1761,7 @@ func _pixel_sprite(texture: Texture2D, bottom: Vector2) -> Sprite2D:
 	s.centered = false
 	s.offset = Vector2(-texture.get_width() / 2.0, -texture.get_height())
 	s.scale = Vector2(PIXEL_SCALE, PIXEL_SCALE)
-	s.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	UiKit.pixel_crisp(s)
 	s.position = bottom
 	return s
 

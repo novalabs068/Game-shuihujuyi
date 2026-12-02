@@ -16,9 +16,10 @@ extends Resource
 @export var sit_sprite: Texture2D
 
 @export_group("女统领的美术")
-@export var portrait_female: Texture2D
-@export var bust_female: Texture2D
-@export var face_female: Texture2D
+## 立绘、半身像、头像只存路径，用到才载入（见 UnitData.portrait_path）
+@export_file("*.png") var portrait_female_path: String
+@export_file("*.png") var bust_female_path: String
+@export_file("*.png") var face_female_path: String
 @export var map_sprite_female: Texture2D
 @export var battle_sprite_female: Texture2D
 @export var sit_sprite_female: Texture2D
@@ -26,12 +27,12 @@ extends Resource
 
 ## 把女版美术换到 unit 上（unit 是复制出来的统领数据）；哪张还没有就留着男版。
 func apply_female_art(unit: UnitData) -> void:
-	if portrait_female != null:
-		unit.portrait = portrait_female
-	if bust_female != null:
-		unit.bust = bust_female
-	if face_female != null:
-		unit.face = face_female
+	if portrait_female_path != "":
+		unit.portrait_path = portrait_female_path
+	if bust_female_path != "":
+		unit.bust_path = bust_female_path
+	if face_female_path != "":
+		unit.face_path = face_female_path
 	if map_sprite_female != null:
 		unit.map_sprite = map_sprite_female
 	if battle_sprite_female != null:

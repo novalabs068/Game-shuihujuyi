@@ -1,11 +1,8 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/busts/dai_zong.png" id="1_b"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/dai_zong.png" id="1_bs"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
-[ext_resource type="Texture2D" path="res://art/faces/dai_zong.png" id="2_f"]
-[ext_resource type="Texture2D" path="res://art/portraits/dai_zong.png" id="3_p"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/dai_zong.png" id="3_m"]
 [ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="7_t"]
 
@@ -42,9 +39,9 @@ base_def = 22
 base_spd = 138
 base_res = 30
 base_agi = 110
-portrait = ExtResource("3_p")
-bust = ExtResource("1_b")
-face = ExtResource("2_f")
+portrait_path = "res://art/portraits/dai_zong.png"
+bust_path = "res://art/busts/dai_zong.png"
+face_path = "res://art/faces/dai_zong.png"
 map_sprite = ExtResource("3_m")
 battle_sprite = ExtResource("1_bs")
 attack_style = &"thrust"

@@ -60,7 +60,7 @@ var _dust: Array[Array] = []
 
 
 func _ready() -> void:
-	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	UiKit.pixel_crisp(self)
 	# 时间错开一点，免得一群人同时呼吸
 	_time = randf() * 10.0
 

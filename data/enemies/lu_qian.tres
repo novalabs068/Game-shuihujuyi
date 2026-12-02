@@ -1,11 +1,8 @@
 [gd_resource type="Resource" script_class="UnitData" format=3]
 
-[ext_resource type="Texture2D" path="res://art/busts/lu_qian.png" id="1_7xg4j"]
 [ext_resource type="Texture2D" path="res://art/pixel/battle/lu_qian.png" id="1_hdwvd"]
 [ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_id81r"]
 [ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_fbq6j"]
-[ext_resource type="Texture2D" path="res://art/faces/lu_qian.png" id="2_id6lk"]
-[ext_resource type="Texture2D" path="res://art/portraits/lu_qian.png" id="3_hdwvd"]
 [ext_resource type="Texture2D" path="res://art/pixel/characters/lu_qian.png" id="3_id6lk"]
 
 [sub_resource type="Resource" id="Resource_eoeij"]
@@ -25,9 +22,9 @@ base_hp = 1100
 base_atk = 104
 base_def = 34
 base_spd = 102
-portrait = ExtResource("3_hdwvd")
-bust = ExtResource("1_7xg4j")
-face = ExtResource("2_id6lk")
+portrait_path = "res://art/portraits/lu_qian.png"
+bust_path = "res://art/busts/lu_qian.png"
+face_path = "res://art/faces/lu_qian.png"
 map_sprite = ExtResource("3_id6lk")
 battle_sprite = ExtResource("1_hdwvd")
 skill = SubResource("Resource_eoeij")

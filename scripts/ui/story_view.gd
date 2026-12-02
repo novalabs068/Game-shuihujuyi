@@ -300,7 +300,7 @@ func _hero_name() -> String:
 
 ## 横卷两头的木轴、上下两道锦缎边（加在对话框上，跟着它一起摆）。
 func _dress_scroll(box: Control) -> void:
-	var brocade: Texture2D = load("res://art/ui/result_brocade.png")
+	var brocade: Texture2D = UiKit.hd_texture("res://art/ui/result_brocade.png", 2)
 	for top: bool in [true, false]:
 		var band := TextureRect.new()
 		band.texture = brocade

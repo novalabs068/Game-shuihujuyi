@@ -79,7 +79,7 @@ func _build_scroll() -> void:
 	var me := GameState.protagonist()
 	var origin := GameState.origin()
 	var r := SCROLL_RECT
-	var brocade: Texture2D = load("res://art/ui/result_brocade.png")
+	var brocade: Texture2D = UiKit.hd_texture("res://art/ui/result_brocade.png", 2)
 	var paper_tex: Texture2D = load("res://art/ui/result_paper.png")
 	var top_band := 34.0
 	var bottom_band := 44.0

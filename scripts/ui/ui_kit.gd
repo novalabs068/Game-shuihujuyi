@@ -222,7 +222,7 @@ static func unit_picture(data: UnitData, side: int, flip := false, prefer_face :
 		texture = data.map_sprite
 	var rect := picture(texture, side, flip)
 	if pixel:
-		rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		pixel_crisp(rect)
 	return rect
 
 
@@ -303,7 +303,9 @@ static func brush_outlined(text: String, font_size: int, color: Color) -> Label:
 
 # ======== 古风零件 ========
 
-## 九宫格零件：图、四边不拉伸的边距（左、上、右、下，图上像素）、里面内容离边的距离
+## 九宫格零件：图、四边不拉伸的边距（左、上、右、下，按 1 倍算的像素）、里面内容离边的距离。
+## 图是按 KIT_SCALE 倍画的（tools/ui_kit_art.py），载入后标成 1 倍大小，边距和布局不变，屏幕放大时边框不糊。
+const KIT_SCALE := 2
 const KIT := {
 	&"lacquer": ["res://art/ui/kit_lacquer.png", [8, 8, 8, 8], [16, 8, 16, 8]],
 	&"panel": ["res://art/ui/kit_panel.png", [36, 36, 36, 36], [30, 26, 30, 26]],
@@ -322,7 +324,7 @@ const TASSEL_SIZE := Vector2(20, 58)
 static func kit_box(id: StringName) -> StyleBoxTexture:
 	var spec: Array = KIT[id]
 	var s := StyleBoxTexture.new()
-	s.texture = load(spec[0])
+	s.texture = hd_texture(spec[0], KIT_SCALE)
 	var m: Array = spec[1]
 	var c: Array = spec[2]
 	s.texture_margin_left = m[0]
@@ -338,6 +340,38 @@ static func kit_box(id: StringName) -> StyleBoxTexture:
 		s.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 		s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	return s
+
+
+## 像素图（场景瓦片、摆件、小人、像素特效）用锐利双线性取样显示：格子一样大、边缘不抖（见 pixel_sharp.gdshaderinc）。
+## 节点自己已经挂了材质的（闪白、化墨）不用这个，把材质的 pixel_art 打开、texture_filter 设成线性即可。
+static func pixel_crisp(item: CanvasItem) -> void:
+	item.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	if _pixel_material == null:
+		_pixel_material = ShaderMaterial.new()
+		_pixel_material.shader = load("res://scripts/ui/shaders/pixel_sharp.gdshader")
+	item.material = _pixel_material
+
+
+static var _pixel_material: ShaderMaterial
+
+
+## 按 scale 倍画的图，标成 1/scale 大小（九宫格边距、按图大小排版的地方都照 1 倍算，取样用的还是高清的像素）。
+## 同一张图只做一次。
+static func hd_texture(path: String, scale: int) -> Texture2D:
+	var key := "%s@%d" % [path, scale]
+	if _hd_cache.has(key):
+		return _hd_cache[key]
+	var source: Texture2D = load(path)
+	var image := source.get_image()
+	# 九宫格、锦缎是平铺的：带多级纹理的话，每格接缝处取样会跳到最糊的一级，画出一道道细线
+	image.clear_mipmaps()
+	var tex := ImageTexture.create_from_image(image)
+	tex.set_size_override(Vector2i(source.get_size() / scale))
+	_hd_cache[key] = tex
+	return tex
+
+
+static var _hd_cache: Dictionary[String, Texture2D] = {}
 
 
 ## 立绘四边渐隐的材质：底边（和裁到边上的袖子、衣角）化进背景里，不会是一刀切的直线。

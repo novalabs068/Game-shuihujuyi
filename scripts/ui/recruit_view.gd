@@ -544,7 +544,7 @@ func _token_hint(token: Control, glow_mat: ShaderMaterial, color: Color, n: int)
 
 ## 聚义令：做旧的乌木铜边令牌，繁体「聚义」刻在牌面上、描金剥落（字已经画在图上，见 tools/recruit_marks.py）。
 func _make_token() -> Control:
-	var tex: Texture2D = load("res://art/ui/juyi_token_old.png")
+	var tex: Texture2D = UiKit.hd_texture("res://art/ui/juyi_token_old.png", 2)
 	var token := Control.new()
 	token.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	token.size = tex.get_size()
