@@ -71,6 +71,7 @@ func _initialize() -> void:
 		"test_gacha",
 		"test_save_slots",
 		"test_hant",
+		"test_jpg_loader",
 		"test_flee",
 		"test_joint_story",
 		"test_story_inserted",
@@ -2909,4 +2910,50 @@ func test_skill_shows() -> bool:
 		check(known.contains("display_name = \"%s\"" % m.get_string(1)), "绝招「%s」存在" % m.get_string(1))
 		if m.get_string(2) != "tiger":
 			check(src.contains("func _show_%s()" % m.get_string(2)), "演出 %s 有函数" % m.get_string(2))
+	return true
+
+
+## JPG 原样进包（JpgTextureLoader）：每张 JPG 都设成「原样保留」，否则会被导入成三倍大的无损纹理；
+## load() 拿到的图大小对、和原文件解出来的像素一样，舆图分块不带多级纹理，其余都带。
+func test_jpg_loader() -> bool:
+	var paths: Array[String] = []
+	var dirs: Array[String] = ["res://art"]
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		if FileAccess.file_exists(dir + "/.gdignore"):
+			continue
+		for sub in DirAccess.get_directories_at(dir):
+			dirs.append(dir + "/" + sub)
+		for f in DirAccess.get_files_at(dir):
+			if f.get_extension().to_lower() in ["jpg", "jpeg"]:
+				paths.append(dir + "/" + f)
+	check(paths.size() >= 60, "找到的 JPG 不少于 60 张（实际 %d）" % paths.size())
+	for path in paths:
+		var cfg := FileAccess.get_file_as_string(path + ".import")
+		check(cfg.contains("importer=\"keep\""), "%s 的导入方式是「原样保留」（.import 里写 importer=\"keep\"）" % path)
+	for path: String in ["res://art/story/cangzhou.jpg", "res://art/ui/title_bg.jpg", "res://art/maps/jianghu/0_0.jpg", "res://art/maps/jianghu/overview.jpg"]:
+		check(ResourceLoader.exists(path), "%s 能找到" % path)
+		var tex := load(path) as ImageTexture
+		check(tex != null, "%s 载入成 ImageTexture" % path)
+		if tex == null:
+			continue
+		var raw := Image.new()
+		raw.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path))
+		var got := tex.get_image()
+		check_eq(got.get_size(), raw.get_size(), "%s 大小不变" % path)
+		check_eq(got.has_mipmaps(), JpgTextureLoader.wants_mipmaps(path), "%s 多级纹理按规则" % path)
+		got.clear_mipmaps()
+		check(got.get_data() == raw.get_data(), "%s 像素和原文件一样" % path)
+	check(not JpgTextureLoader.wants_mipmaps("res://art/maps/jianghu/3_5.jpg"), "舆图分块不带多级纹理")
+	check(JpgTextureLoader.wants_mipmaps("res://art/maps/jianghu/overview.jpg"), "舆图总览带多级纹理")
+	check(JpgTextureLoader.wants_mipmaps("res://art/story/shizipo.jpg"), "列传背景带多级纹理")
+	# 后台载入（舆图分块用的就是这个）也要能走
+	var tile := "res://art/maps/jianghu/1_1.jpg"
+	check_eq(ResourceLoader.load_threaded_request(tile), OK, "后台载入能开始")
+	var status := ResourceLoader.load_threaded_get_status(tile)
+	while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		OS.delay_msec(5)
+		status = ResourceLoader.load_threaded_get_status(tile)
+	check_eq(status, ResourceLoader.THREAD_LOAD_LOADED, "后台载入成功")
+	check(ResourceLoader.load_threaded_get(tile) is ImageTexture, "后台载入拿到 ImageTexture")
 	return true

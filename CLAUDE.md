@@ -63,6 +63,7 @@ tools/build_apk.sh                # 打调试 APK 到 build/，版本号自动�
 
 ## 坑
 
+- **新加的 JPG 要设成「原样保留」**：`.import` 里只写 `[remap]` + `importer="keep"`，由 `JpgTextureLoader` 运行时解码（画质不变，包小三倍）；Godot 新生成的 .import 默认是无损纹理，测试 `test_jpg_loader` 会报出来。PNG 照常导入。
 - **用户在两次对话之间会玩游戏，临时脚本和用户共用真存档**（所有 worktree 也共用同一份存档）：跑任何会存档的脚本前先备份 save.json 和 saves/ 目录，跑完恢复；不要删除存档。还没合进多存档的旧分支只读写 save.json，和存档册各走各的。游戏开着时改存档会被游戏覆盖，要先关游戏。
 - `--script` 跑的 SceneTree 脚本在编译时拿不到 autoload（GameDB、GameState），引用了它们的项目类也会编译失败，而且失败后会卡住不退出。临时脚本里用 `load("res://...").new()` 和 `root.get_node("GameDB")`，并加超时退出。
 - 用 `--script` 截图时画面没有套 `UiKit.make_theme()`，缺字是截图问题，不是游戏问题（游戏用 Hiragino Sans GB，测试 `test_font_covers_text` 会查缺字）。
