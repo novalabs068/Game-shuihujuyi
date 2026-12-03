@@ -33,6 +33,11 @@ var mijis: Dictionary[StringName, MijiData] = {}
 var volumes: Array[VolumeData] = []
 
 
+func _init() -> void:
+	# 列传背景、舆图这些 JPG 原样进包，靠 JpgTextureLoader 读（地图数据里就引用了舆图总览）
+	JpgTextureLoader.ensure_registered()
+
+
 func _ready() -> void:
 	for res in load_dir(MIJI_DIR):
 		var mj := res as MijiData
