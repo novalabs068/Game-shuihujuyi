@@ -36,7 +36,7 @@ tools/build_apk.sh                # 打调试 APK 到 build/，版本号自动�
 
 - GDScript 2.0，静态类型（`var x := ...`、`-> void`）；类和函数上面用 `##` 中文注释说明「做什么、为什么」。
 - 数值和规则放常量，写在用到的类最上面，注释说明含义。
-- 存档：`user://save.json`（macOS 在 `~/Library/Application Support/Godot/app_userdata/水浒聚义/`）。加新字段要兼容旧存档（读档时给默认值、做换算）；存档里的旗子名不要改（例：`first_ten_pull` 现在指第一次五连）。
+- 存档：存档册最多五册 `user://saves/slot<1～5>.json`，`user://saves/index.json` 记上次玩的是哪册（规则在 `SaveSlots`）；macOS 在 `~/Library/Application Support/Godot/app_userdata/水浒聚义/`。多存档以前的 `user://save.json` 第一次打开新版本时复制成第一册，原文件不动。加新字段要兼容旧存档（读档时给默认值、做换算）；存档里的旗子名不要改（例：`first_ten_pull` 现在指第一次五连）。
 - 提交说明：一段中文，写清改了什么、数值怎么变；打包后另有「版本 x.y.z」提交。只在用户要求时提交、推送。
 - 改完代码先跑测试，全部通过再提交；不要提交 `.godot/`、`build/`、APK、`art/inbox/`（已在 .gitignore）。
 
@@ -62,7 +62,7 @@ tools/build_apk.sh                # 打调试 APK 到 build/，版本号自动�
 
 ## 坑
 
-- **用户在两次对话之间会玩游戏，临时脚本和用户共用真存档**（所有 worktree 也共用同一份存档）：跑任何会存档的脚本前先备份 save.json，跑完恢复；不要删除存档。游戏开着时改存档会被游戏覆盖，要先关游戏。
+- **用户在两次对话之间会玩游戏，临时脚本和用户共用真存档**（所有 worktree 也共用同一份存档）：跑任何会存档的脚本前先备份 save.json 和 saves/ 目录，跑完恢复；不要删除存档。还没合进多存档的旧分支只读写 save.json，和存档册各走各的。游戏开着时改存档会被游戏覆盖，要先关游戏。
 - `--script` 跑的 SceneTree 脚本在编译时拿不到 autoload（GameDB、GameState），引用了它们的项目类也会编译失败，而且失败后会卡住不退出。临时脚本里用 `load("res://...").new()` 和 `root.get_node("GameDB")`，并加超时退出。
 - 用 `--script` 截图时画面没有套 `UiKit.make_theme()`，缺字是截图问题，不是游戏问题（游戏用 Hiragino Sans GB，测试 `test_font_covers_text` 会查缺字）。
 - macOS 没有 `timeout` 命令；zsh 不会把 `$var` 按空格拆开，要用 `${=var}`；bash 里 `$var` 紧跟中文要写成 `${var}`。

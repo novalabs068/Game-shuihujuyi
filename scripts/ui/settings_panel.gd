@@ -1,19 +1,17 @@
 class_name SettingsPanel
 extends Control
-## 设置：音乐开关和音量、战斗默认 2 倍速、震动开关、重新开始（要点两次确认）。盖在大地图或开始界面上。
+## 设置：音乐开关和音量、战斗默认 2 倍速、震动开关、回开始界面（换存档、开新局都在开始界面）。盖在大地图或开始界面上。
 
 signal closed
-## 玩家确认清空存档、从头开始
-signal restart_requested
+## 点了「回开始界面」（存档不动，main 存好档再回去）
+signal title_requested
 
-## 在开始界面打开时没有存档可清，不显示「重新开始」
+## 在开始界面打开时已经在开始界面了，不显示「回开始界面」
 var allow_restart := true
 
 ## 鸣谢：CC-BY 授权要求写明作者、曲名和授权（素材从 OpenGameArt、Kenney、Freesound 来；CC0 的不要求署名，也一并写上）
 const CREDITS := "鸣谢　战斗配乐：Blackmoor Ninjas（Matthew Pablo，CC-BY 3.0）、Drums of Dawn（magnesus，CC-BY 3.0）、Samurai（tad，CC-BY 4.0），均来自 OpenGameArt.org。音效录音：Kenney 及 Freesound.org 的多位作者（CC0）。字体：思源宋体 Noto Serif SC、马善政毛笔楷书 Ma Shan Zheng（均为 SIL OFL 1.1）。"
 
-var _restart: Button
-var _armed := false
 
 
 func _ready() -> void:
@@ -99,10 +97,10 @@ func _ready() -> void:
 	v.add_child(vibrate)
 
 	if allow_restart:
-		_restart = UiKit.button("重新开始", Vector2(220, 48), 22)
-		_restart.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		_restart.pressed.connect(_on_restart)
-		v.add_child(_restart)
+		var to_title := UiKit.button("回开始界面", Vector2(220, 56), 22)
+		to_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		to_title.pressed.connect(func() -> void: title_requested.emit())
+		v.add_child(to_title)
 
 	v.add_child(UiKit.label("《水浒聚义》 版本 %s　单机离线，没有任何付费" % UiKit.version(), 15, UiKit.INK_DIM))
 	var credits := UiKit.label(CREDITS, 13, UiKit.INK_DIM)
@@ -114,12 +112,3 @@ func _ready() -> void:
 	close.pressed.connect(func() -> void: closed.emit())
 	v.add_child(close)
 
-
-## 第一次点只是提醒，再点一次才真的清空存档。
-func _on_restart() -> void:
-	if not _armed:
-		_armed = true
-		_restart.text = "清空存档？再点一次确认"
-		_restart.add_theme_color_override("font_color", Color("ff8a6a"))
-		return
-	restart_requested.emit()
