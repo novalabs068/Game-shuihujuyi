@@ -33,12 +33,7 @@ func _ready() -> void:
 	title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	title.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	title.offset_top = 14
-	var back := UiKit.back_button()
-	add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	back.offset_left = -74
-	back.offset_right = -20
-	back.offset_top = 16
+	var back := UiKit.place_back(self)
 	back.pressed.connect(func() -> void: closed.emit())
 	set_meta("close_on_back", func() -> void: closed.emit())
 	var margin := MarginContainer.new()

@@ -237,10 +237,20 @@ func unlocked_formations() -> Array[StringName]:
 	return out
 
 
+## 编队页的底：进点将页时记一份队伍、站位、阵法，点「归」不要这次的调整时换回去。
+func team_snapshot() -> Dictionary:
+	return {"team": team_ids.duplicate(), "positions": positions.duplicate(), "formation": formation}
+
+
+func restore_team(snap: Dictionary) -> void:
+	team_ids.assign(snap["team"])
+	positions.assign(snap["positions"])
+	formation = snap["formation"]
+
+
 func set_formation(id: StringName) -> void:
 	if formation_unlocked(id):
 		formation = id
-		save_game()
 
 
 ## 现在出战用的阵法（选的那个没解锁就用默认的）。
@@ -666,7 +676,6 @@ func arrange_by_formation(id: StringName) -> void:
 	var put := _arranged(id)
 	for uid: StringName in put:
 		positions[uid] = put[uid]
-	save_game()
 
 
 ## 按阵位算出的站位（不存）：id → 格子。阵眼先挑人；宜站的职业优先，其次宜站这一排的，剩下的按职业找空格。
@@ -721,7 +730,6 @@ func move_to_cell(id: StringName, c: Vector2i) -> void:
 		if uid != id and positions[uid] == c:
 			positions[uid] = positions[id]
 	positions[id] = c
-	save_game()
 
 
 ## 队伍现在每人站哪一格（没布过阵的按开战时的规则算出来）：id → Vector2i。

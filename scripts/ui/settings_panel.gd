@@ -26,6 +26,8 @@ func _ready() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
+	# 弹出来：渐显，面板从九成大小放到原大
+	UiKit.pop_in(self, panel)
 	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
 	panel.custom_minimum_size = Vector2(620, 0)
 	center.add_child(panel)
@@ -90,7 +92,7 @@ func _ready() -> void:
 	v.add_child(fast)
 
 	var vibrate := CheckButton.new()
-	vibrate.text = "震动（招募等时候手机震一下）"
+	vibrate.text = "震动（招募、放绝招、挨暴击、分胜负时手机震一下）"
 	vibrate.add_theme_font_size_override("font_size", 20)
 	vibrate.button_pressed = Haptics.enabled()
 	vibrate.toggled.connect(func(on: bool) -> void:
@@ -105,7 +107,7 @@ func _ready() -> void:
 		v.add_child(_restart)
 
 	v.add_child(UiKit.label("《水浒聚义》 版本 %s　单机离线，没有任何付费" % UiKit.version(), 15, UiKit.INK_DIM))
-	var credits := UiKit.label(CREDITS, 13, UiKit.INK_DIM)
+	var credits := UiKit.label(CREDITS, 14, UiKit.INK_DIM)
 	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	credits.custom_minimum_size.x = 560
 	v.add_child(credits)

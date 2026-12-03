@@ -353,6 +353,29 @@ func feet_point() -> Vector2:
 	return position + FEET
 
 
+## 人像在战场上占的范围（按远近缩放后，脚底对齐）：别人的名牌压在这里面就淡下去。
+func body_rect() -> Rect2:
+	var w := body_width()
+	var h := _figure.size.y * _depth
+	var feet := feet_point()
+	return Rect2(feet.x - w * 0.35, feet.y - h * 0.92, w * 0.7, h * 0.92)
+
+
+## 名牌在战场上占的范围。
+func plate_rect() -> Rect2:
+	return Rect2(position + _plate.position, _plate.size)
+
+
+## 名牌压着站在前面的人：淡下去（PLATE_FADED），露出那人的身子。用 self_modulate，不碰上场下场时名牌的淡入淡出。
+const PLATE_FADED := 0.6
+
+
+func set_plate_faded(on: bool) -> void:
+	_plate.self_modulate.a = PLATE_FADED if on else 1.0
+	for c in _plate.get_children():
+		(c as CanvasItem).modulate.a = PLATE_FADED if on else 1.0
+
+
 ## 人像现在画多宽（按远近缩放后）。
 func body_width() -> float:
 	return _figure.size.x * _depth

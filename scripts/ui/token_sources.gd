@@ -93,6 +93,8 @@ func _ready() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
+	# 弹出来：渐显，面板从九成大小放到原大
+	UiKit.pop_in(self, panel)
 	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
 	panel.custom_minimum_size = Vector2(820, 600)
 	center.add_child(panel)
@@ -156,7 +158,7 @@ func _row(item: Dictionary) -> PanelContainer:
 	h.add_child(info)
 	info.add_child(UiKit.label(item["text"], 18, UiKit.INK))
 	var level: int = item["level"]
-	info.add_child(UiKit.label(item["detail"] + ("　%d 级" % level if level > 0 and item["kind"] != "初到" else ""), 13, UiKit.INK_DIM))
+	info.add_child(UiKit.label(item["detail"] + ("　%d 级" % level if level > 0 and item["kind"] != "初到" else ""), 14, UiKit.INK_DIM))
 	var gain := UiKit.label(item["gain"], 17, UiKit.CINNABAR)
 	gain.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	gain.custom_minimum_size.x = 80

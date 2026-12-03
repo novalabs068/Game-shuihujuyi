@@ -45,9 +45,7 @@ func _ready() -> void:
 	frame.add_child(row)
 	var n := choices.size()
 	row.position = Vector2((1280 - CARD_SIZE.x * n - 60 * (n - 1)) / 2, 148)
-	var back := UiKit.back_button()
-	frame.add_child(back)
-	back.position = Vector2(1208, 24)
+	var back := UiKit.place_back(self)
 	back.pressed.connect(func() -> void: closed.emit())
 	for id: StringName in choices:
 		var col := VBoxContainer.new()

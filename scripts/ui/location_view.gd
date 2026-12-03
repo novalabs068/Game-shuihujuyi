@@ -17,6 +17,8 @@ signal recruit_requested
 signal jianghu_requested
 ## 左下「行囊」：看身上带的东西
 signal bag_requested
+## 左上角主角头像：进主角页（境界、投名状、武学；右上角齿轮是设置）
+signal profile_requested
 ## 和等在场景里的好汉说话，要看他的列传
 signal story_requested(story: StoryData)
 
@@ -774,7 +776,44 @@ func _fade_gates(delta: float) -> void:
 		gate.modulate.a = move_toward(gate.modulate.a, GATE_FADE if behind else 1.0, delta * 3.0)
 
 
-## 左上：地区小印 + 黑漆匾（场景名）；右上：圆形小地图（点了看江湖大地图）；右边一列挂木签；
+## 左上角的主角圆头像（和大地图左上角那个一样的泥金圆框）：点了进主角页。画出来 60，点按范围 64。
+const AVATAR_SIZE := 60.0
+
+
+func _avatar_button() -> Button:
+	var b := Button.new()
+	b.flat = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.tooltip_text = "主角：境界、投名状、武学、设置"
+	b.custom_minimum_size = Vector2(UiKit.HIT, UiKit.HIT)
+	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.pressed.connect(func() -> void:
+		if not _busy:
+			_remember()
+			profile_requested.emit())
+	UiKit.click_sound(b)
+	var ring := Panel.new()
+	var style := UiKit.box(UiKit.PAPER, UiKit.GILT, 3, int(AVATAR_SIZE / 2))
+	style.shadow_color = Color(0, 0, 0, 0.5)
+	style.shadow_size = 6
+	ring.add_theme_stylebox_override("panel", style)
+	var inset := (UiKit.HIT - AVATAR_SIZE) / 2
+	ring.position = Vector2(inset, inset)
+	ring.size = Vector2(AVATAR_SIZE, AVATAR_SIZE)
+	ring.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	b.add_child(ring)
+	var me := GameState.protagonist()
+	var face := UiKit.picture(me.face if me != null else null, int(AVATAR_SIZE - 6))
+	face.position = Vector2(3, 3)
+	face.size = Vector2(AVATAR_SIZE - 6, AVATAR_SIZE - 6)
+	ring.add_child(face)
+	UiKit.ignore_mouse(ring)
+	return b
+
+
+## 左上：主角圆头像（点了进主角页）+ 地区小印 + 黑漆匾（场景名）；右上：圆形小地图（点了看江湖大地图）；右边一列挂木签；
 ## 左下：歇脚铜钮 + 随行好汉的头像和气血。
 func _build_ui() -> void:
 	var head := HBoxContainer.new()
@@ -782,6 +821,11 @@ func _build_ui() -> void:
 	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(head)
 	head.position = Vector2(16, 14)
+	head.add_child(_avatar_button())
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 12
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	head.add_child(gap)
 	var parts := PackedStringArray([scene_data.title])
 	for sep in [" · ", String.chr(0x30FB), "·"]:
 		if scene_data.title.contains(sep):
@@ -796,22 +840,17 @@ func _build_ui() -> void:
 	head.add_child(plaque)
 
 	var guide_targets := {}
-	var menu := VBoxContainer.new()
-	menu.add_theme_constant_override("separation", 16)
-	add_child(menu)
-	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	menu.offset_left = -80
-	menu.offset_right = -28
-	menu.offset_top = 222
-	for entry: Array in [["招募", recruit_requested, 1], ["好汉", heroes_requested, 4], ["编队", team_requested, 2], ["江湖榜", jianghu_requested, 5]]:
-		var b := UiKit.slip_button(entry[0], 50, 24)
-		var sig: Signal = entry[1]
+	# 右边挂木签：招募、好汉、编队、江湖（和大地图同一个位置）；后面的数字是新手引导第几步指着它
+	var slips := UiKit.side_menu(self)
+	var entries: Array = [[recruit_requested, 1], [heroes_requested, 4], [team_requested, 2], [jianghu_requested, 5]]
+	for i in slips.size():
+		var b := slips[i]
+		var sig: Signal = entries[i][0]
 		b.pressed.connect(func() -> void:
 			if not _busy:
 				_remember()
 				sig.emit())
-		menu.add_child(b)
-		guide_targets[entry[2]] = b
+		guide_targets[entries[i][1]] = b
 
 	_build_minimap()
 
@@ -885,7 +924,7 @@ const GUIDE_TEXTS := {
 	2: "新手引导 2/5：点「编队」，挑 3 位好汉，和你一起上阵。",
 	3: "新手引导 3/5：去打一仗。点地面走动，碰到游荡的小怪就开打；走到地图边上的路口，就能上路去别的地方。",
 	4: "新手引导 4/5：打赢了！点「好汉」看看每个人的绝招和组合技。扬了名、升了境界，装备、升星这些会一样样开。",
-	5: "新手引导 5/5：点「江湖榜」，里面列着眼下能做的事：悬赏、列传、宝箱、没去过的地方。看完之后，江湖就随你闯了！",
+	5: "新手引导 5/5：点右边的「江湖」，打开江湖榜，里面列着眼下能做的事：悬赏、列传、宝箱、没去过的地方。看完之后，江湖就随你闯了！",
 }
 
 
@@ -959,7 +998,7 @@ func _build_track() -> void:
 	seal.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	stamp.add_child(seal)
 	if info["progress_text"] != "":
-		var prog := UiKit.label(info["progress_text"], 13, Color("f4e2b4"))
+		var prog := UiKit.label(info["progress_text"], 14, Color("f4e2b4"))
 		prog.add_theme_constant_override("outline_size", 4)
 		prog.add_theme_color_override("font_outline_color", Color("1a0f08"))
 		prog.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1131,7 +1170,7 @@ func _team_face(u: UnitData) -> Control:
 	v.add_child(hp)
 	if Vitality.is_wounded(ratio):
 		frame.modulate = Color(0.75, 0.7, 0.7)
-		var mark := UiKit.seal_label("伤", 12)
+		var mark := UiKit.seal_label("伤", 14)
 		mark.position = Vector2(30, -6)
 		mark.rotation = deg_to_rad(8)
 		holder.add_child(mark)

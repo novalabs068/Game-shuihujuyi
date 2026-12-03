@@ -43,12 +43,7 @@ func _ready() -> void:
 	var hint := UiKit.label("选一条出身，职业定下就不再改", 15, Color("cdb68a"))
 	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(hint)
-	var back := UiKit.back_button()
-	add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	back.offset_left = -74
-	back.offset_right = -20
-	back.offset_top = 14
+	var back := UiKit.place_back(self)
 	back.pressed.connect(func() -> void: back_requested.emit())
 
 	# 左边：五支职业木签，选中的变朱漆、往上抬一截

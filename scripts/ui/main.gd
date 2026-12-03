@@ -291,6 +291,7 @@ func _show_scene(scene_id: String, notice := "") -> void:
 	screen.recruit_requested.connect(_show_recruit)
 	screen.jianghu_requested.connect(_show_jianghu)
 	screen.bag_requested.connect(_show_bag)
+	screen.profile_requested.connect(_show_profile)
 	_set_screen(screen)
 
 
@@ -305,6 +306,8 @@ func _show_team_select() -> void:
 		GameState.set_heroes(heroes)
 		GameState.save_game()
 		_back_from_menu())
+	# 「归」不要这次的调整：TeamSelect 已经换回进来时的样子
+	screen.back_requested.connect(_back_from_menu)
 	_set_screen(screen)
 
 
@@ -464,7 +467,73 @@ func _now() -> int:
 func _set_screen(screen: Control) -> void:
 	_play_music_for(screen)
 	if _screen != null:
+		_ink_transition()
 		_screen.queue_free()
 	_screen = screen
 	add_child(screen)
 	screen.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _ink != null:
+		move_child(_ink, -1)
+
+
+## 换画面的墨晕：先把旧画面拍一张盖在最上面，一团墨从中间晕开把它盖满（INK_SPREAD 秒），
+## 再连墨带旧画面一起淡掉，露出新画面（INK_FADE 秒）。新画面马上就换好了，只是被盖着；过渡中挡住点击。
+const INK_SPREAD := 0.2
+const INK_FADE := 0.3
+const INK_COLOR := Color("1f1712")
+
+var _ink: Control
+var _ink_texture: GradientTexture2D
+
+
+func _ink_transition() -> void:
+	if _ink != null:
+		_ink.queue_free()
+	var shot := get_viewport().get_texture().get_image()
+	if shot == null or shot.is_empty():
+		return
+	var cover := Control.new()
+	cover.mouse_filter = Control.MOUSE_FILTER_STOP
+	cover.z_index = 100
+	add_child(cover)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_ink = cover
+	var old := TextureRect.new()
+	old.texture = ImageTexture.create_from_image(shot)
+	old.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	old.stretch_mode = TextureRect.STRETCH_SCALE
+	old.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(old)
+	old.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if _ink_texture == null:
+		# 圆心实墨，七成以外慢慢化开
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.7, 1.0])
+		g.colors = PackedColorArray([INK_COLOR, INK_COLOR, Color(INK_COLOR, 0.0)])
+		_ink_texture = GradientTexture2D.new()
+		_ink_texture.gradient = g
+		_ink_texture.fill = GradientTexture2D.FILL_RADIAL
+		_ink_texture.fill_from = Vector2(0.5, 0.5)
+		_ink_texture.fill_to = Vector2(0.5, 0.0)
+		_ink_texture.width = 256
+		_ink_texture.height = 256
+	var blot := TextureRect.new()
+	blot.texture = _ink_texture
+	blot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	blot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(blot)
+	# 墨团最后要盖满整个屏幕：实墨的半径（边长的 0.35）要大过半条对角线
+	var view := get_viewport_rect().size
+	var side := view.length() * 1.5
+	blot.size = Vector2(side, side)
+	blot.position = (view - blot.size) / 2
+	blot.pivot_offset = blot.size / 2
+	blot.scale = Vector2(0.05, 0.05)
+	var t := cover.create_tween()
+	t.tween_property(blot, "scale", Vector2.ONE, INK_SPREAD).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	t.tween_callback(old.hide)
+	t.tween_property(cover, "modulate:a", 0.0, INK_FADE).set_ease(Tween.EASE_OUT)
+	t.tween_callback(func() -> void:
+		cover.queue_free()
+		if _ink == cover:
+			_ink = null)

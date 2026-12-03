@@ -35,12 +35,13 @@ static func default_info(realm: int, renown: int, todo: Array[Dictionary], level
 	var info := {"seal": DEFAULT_SEAL, "progress": 1.0, "progress_text": "", "location": &""}
 	if realm >= Renown.MAX_REALM:
 		info["title"] = "已经「%s」" % Renown.realm_name(realm)
-		info["next"] = "江湖上人人都知道你了。去江湖榜的「江湖年表」看看，后面还有什么大事。"
+		info["next"] = "江湖上人人都知道你了。去江湖榜的「年表」看看，后面还有什么大事。"
 		return info
 	var need := Renown.next_threshold(realm)
 	info["title"] = "%s → %s" % [Renown.realm_name(realm), Renown.realm_name(realm + 1)]
 	info["progress"] = clampf(float(renown) / need, 0.0, 1.0)
-	info["progress_text"] = "%d/%d" % [mini(renown, need), need]
+	# 写真实的名望（超过了也照写，和主角页一样），进度条才封顶
+	info["progress_text"] = "%d/%d" % [renown, need]
 	if Renown.can_try(realm, renown):
 		info["next"] = "名望够了！去主角页纳「投名状」（对手 %d 级），赢了就升「%s」。" % [Renown.TRIALS[realm][1], Renown.realm_name(realm + 1)]
 		return info
