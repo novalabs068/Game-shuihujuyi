@@ -67,6 +67,8 @@ const MAGATAMA_STEP := 0.12
 ## 聚义厅背景（供案、红烛，见 art/prompts/recruit_hall.txt）。前排两条红纸上的对联
 ## 「四海英雄同聚义 / 八方豪杰共结盟」已经画进图里（tools/recruit_couplets.py，底图 art/source/ui/recruit_hall.jpg）
 const HALL_TEXTURE := "res://art/ui/recruit_hall.jpg"
+## 繁体版（「同聚義」「共結盟」，tools/recruit_couplets.py --hant）
+const HALL_TEXTURE_HANT := "res://art/ui/recruit_hall_hant.jpg"
 ## 没在抽卡时，聚义令立在供案正中：按背景图（2560×1440）的像素算，屏幕更宽时背景放大裁切，
 ## 聚义令跟着背景换算位置（见 _place_on_hall）
 const IDLE_TOKEN_RECT := Rect2(1180, 352, 200, 620)
@@ -108,7 +110,7 @@ func _ready() -> void:
 	# 聚义厅大堂（水墨淡彩）：供案、红烛、香炉都画在图里
 	var hall := TextureRect.new()
 	_hall = hall
-	hall.texture = load(HALL_TEXTURE)
+	hall.texture = load(HALL_TEXTURE_HANT if Hant.is_on() else HALL_TEXTURE)
 	hall.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hall.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	hall.modulate = Color(0.86, 0.82, 0.78)

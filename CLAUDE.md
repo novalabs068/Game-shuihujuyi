@@ -36,6 +36,7 @@ tools/build_apk.sh                # 打调试 APK 到 build/，版本号自动�
 
 - GDScript 2.0，静态类型（`var x := ...`、`-> void`）；类和函数上面用 `##` 中文注释说明「做什么、为什么」。
 - 数值和规则放常量，写在用到的类最上面，注释说明含义。
+- 文字都按简体写。选了繁体时控件显示的字自动换成繁体（`Hant`，挂在 TranslationServer 上）；`draw_string` 自己画的字要套 `Hant.t()`，画进图里的字要另出繁体版。加了新文字（剧本、好汉）后跑 `tools/make_hant.py` 再跑 `tools/make_fonts.py`（见 `art/fonts/README.md`）；水浒里换错的词加进 `make_hant.py` 的 `OVERRIDES`。
 - 存档：存档册最多五册 `user://saves/slot<1～5>.json`，`user://saves/index.json` 记上次玩的是哪册（规则在 `SaveSlots`）；macOS 在 `~/Library/Application Support/Godot/app_userdata/水浒聚义/`。多存档以前的 `user://save.json` 第一次打开新版本时复制成第一册，原文件不动。加新字段要兼容旧存档（读档时给默认值、做换算）；存档里的旗子名不要改（例：`first_ten_pull` 现在指第一次五连）。
 - 提交说明：一段中文，写清改了什么、数值怎么变；打包后另有「版本 x.y.z」提交。只在用户要求时提交、推送。
 - 改完代码先跑测试，全部通过再提交；不要提交 `.godot/`、`build/`、APK、`art/inbox/`（已在 .gitignore）。

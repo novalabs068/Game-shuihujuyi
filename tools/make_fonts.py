@@ -6,7 +6,10 @@
 原件从 google/fonts 下载（SIL OFL 1.1）：
   - ofl/notoserifsc/NotoSerifSC[wght].ttf  → art/fonts/NotoSerifSC.ttf（思源宋体，定成字重 600，正文用）
   - ofl/mashanzheng/MaShanZheng-Regular.ttf → art/fonts/MaShanZheng.ttf（马善政毛笔字，标题和按钮用）
-毛笔字不收阿拉伯数字：毛笔的数字不好认，数字落到思源宋体。
+  - ofl/lxgwwenkaitc/LXGWWenKaiTC-Bold.ttf → art/fonts/LXGWWenKaiTC.ttf（霞鹜文楷 TC 粗体：繁体时顶替马善政，
+    马善政只有简体字）
+chars.txt 里的繁体字由 tools/make_hant.py 补进去。
+毛笔字和文楷都不收阿拉伯数字：毛笔的数字不好认，数字落到思源宋体。
 加了新文字、测试 test_font_covers_text 报缺字时，先把新字补进 chars.txt 再跑一次。
 需要 fonttools（pip3 install fonttools）。
 """
@@ -46,6 +49,7 @@ def main() -> None:
     make_subset(serif, text, FONTS / "NotoSerifSC.ttf")
     brush_text = "".join(c for c in text if not c.isdigit())
     make_subset(TTFont(src / "MaShanZheng-Regular.ttf"), brush_text, FONTS / "MaShanZheng.ttf")
+    make_subset(TTFont(src / "LXGWWenKaiTC-Bold.ttf"), brush_text, FONTS / "LXGWWenKaiTC.ttf")
 
 
 if __name__ == "__main__":
