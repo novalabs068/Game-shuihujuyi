@@ -63,6 +63,11 @@ var _silver_row: HBoxContainer
 var _token_row: HBoxContainer
 ## 镜头对准的地点位置（铺满屏幕、尺寸确定后在 _layout 里对准）
 var _focus := Vector2.ZERO
+## 镜头滑向点中的地点（0.3 秒）
+var _glide: Tween
+const FOCUS_GLIDE_SECONDS := 0.3
+## 地点放在面板上方空地正中再往下这么多（地名牌挂在地点下面，整体看着居中）
+const PANEL_FOCUS_DROP := 20.0
 ## 地图拖到哪了：底图左上角在屏幕上的位置
 var _pan := Vector2.ZERO
 var _drag_from := Vector2.INF
@@ -294,24 +299,22 @@ func _build_top_bar() -> void:
 	settings_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	settings_button.pressed.connect(_open_settings)
 	right.add_child(settings_button)
-	var back := UiKit.back_button()
+	# 「归」钉在屏幕右上角（每页同一个位置），这里留出它的地方
+	var back_gap := Control.new()
+	back_gap.custom_minimum_size = Vector2(UiKit.HIT, 1)
+	back_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	right.add_child(back_gap)
+	var back := UiKit.place_back(self)
 	back.tooltip_text = "回到场景"
 	back.pressed.connect(func() -> void: back_requested.emit())
-	right.add_child(back)
 	_refresh_status()
 
-	var menu := VBoxContainer.new()
-	menu.add_theme_constant_override("separation", 20)
-	add_child(menu)
-	menu.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	menu.offset_left = -78
-	menu.offset_right = -24
-	menu.offset_top = 112
-	for item in [["招募", recruit_requested], ["好汉", heroes_requested], ["编队", team_requested], ["江湖榜", jianghu_requested]]:
-		var slip := UiKit.slip_button(item[0])
-		var sig: Signal = item[1]
-		slip.pressed.connect(func() -> void: sig.emit())
-		menu.add_child(slip)
+	# 右边挂木签（和场景里同一个位置、同样大小）
+	var slips := UiKit.side_menu(self)
+	var signals: Array[Signal] = [recruit_requested, heroes_requested, team_requested, jianghu_requested]
+	for i in slips.size():
+		var sig := signals[i]
+		slips[i].pressed.connect(func() -> void: sig.emit())
 
 
 func _build_panel() -> void:
@@ -332,10 +335,20 @@ func _build_panel() -> void:
 	v.add_child(_panel_buttons)
 
 
-func _layout() -> void:
-	_center_on(_focus + Vector2(0, 80), true)
+## 摆说明面板，镜头把正在看的地点（_focus）放到面板上面那块空地的正中，不被面板盖住。
+## glide 为真时镜头滑过去（点了别的地点），否则直接跳过去（打开地图、换屏幕大小）。
+func _layout(glide := false) -> void:
 	_panel.reset_size()
 	_panel.position = Vector2((size.x - _panel.size.x) / 2, size.y - _panel.size.y - 14)
+	var free_h := _panel.position.y if _panel.visible else size.y
+	var target := _clamp_pan(Vector2(size.x / 2, free_h / 2 + PANEL_FOCUS_DROP) - _focus)
+	if _glide != null:
+		_glide.kill()
+	if glide:
+		_glide = create_tween()
+		_glide.tween_method(_set_pan, _pan, target, FOCUS_GLIDE_SECONDS).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	else:
+		_set_pan(target)
 	_toast.size = Vector2(size.x, 60)
 	_toast.position = Vector2(0, size.y * 0.42)
 
@@ -450,6 +463,8 @@ func _on_drag_input(event: InputEvent) -> void:
 	if not _dragging and motion.global_position.distance_to(_drag_from) > DRAG_SLOP:
 		_dragging = true
 	if _dragging:
+		if _glide != null:
+			_glide.kill()
 		_set_pan(_clamp_pan(_pan + motion.relative))
 
 
@@ -492,14 +507,15 @@ func _tap(at: Vector2) -> void:
 	elif best != null:
 		var loc := best as LocationData
 		if GameState.has_flag(loc.unlock_flag):
-			_show_panel(loc)
+			_focus = loc.map_position
+			_show_panel(loc, true)
 		else:
 			_flash_toast("剧情还没走到这里")
 
 
 ## 点一个地点：说明和敌人等级；有列传的写出好汉在哪等着；是所在的地点就能住店、逛集市、揭悬赏，
 ## 别的地点只看，写出从这里怎么走过去（经过哪些地方）。
-func _show_panel(loc: LocationData) -> void:
+func _show_panel(loc: LocationData, glide := false) -> void:
 	_panel.visible = true
 	var here := loc.id == GameState.location_id
 	_panel_title.text = "%s%s" % [loc.display_name, "　· 你在这里" if here else ""]
@@ -520,11 +536,12 @@ func _show_panel(loc: LocationData) -> void:
 			go.disabled = GameState.jiama <= 0
 			go.tooltip_text = "用一张甲马，直接到%s" % loc.display_name if GameState.jiama > 0 else "没有甲马：集市能买，招到戴宗后他每天写"
 			go.pressed.connect(func() -> void: jiama_requested.emit(loc.id))
+			UiKit.explain_disabled(go, func() -> String: return "没有甲马：集市能买，招到戴宗后他每天写")
 			_panel_buttons.add_child(go)
 		var back := UiKit.button("返回场景", Vector2(150, 52), 22)
 		back.pressed.connect(func() -> void: back_requested.emit())
 		_panel_buttons.add_child(back)
-		_layout()
+		_layout(glide)
 		return
 	if GameDB.bounties.any(func(b: BountyData) -> bool: return b.location == loc.id):
 		var open := GameDB.open_bounties(loc.id)
@@ -536,6 +553,10 @@ func _show_panel(loc: LocationData) -> void:
 		var inn := UiKit.button("住店（%d 两）" % price if not GameState.vitality.is_empty() else "住店", Vector2(170, 52), 22)
 		inn.disabled = GameState.vitality.is_empty() or GameState.silver < price
 		inn.tooltip_text = "住一晚，全队气血回满；伤得越重越贵" if not GameState.vitality.is_empty() else "全队气血都是满的"
+		UiKit.explain_disabled(inn, func() -> String:
+			if GameState.vitality.is_empty():
+				return "全队气血都是满的，不用住店"
+			return "银两不够，还差 %d 两" % (price - GameState.silver))
 		inn.pressed.connect(func() -> void:
 			if GameState.rest():
 				_flash_toast("住了一晚，全队气血回满")
@@ -549,7 +570,7 @@ func _show_panel(loc: LocationData) -> void:
 	var back := UiKit.button("返回场景", Vector2(150, 52), 22)
 	back.pressed.connect(func() -> void: back_requested.emit())
 	_panel_buttons.add_child(back)
-	_layout()
+	_layout(glide)
 
 
 func _open_market() -> void:

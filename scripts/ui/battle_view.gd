@@ -133,6 +133,10 @@ var _banner: Label
 var _log_panel: PanelContainer
 var _log_label: Label
 var _log_lines := PackedStringArray()
+## 右上角小圆钮画出来的直径（点按范围是 UiKit.HIT）
+const TOP_BUTTON := 50.0
+## 「撤退」钮的朱红底
+const FLEE_FILL := Color("8a2418", 0.92)
 var _auto_button: Button
 var _fast_button: Button
 var _circle_material: ShaderMaterial
@@ -421,6 +425,9 @@ func _play(events: Array[Dictionary]) -> void:
 				if unit.side == BattleUnit.Side.ENEMY and not unit.data.is_boss:
 					await _mook_skill(card, popup)
 				else:
+					# 自己人放绝招：手机轻震一下
+					if unit.side == BattleUnit.Side.PLAYER:
+						Haptics.pulse(Haptics.Level.LIGHT)
 					await _skill_cutin(unit, popup)
 				var skill: SkillData = e.get("skill")
 				if skill != null:
@@ -496,6 +503,9 @@ func _play(events: Array[Dictionary]) -> void:
 				if big:
 					_shake_screen(10.0)
 					_punch_zoom(card.hit_point())
+					# 自己人挨了暴击：中震
+					if unit.side == BattleUnit.Side.PLAYER:
+						Haptics.pulse(Haptics.Level.MEDIUM)
 				await _hitstop(0.1 if big else (0.03 if showing else 0.06))
 				wait = 0.04 if showing else 0.14
 			"dodge":
@@ -1271,6 +1281,26 @@ func _on_auto_toggled(on: bool) -> void:
 
 # --- 刷新 ---
 
+## 名牌挂在脚下，后排的名牌常压在前排人的身子上：压着站得更靠前（脚更低）的活人时，名牌淡下去。
+## 正在出手的人、瞄着的目标不淡（要看清是谁）。
+func _fade_covering_plates() -> void:
+	for u in _cards:
+		var card: UnitCard = _cards[u]
+		var plate := card.plate_rect()
+		var covering := false
+		if u == model.current or u == _target:
+			card.set_plate_faded(false)
+			continue
+		for other in _cards:
+			if other == u or not other.is_alive():
+				continue
+			var front: UnitCard = _cards[other]
+			if front.feet_point().y > card.feet_point().y and front.body_rect().intersects(plate):
+				covering = true
+				break
+		card.set_plate_faded(covering)
+
+
 func _refresh() -> void:
 	if _target == null or not _target.is_alive():
 		var enemies := model.alive(BattleUnit.Side.ENEMY)
@@ -1278,6 +1308,7 @@ func _refresh() -> void:
 	for u in _cards:
 		_cards[u].set_targeted(u == _target)
 		_cards[u].set_intent(_intent_mark(u), _intent_danger(u))
+	_fade_covering_plates()
 	_target_marker.visible = false
 	_round_label.text = "第%s回合" % UiKit.cn_number(model.round_number())
 
@@ -1600,26 +1631,27 @@ func _build_top_bar() -> void:
 	_order_box.custom_minimum_size.y = BEAD_BIG + 6
 	_hud.add_child(_order_box)
 
+	# 右上角四颗单字圆钮，下面各配一行小字（和右下的「防御」「补位」一样）；「撤退」是朱红的，和别的分开
 	var buttons := HBoxContainer.new()
-	buttons.add_theme_constant_override("separation", 10)
+	buttons.add_theme_constant_override("separation", 0)
 	buttons.z_index = BAR_LAYER
 	_hud.add_child(buttons)
 	buttons.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	buttons.offset_left = -230
-	buttons.offset_right = -18
-	buttons.offset_top = 18
-	_auto_button = _small_round("自")
+	buttons.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	buttons.offset_right = -12
+	buttons.offset_top = 6
+	_auto_button = _small_round("自", "自动")
 	_auto_button.pressed.connect(func() -> void: _on_auto_toggled(not _auto))
-	buttons.add_child(_auto_button)
-	_fast_button = _small_round("速")
+	buttons.add_child(_auto_button.get_parent())
+	_fast_button = _small_round("速", "1倍速")
 	_fast_button.pressed.connect(func() -> void: _set_fast(not _fast))
-	buttons.add_child(_fast_button)
-	var log_button := _small_round("记")
+	buttons.add_child(_fast_button.get_parent())
+	var log_button := _small_round("记", "战报")
 	log_button.pressed.connect(func() -> void: _log_panel.visible = not _log_panel.visible)
-	buttons.add_child(log_button)
-	var quit_button := _small_round("退")
+	buttons.add_child(log_button.get_parent())
+	var quit_button := _small_round("退", "撤退", FLEE_FILL)
 	quit_button.pressed.connect(_ask_flee)
-	buttons.add_child(quit_button)
+	buttons.add_child(quit_button.get_parent())
 	# 记住上一次选的速度
 	_set_fast(Prefs.get_value("battle", "fast", false))
 
@@ -1633,15 +1665,25 @@ func _build_top_bar() -> void:
 	_log_panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	_log_panel.offset_left = -420
 	_log_panel.offset_right = -18
-	_log_panel.offset_top = 76
+	_log_panel.offset_top = 96
 	_log_label = UiKit.label("", 16, PAPER)
 	_log_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_log_label.custom_minimum_size.x = 380
 	_log_panel.add_child(_log_label)
 
 
-func _small_round(text: String) -> Button:
-	return UiKit.round_button(text, 46, Color(INK, 0.85), PAPER, 22)
+## 右上角的小圆钮：画出来 TOP_BUTTON 大、点按范围 64，下面一行小字说明。返回钮本身，它的父节点是「钮 + 小字」那一竖条。
+func _small_round(text: String, caption: String, fill := Color(INK, 0.85)) -> Button:
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", -8)
+	var b := UiKit.round_button(text, TOP_BUTTON, fill, PAPER, 24)
+	col.add_child(b)
+	var cap := UiKit.outlined(caption, 15, PAPER)
+	cap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	cap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(cap)
+	b.set_meta("caption", cap)
+	return b
 
 
 func _set_fast(on: bool) -> void:
@@ -1649,6 +1691,7 @@ func _set_fast(on: bool) -> void:
 	Engine.time_scale = 2.0 if on else 1.0
 	Prefs.set_value("battle", "fast", on)
 	_set_lit(_fast_button, on)
+	(_fast_button.get_meta("caption") as Label).text = "2倍速" if on else "1倍速"
 
 
 ## 开着的开关、能放的组合技：圆钮描金边。
@@ -1815,6 +1858,8 @@ func _show_result() -> void:
 	_close_flee()
 	var won := model.result == BattleModel.Result.WIN
 	_set_banner("")
+	# 分胜负：赢了中震，输了强震
+	Haptics.pulse(Haptics.Level.MEDIUM if won else Haptics.Level.STRONG)
 	var dim := ColorRect.new()
 	dim.color = Color(0.02, 0.015, 0.01, 0.0)
 	dim.z_index = 40

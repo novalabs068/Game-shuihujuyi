@@ -64,8 +64,6 @@ const SILHOUETTE_FADE := 0.6
 ## 勾玉一颗颗点亮的间隔
 const MAGATAMA_STEP := 0.12
 ## 抽卡按钮按下去下沉多久、缩到多小
-const PRESS_TIME := 0.15
-const PRESS_SCALE := 0.93
 ## 聚义厅背景（供案、红烛，见 art/prompts/recruit_hall.txt）。前排两条红纸上的对联
 ## 「四海英雄同聚义 / 八方豪杰共结盟」已经画进图里（tools/recruit_couplets.py，底图 art/source/ui/recruit_hall.jpg）
 const HALL_TEXTURE := "res://art/ui/recruit_hall.jpg"
@@ -82,6 +80,8 @@ var _sources_pulse: Tween
 var _pity_label: Label
 var _single: Button
 var _multi: Button
+## 两个按钮下面「令 × 1」「令 × 5」的字：令不够时换成红字「还差 N 枚」
+var _cost_labels: Array[Label] = []
 var _back: Button
 var _cards: GridContainer
 var _revealing := false
@@ -169,47 +169,35 @@ func _ready() -> void:
 	_sources_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_sources_button.pressed.connect(_show_sources)
 	corner.add_child(_sources_button)
-	_back = UiKit.back_button()
+	# 「归」钉在屏幕右上角（每页同一个位置），这里留出它的地方
+	var back_gap := Control.new()
+	back_gap.custom_minimum_size = Vector2(UiKit.HIT, 1)
+	back_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	corner.add_child(back_gap)
+	_back = UiKit.place_back(self)
 	_back.pressed.connect(func() -> void:
 		if not _revealing:
 			back_requested.emit())
-	corner.add_child(_back)
 
-	# 右下角一张招募榜文：每档几率、保底、已招多少人
+	# 右下角一张小榜：只写一行保底，旁边「榜文」钮点开看每档几率和规矩（原来整张表挤在角上、压着供案）
 	var board := PanelContainer.new()
 	board.add_theme_stylebox_override("panel", UiKit.note_box())
-	board.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(board)
 	board.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
 	board.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	board.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	board.offset_right = -16
 	board.offset_bottom = -12
-	var rates := VBoxContainer.new()
-	rates.add_theme_constant_override("separation", 2)
-	rates.custom_minimum_size.x = 200
-	board.add_child(rates)
 	_board = board
-	rates.add_child(UiKit.brush_label("招募榜文", 22, UiKit.INK))
-	for i in Gacha.RATES.size():
-		var r := HBoxContainer.new()
-		var gems := MagatamaRow.for_tier(i, 14)
-		gems.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-		r.add_child(gems)
-		var pct := UiKit.label("%d%%" % Gacha.RATES[i], 15, UiKit.INK)
-		pct.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		r.add_child(pct)
-		rates.add_child(r)
-	var rule := UiKit.label("五连至少一个四玉；%d 抽必出五玉；重复的好汉化为将魂 +%d" % [Gacha.PITY_JIA, Gacha.DUPLICATE_SOULS], 12, UiKit.INK_DIM)
-	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rule.custom_minimum_size.x = 200
-	rates.add_child(rule)
-	_pity_label = UiKit.label("", 13, UiKit.CINNABAR)
-	_pity_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_pity_label.custom_minimum_size.x = 200
-	rates.add_child(_pity_label)
-	UiKit.ignore_mouse(board)
+	var board_row := HBoxContainer.new()
+	board_row.add_theme_constant_override("separation", 10)
+	board.add_child(board_row)
+	_pity_label = UiKit.label("", 16, UiKit.CINNABAR)
+	_pity_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	board_row.add_child(_pity_label)
+	var rules_button := UiKit.button("榜文 ›", Vector2(90, 40), 18)
+	rules_button.pressed.connect(_show_rules)
+	board_row.add_child(rules_button)
 
 	var margin := MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
@@ -246,8 +234,12 @@ func _ready() -> void:
 	_multi.tooltip_text = "用 %d 枚聚义令" % Gacha.MULTI
 	_multi.pressed.connect(_on_multi)
 	buttons.add_child(_multi)
-	_press_feel(_single)
-	_press_feel(_multi)
+	# 灰掉（聚义令不够）时点了：打开「聚义令从哪来」
+	for b: Button in [_single, _multi]:
+		UiKit.explain_disabled(b, func() -> String:
+			if not _revealing:
+				_show_sources()
+			return "")
 	var costs := HBoxContainer.new()
 	costs.alignment = BoxContainer.ALIGNMENT_CENTER
 	costs.add_theme_constant_override("separation", 420)
@@ -256,6 +248,7 @@ func _ready() -> void:
 	for n in [1, Gacha.MULTI]:
 		var cost := UiKit.amount_row(UiKit.token_icon(20), "× %d" % n, 15)
 		costs.add_child(cost)
+		_cost_labels.append(cost.get_child(1) as Label)
 
 	_fx = Control.new()
 	_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -276,19 +269,6 @@ func _place_on_hall() -> void:
 	_idle_glow.position = offset + (IDLE_TOKEN_RECT.get_center() - IDLE_GLOW_SIZE / 2) * s
 
 
-## 抽卡按钮的按压手感：按下时 0.15 秒沉下去、缩一点、变暗（像按进去），松开时弹回来。
-func _press_feel(b: Button) -> void:
-	b.resized.connect(func() -> void: b.pivot_offset = b.size / 2)
-	b.button_down.connect(func() -> void:
-		var t := b.create_tween().set_parallel()
-		t.tween_property(b, "scale", Vector2.ONE * PRESS_SCALE, PRESS_TIME).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-		t.tween_property(b, "modulate", Color(0.8, 0.74, 0.68), PRESS_TIME))
-	b.button_up.connect(func() -> void:
-		var t := b.create_tween().set_parallel()
-		t.tween_property(b, "scale", Vector2.ONE, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-		t.tween_property(b, "modulate", Color.WHITE, 0.2))
-
-
 ## 翻牌时点屏幕：剩下的直接翻开。
 func _input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
@@ -305,7 +285,13 @@ func _refresh() -> void:
 	_idle_token.visible = not _revealing and _cards.get_child_count() == 0
 	var left := Gacha.PITY_JIA - GameState.pulls_since_jia
 	var first := "（第一次五连必出五玉）" if not GameState.has_flag("first_ten_pull") else ""
-	_pity_label.text = "距保底五玉还有 %d 抽　已招募 %d / %d 位好汉 %s" % [left, GameState.owned.size(), GameDB.heroes.size(), first]
+	_pity_label.text = "距保底五玉还有 %d 抽%s" % [left, first]
+	# 按钮下面：够就写「× 1」「× 5」，不够就红字写还差几枚
+	for i in _cost_labels.size():
+		var need: int = [1, Gacha.MULTI][i]
+		var lack := need - GameState.tokens
+		_cost_labels[i].text = "× %d" % need if lack <= 0 else "还差 %d 枚" % lack
+		_cost_labels[i].add_theme_color_override("font_color", Color("f4e2b4") if lack <= 0 else Color("ff8a6a"))
 	_single.disabled = _revealing or GameState.tokens < 1
 	_multi.disabled = _revealing or GameState.tokens < Gacha.MULTI
 	_back.disabled = _revealing
@@ -319,6 +305,57 @@ func _refresh() -> void:
 		_sources_pulse.kill()
 		_sources_pulse = null
 		_sources_button.modulate = Color.WHITE
+
+
+## 「榜文」：每档几率、保底规矩、已经招到几位。盖在聚义厅上的宣纸面板，点空白处或「归」关掉。
+func _show_rules() -> void:
+	if _revealing:
+		return
+	var layer := Control.new()
+	layer.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(layer)
+	layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var close := func() -> void: layer.queue_free()
+	layer.set_meta("close_on_back", close)
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	layer.add_child(dim)
+	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	dim.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and event.pressed:
+			close.call())
+	var center := CenterContainer.new()
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(center)
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
+	panel.custom_minimum_size = Vector2(440, 0)
+	center.add_child(panel)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 8)
+	panel.add_child(v)
+	v.add_child(UiKit.brush_label("招募榜文", 32, UiKit.INK))
+	for i in Gacha.RATES.size():
+		var r := HBoxContainer.new()
+		var gems := MagatamaRow.for_tier(i, 18)
+		gems.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		r.add_child(gems)
+		var pct := UiKit.label("%d%%" % Gacha.RATES[i], 18, UiKit.INK)
+		pct.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pct.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		r.add_child(pct)
+		v.add_child(r)
+	var rule := UiKit.label("五连至少一个四玉；%d 抽必出五玉；重复的好汉化为将魂 +%d" % [Gacha.PITY_JIA, Gacha.DUPLICATE_SOULS], 16, UiKit.INK_DIM)
+	rule.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	rule.custom_minimum_size.x = 400
+	v.add_child(rule)
+	v.add_child(UiKit.label("已招募 %d / %d 位好汉" % [GameState.owned.size(), GameDB.heroes.size()], 16, UiKit.INK))
+	var ok := UiKit.plaque_button("知道了", Vector2(170, 56), false, 26)
+	ok.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	ok.pressed.connect(close)
+	v.add_child(ok)
+	UiKit.pop_in(layer, panel)
 
 
 ## 打开「聚义令从哪来」单子。

@@ -13,6 +13,8 @@ func _initialize() -> void:
 	for t: String in [
 		"test_data_loads",
 		"test_font_covers_text",
+		"test_min_font_size",
+		"test_button_hit_size",
 		"test_name_pool",
 		"test_volumes",
 		"test_guide_track",
@@ -229,12 +231,13 @@ func test_guide_track() -> bool:
 	var info := Guide.default_info(0, 80, items, 5)
 	check_eq(info["seal"], "上梁山", "默认指引叫上梁山")
 	check_eq(info["progress_text"], "80/100", "名望进度")
+	check_eq(Guide.default_info(0, 140, [] as Array[Dictionary], 5)["progress_text"], "140/100", "名望超过了照写真实数字（和主角页一样）")
 	check(String(info["next"]).contains("再攒 20 名望") and String(info["next"]).contains("列传"), "名望不够：说还差多少、推荐一件事")
 	check_eq(info["location"], &"dongjing", "推荐的事在哪")
 	var only_chest: Array[Dictionary] = [items[0]]
 	check(not String(Guide.default_info(0, 80, only_chest, 5)["next"]).contains("宝箱"), "上梁山不推荐不涨名望的宝箱")
 	check(String(Guide.default_info(0, 120, items, 5)["next"]).contains("投名状"), "名望够了：去纳投名状")
-	check(String(Guide.default_info(Renown.MAX_REALM, 9999, items, 5)["next"]).contains("江湖年表"), "满境界：去看江湖年表")
+	check(String(Guide.default_info(Renown.MAX_REALM, 9999, items, 5)["next"]).contains("「年表」"), "满境界：去看江湖榜的年表")
 	return true
 
 
@@ -356,6 +359,56 @@ func test_font_covers_text() -> bool:
 
 
 ## 随机古典名字：男女分开、不撞好汉和黑名单、不和上一个重复、长度不超过起名框
+## 字号下限：界面上的字不小于 14 号（6.5 寸手机上 14 号约 1.3 毫米高，再小就看不清）。查 scripts/ui 里建标签、改字号的写法。
+func test_min_font_size() -> bool:
+	const MIN_FONT := 14
+	var re := RegEx.new()
+	# label(…, 13)、outlined(…, 12, …)、seal_label("伤", 11)、add_theme_font_size_override("font_size", 12)
+	re.compile("(?:label|outlined|_label)\\((?:[^()]|\\([^()]*\\))*?,\\s*(\\d+)\\s*[,)]|\"font_size\",\\s*(\\d+)\\)")
+	var small := PackedStringArray()
+	for f in DirAccess.get_files_at("res://scripts/ui"):
+		if not f.ends_with(".gd"):
+			continue
+		var lines := FileAccess.get_file_as_string("res://scripts/ui/" + f).split("\n")
+		for i in lines.size():
+			for m in re.search_all(lines[i]):
+				var n := int(m.get_string(1) if m.get_string(1) != "" else m.get_string(2))
+				if n > 0 and n < MIN_FONT:
+					small.append("%s:%d（%d 号）" % [f, i + 1, n])
+	check(small.is_empty(), "界面字号不小于 %d：%s" % [MIN_FONT, "、".join(small)])
+	return true
+
+
+## 点按范围：公共按钮（「归」、铜钮、圆钮、木签、木牌、黑漆按钮、页签）都至少 UiKit.HIT 见方，画出来的样子不变大。
+func test_button_hit_size() -> bool:
+	var buttons := {
+		"归": UiKit.back_button(),
+		"铜钮": UiKit.copper_button("全图", 46, 19),
+		"齿轮": UiKit.copper_button("设置", 46, 19, true),
+		"圆钮": UiKit.round_button("自", 46, Color.BLACK, Color.WHITE, 22),
+		"木签": UiKit.slip_button("招募", 50, 24),
+		"木牌": UiKit.plaque_button("出阵", Vector2(170, 56)),
+		"黑漆": UiKit.button("追踪", Vector2(90, 40), 18),
+		"页签": UiKit.tab_button("境界"),
+	}
+	for name: String in buttons:
+		var b: Button = buttons[name]
+		# 不在场景树里时 get_combined_minimum_size 有缓存，直接看最小尺寸（字撑出来的尺寸另算）
+		var size := b.custom_minimum_size.max(b.get_minimum_size())
+		check(size.x >= UiKit.HIT and size.y >= UiKit.HIT, "%s的点按范围至少 %d：%s" % [name, UiKit.HIT, size])
+		b.free()
+	var seal := UiKit.back_button()
+	var pad: Vector2 = seal.get_meta("hit_pad", Vector2.ZERO)
+	check_eq(seal.custom_minimum_size - pad * 2, Vector2(54, 54), "「归」画出来还是 54")
+	var style := seal.get_theme_stylebox("normal")
+	check(style.expand_margin_left < 0, "「归」的底图缩回画出来的大小")
+	seal.free()
+	var bar := UiKit.button("追踪", Vector2(90, 40), 18)
+	check(bar.custom_minimum_size.y - (bar.get_meta("hit_pad", Vector2.ZERO) as Vector2).y * 2 >= UiKit.BAR_HEIGHT, "黑漆长条按钮画出来至少 %d 高" % UiKit.BAR_HEIGHT)
+	bar.free()
+	return true
+
+
 func test_name_pool() -> bool:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7

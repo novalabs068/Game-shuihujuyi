@@ -1,5 +1,5 @@
 class_name Haptics
-## 手机震动：轻、中、强三档（招募时三玉轻震、四玉中震、五玉强震）。设置里能关（Prefs 的 general/vibrate，默认开）。
+## 手机震动：轻、中、强三档（招募时三玉轻震、四玉中震、五玉强震；战斗里放绝招轻震、挨暴击中震、赢了中震、输了强震）。设置里能关（Prefs 的 general/vibrate，默认开）。
 ## 电脑上 Input.vibrate_handheld 什么都不做。安卓要在导出设置里开 VIBRATE 权限（export_presets.cfg 的 permissions/vibrate）。
 
 enum Level { LIGHT, MEDIUM, STRONG }
