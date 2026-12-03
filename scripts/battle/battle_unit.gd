@@ -229,7 +229,7 @@ func occupies(c: Vector2i) -> bool:
 	return c in cells()
 
 
-## 站错排（近战在后排、远程在前排）。大体型和召唤物不算。
+## 站错排（近战在后排、远程和治疗在前排）。大体型和召唤物不算。
 func misplaced() -> bool:
 	return not data.big and not is_summon() and row != Roles.home_row(data.role)
 

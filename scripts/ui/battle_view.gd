@@ -41,7 +41,7 @@ const BANNER_SIZE := 34
 const BANNER_HINT_SIZE := 30
 ## 特效放大倍数（pixelfx 按 24×38 的小人画的，我们的人物大得多）
 const FX_SCALE := 2.6
-## 远程普攻：不冲上去，原地出手，箭或石子飞过去
+## 远程普攻：不冲上去，原地出手，箭或石子飞过去（治疗例外，跑到跟前）
 const RANGED_STYLES: Array[StringName] = [&"arrow", &"throw", &"cannon"]
 ## 右下角圆钮：中心离屏幕右边、下边的距离和直径
 const ATTACK_SPOT := Vector3(110, 112, 124)
@@ -631,7 +631,8 @@ func _attack(source: BattleUnit, target: UnitCard, all: Array[UnitCard]) -> void
 	if style == &"cannon":
 		await SkillShow.new(self, me, [target] as Array[UnitCard]).one_cannon()
 		return
-	if style in RANGED_STYLES or not source.is_melee():
+	# 治疗普攻要近身（见 Roles.blocked_by_front），虽站后排也跑到跟前出手
+	if (style in RANGED_STYLES or not source.is_melee()) and source.data.role != UnitData.Role.HEALER:
 		var shot := Projectile.style_of(source.data)
 		if shot in [&"talisman", &"ink"]:
 			InkFx.ring(self, me.feet_point(), 90.0, Color(InkFx.CYAN, 0.8))
@@ -1263,7 +1264,7 @@ func _on_card_tapped(card: UnitCard) -> void:
 	if u.side == BattleUnit.Side.ENEMY:
 		var actor := model.current
 		if _awaiting_input and actor != null and actor.side == BattleUnit.Side.PLAYER and not model.can_reach(actor, u):
-			_hint_label.text = "%s被前排挡着，%s近战够不着（刺客、远程才打得到，或者先打开这一路）" % [u.display_name(), actor.display_name()]
+			_hint_label.text = "%s被前排挡着，%s够不着（刺客、射手、道士才打得到，或者先打开这一路）" % [u.display_name(), actor.display_name()]
 			card.popup("挡", UiKit.TEXT_DIM)
 			return
 		_target = u

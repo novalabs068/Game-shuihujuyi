@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Resource_qtstr"]
 script = ExtResource("2_e72y8")
 display_name = "蒙汗药酒"
-description = "连锁：麻药刀弹中三个人（先打选中的，再跳到最近的），中者眩晕 1 回合。"
+description = "连锁：麻药刀弹中三个人（先打选中的，再跳到最近的），选中的必定眩晕 1 回合，后两个各有七成五、五成的几率中招。"
 effect = 6
 turns = 1
 area = 3

@@ -87,6 +87,12 @@ static func ignores_block(role: UnitData.Role) -> bool:
 	return role == UnitData.Role.ASSASSIN
 
 
+## 普攻只打得到每一路最前面的人：战士，和治疗（郎中不是打手，银针、拳脚得凑到跟前，站后排照样只够得着前排）。
+## 刺客越过前排，射手、道士远程，打谁都行。
+static func blocked_by_front(role: UnitData.Role) -> bool:
+	return role == UnitData.Role.HEALER or (is_melee(role) and not ignores_block(role))
+
+
 ## 这个职业宜站哪排：0 前排、1 后排。
 static func home_row(role: UnitData.Role) -> int:
 	return 0 if is_melee(role) else 1
@@ -128,9 +134,10 @@ static func matchup_text(attacker: UnitData.Role, defender: UnitData.Role) -> St
 	return "（克：物理打防御低的）"
 
 
-## 「近战 · 物理 · 宜站前排」
+## 「近战 · 物理 · 宜站前排」；治疗站后排、普攻只够得着前排，写「普攻近身」
 static func summary(role: UnitData.Role) -> String:
-	return "%s · %s · 宜站%s" % ["近战" if is_melee(role) else "远程", "法术" if is_magic(role) else "物理", "前排" if home_row(role) == 0 else "后排"]
+	var reach := "普攻近身" if role == UnitData.Role.HEALER else ("近战" if is_melee(role) else "远程")
+	return "%s · %s · 宜站%s" % [reach, "法术" if is_magic(role) else "物理", "前排" if home_row(role) == 0 else "后排"]
 
 
 ## 一批关卡里敌人最多的几种职业（多的在前，最多 count 种）。

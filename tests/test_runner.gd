@@ -541,6 +541,11 @@ func test_grid_and_blocking() -> bool:
 	check(not by_id(m, &"b0") in reach, "后排被挡住，近战打不到")
 	check(by_id(m, &"b0") in m.reachable_foes(by_id(m, &"bow")), "远程打得到后排")
 	check(by_id(m, &"b0") in m.reachable_foes(by_id(m, &"cut")), "刺客越过前排")
+	# 治疗站后排，普攻也只够得着前排
+	var mh := battle([role_unit(&"doc", UnitData.Role.HEALER, [500, 100, 0, 100])],
+		[role_unit(&"f0", W, [1000, 1, 0, 1]), role_unit(&"b0", UnitData.Role.HEALER, [1000, 1, 0, 1]), role_unit(&"f1", W, [1000, 1, 0, 1])])
+	check(not by_id(mh, &"b0") in mh.reachable_foes(by_id(mh, &"doc")), "治疗普攻打不到后排")
+	check(by_id(mh, &"f0") in mh.reachable_foes(by_id(mh, &"doc")), "治疗打得到前排")
 	# 点了打不到的人：改打同一路最前面的
 	check(m._pick_foe(by_id(m, &"w"), by_id(m, &"b0")) == by_id(m, &"f0"), "打不到的目标换成同路前排")
 	# 前排倒下，这一路破口，后排暴露
@@ -592,6 +597,21 @@ func test_skill_areas() -> bool:
 	check_eq(chain.size(), 1 + BattleModel.CHAIN_HOPS, "连锁跳 3 次")
 	check_eq(chain[1][0].data.id, &"f1", "连锁先跳最近的")
 	check(chain[3][1] < chain[1][1], "连锁越跳越轻")
+	# 连锁眩晕（孙二娘）最多麻翻三个人，不会全场眩晕
+	var stun := SkillData.new()
+	stun.effect = SkillData.Effect.STUN
+	stun.turns = 1
+	stun.area = SkillData.Area.CHAIN
+	var ms := BattleModel.new(st, [role_unit(&"a", UnitData.Role.ARCHER, [500, 100, 0, 100], stun)] as Array[UnitData], 1, [], 1)
+	var most := 0
+	for n in 40:
+		ms.rng.seed = n
+		for u in ms.units:
+			u.stun_turns = 0
+		ms._do_skill(by_id(ms, &"a"), by_id(ms, &"f0"))
+		check(by_id(ms, &"f0").stun_turns > 0, "连锁眩晕选中的必中")
+		most = maxi(most, ms.foes_of(by_id(ms, &"a")).filter(func(u: BattleUnit) -> bool: return u.stun_turns > 0).size())
+	check_eq(most, BattleModel.CHAIN_STUN_TARGETS, "连锁眩晕最多麻三个人（跳到的按几率中招）")
 	check_eq(m.area_targets(a, by_id(m, &"f0"), SkillData.Area.ALL).size(), 5, "全范围打全部")
 	# 普攻带范围：林冲式的穿透普攻打到身后的人
 	var spear := role_unit(&"s", W, [500, 100, 0, 200])
