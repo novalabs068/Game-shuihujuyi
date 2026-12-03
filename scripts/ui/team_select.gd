@@ -4,8 +4,10 @@ extends Control
 ## （点一个人再点一格，那格有人就换位）。底部提示山头和能触发的组合技。
 ## stage 为空时不显示关卡信息。
 
-## heroes 只含好汉，不含统领
+## 点了「出阵」：记下这次的队伍和布阵。heroes 只含好汉，不含统领
 signal start_requested(heroes: Array[UnitData])
+## 点了「归」（或返回键）、不要这次的调整：队伍、站位、阵法已经换回进来时的样子
+signal back_requested
 
 const MAX_TEAM := GameState.MAX_HEROES
 const TILE_SIZE := Vector2(250, 186)
@@ -31,6 +33,10 @@ var _show_all := false
 var _empty_hint: Label
 ## 布阵时点中的人（再点一格就挪过去）
 var _picked: StringName = &""
+## 进来时的队伍、站位、阵法（GameState.team_snapshot）：点「归」不要调整时换回去
+var _snapshot: Dictionary = {}
+## 进来时实际的样子（谁上场、各站哪格、用哪个阵）：「归」时比一比有没有改过
+var _layout_before: Dictionary = {}
 
 
 ## 纸色卡片上的品级名字颜色（TIER_COLORS 太亮，压在宣纸上看不清）
@@ -70,15 +76,21 @@ func _ready() -> void:
 	show_all.add_theme_color_override("font_pressed_color", Color("e9d3a0"))
 	show_all.add_theme_color_override("font_hover_color", Color("f4e2b4"))
 	show_all.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	# 和好汉页的同一个开关一样大：高 UiKit.HIT，不跟着标题行撑高
+	show_all.custom_minimum_size.y = UiKit.HIT
+	show_all.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	show_all.toggled.connect(func(on: bool) -> void:
 		_show_all = on
 		_refresh())
 	title_row.add_child(show_all)
-	var back := UiKit.back_button()
-	back.tooltip_text = "记下队伍，返回"
-	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	back.pressed.connect(func() -> void: start_requested.emit(_selected.duplicate()))
-	title_row.add_child(back)
+	# 「归」钉在屏幕右上角（每页同一个位置），这里留出它的地方
+	var back_gap := Control.new()
+	back_gap.custom_minimum_size = Vector2(UiKit.HIT, 1)
+	back_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_row.add_child(back_gap)
+	var back := UiKit.place_back(self)
+	back.tooltip_text = "不记这次的调整，返回"
+	back.pressed.connect(_on_back)
 	_start_button = UiKit.plaque_button("出　阵", Vector2(170, 56), true, 30)
 	_start_button.pressed.connect(func() -> void: start_requested.emit(_selected.duplicate()))
 	if stage != null:
@@ -151,8 +163,33 @@ func _ready() -> void:
 	_start_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	foot_row.add_child(_start_button)
 
+	_snapshot = GameState.team_snapshot()
+	_layout_before = _layout()
 	_selected = GameState.heroes()
 	_refresh()
+
+
+## 实际的样子：上场的人、每人站的格子、用的阵（挪过去又挪回来算没改）。
+func _layout() -> Dictionary:
+	return {"team": GameState.team_ids.duplicate(), "cells": GameState.current_cells(), "formation": GameState.current_formation()}
+
+
+## 手机返回键（main 调用）：和点「归」一样。
+func go_back() -> void:
+	_on_back()
+
+
+## 「归」：没改过就直接回去；改过了先问一句，要丢掉才换回进来时的样子再回去。
+## 只有「出阵」才把这次的队伍和布阵记进存档。
+func _on_back() -> void:
+	if _layout() == _layout_before:
+		GameState.restore_team(_snapshot)
+		back_requested.emit()
+		return
+	var dialog := ConfirmDialog.ask(self, "丢掉这次的调整？", "刚才选的好汉、换的站位和阵法都不会记下。要记下就点「出阵」。", "丢掉返回", "接着调整")
+	dialog.confirmed.connect(func() -> void:
+		GameState.restore_team(_snapshot)
+		back_requested.emit())
 
 
 ## 右边的布阵板：阵法按钮、我方 2 × 3 格（左边后排、右边前排，和战场上一样）、这一格的说明、一键布阵。
@@ -266,11 +303,11 @@ func _make_tile(hero: UnitData) -> PanelContainer:
 	marks.add_child(MagatamaRow.for_hero(hero, GameState.star_of(hero.id), 12))
 	marks.add_child(UiKit.role_tag(hero, 13))
 	# 好汉各自的等级：新招的从 1 级练起，选人时一眼看出谁跟得上
-	marks.add_child(UiKit.label("%d级" % GameState.level_of(hero.id), 13, UiKit.INK))
+	marks.add_child(UiKit.label("%d级" % GameState.level_of(hero.id), 14, UiKit.INK))
 	head.add_child(marks)
 	var area := hero.skill.effective_area()
 	v.add_child(UiKit.label("「%s」%s" % [hero.skill.display_name, "" if area == SkillData.Area.SINGLE else "（%s）" % SkillData.AREA_NAMES[area]], 16, UiKit.INK))
-	var desc := UiKit.label(hero.skill.description, 13, UiKit.INK_DIM)
+	var desc := UiKit.label(hero.skill.description, 14, UiKit.INK_DIM)
 	desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	desc.custom_minimum_size.x = TILE_SIZE.x - 24
 	v.add_child(desc)
@@ -291,7 +328,7 @@ func _make_tile(hero: UnitData) -> PanelContainer:
 	return tile
 
 
-## 选好汉、取消都马上记进存档（布阵板要按现在的队伍画）。
+## 选好汉、取消：马上改 GameState 里的队伍（布阵板要按现在的队伍画），但不存档，点「出阵」才存。
 func _toggle(hero: UnitData) -> void:
 	if not GameState.owns(hero.id):
 		return
@@ -301,7 +338,6 @@ func _toggle(hero: UnitData) -> void:
 	elif _selected.size() < MAX_TEAM:
 		_selected.append(hero)
 	GameState.set_heroes(_selected)
-	GameState.save_game()
 	_picked = &""
 	_refresh()
 

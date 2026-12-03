@@ -100,7 +100,7 @@ func _draw() -> void:
 	var tough := float(unit.toughness) / BattleUnit.TOUGHNESS_MAX
 	var tc := Color("f0c060") if unit.broken_turns == 0 else Color("ff6a4a")
 	draw_rect(Rect2(0, ty, w * (tough if unit.broken_turns == 0 else 1.0), TOUGH_H), tc)
-	draw_string(UiKit.brush_font(), Vector2(0, ty + TOUGH_H + 17), "韧性", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(PAPER, 0.8))
+	draw_string(UiKit.brush_font(), Vector2(0, ty + TOUGH_H + 17), Hant.t("韧性"), HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(PAPER, 0.8))
 	# 阶段小菱形
 	for i in 3:
 		var c := Vector2(w - 50 + i * 18, ty + TOUGH_H + 10)

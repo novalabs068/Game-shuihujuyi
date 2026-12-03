@@ -44,12 +44,21 @@ func _ready() -> void:
 			_rebuild())
 		head.add_child(tab)
 
-	var back := UiKit.back_button()
-	add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	back.offset_left = -74
-	back.offset_right = -20
-	back.offset_top = 14
+	var back := UiKit.place_back(self)
+	# 「归」左边一个齿轮：设置（场景里没有设置入口，从左上角头像进主角页再点这里）
+	var gear := UiKit.copper_button("设置", 50, 19, true)
+	add_child(gear)
+	gear.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	gear.offset_right = back.offset_left - 8
+	gear.offset_left = gear.offset_right - gear.custom_minimum_size.x
+	gear.offset_top = back.offset_top
+	gear.offset_bottom = back.offset_bottom
+	gear.pressed.connect(func() -> void:
+		var panel := SettingsPanel.new()
+		panel.allow_restart = false
+		add_child(panel)
+		panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		panel.closed.connect(panel.queue_free))
 	back.pressed.connect(func() -> void: back_requested.emit())
 
 	var page := PanelContainer.new()
@@ -288,11 +297,14 @@ func _add_realm(right: VBoxContainer) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		right.add_child(row)
-		var text := UiKit.label("江湖名望 %d / %d　下一阶「%s」" % [renown, need, Renown.realm_name(realm + 1)], 17, INK)
+		var enough := "　够了，可以纳投名状" if GameState.can_try_trial() else ""
+		var text := UiKit.label("江湖名望 %d / %d　下一阶「%s」%s" % [renown, need, Renown.realm_name(realm + 1), enough], 17, INK)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(text)
 		var trial := UiKit.plaque_button("投名状", Vector2(186, 58), GameState.can_try_trial(), 28)
 		trial.disabled = not GameState.can_try_trial()
+		UiKit.explain_disabled(trial, func() -> String: return "江湖名望还差 %d，攒够 %d 才能纳投名状" % [need - renown, need] if renown < need else "")
 		trial.tooltip_text = "对手 %d 级，都是精英；打赢升到「%s」" % [Renown.TRIALS[realm][1], Renown.realm_name(realm + 1)]
 		trial.pressed.connect(func() -> void:
 			battle_requested.emit(Renown.trial_stage(realm + 1), Renown.trial_bonus(realm + 1)))

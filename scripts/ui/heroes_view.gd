@@ -53,6 +53,10 @@ func _ready() -> void:
 	show_all.add_theme_font_size_override("font_size", 16)
 	show_all.add_theme_color_override("font_color", Color("e9d3a0"))
 	show_all.add_theme_color_override("font_pressed_color", Color("e9d3a0"))
+	show_all.add_theme_color_override("font_hover_color", Color("f4e2b4"))
+	show_all.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	# 和点将页的同一个开关一样大：高 UiKit.HIT，好点
+	show_all.custom_minimum_size.y = UiKit.HIT
 	show_all.toggled.connect(func(on: bool) -> void:
 		_show_all = on
 		_refresh_list())
@@ -67,9 +71,13 @@ func _ready() -> void:
 	books.pressed.connect(_open_books)
 	books.visible = GameState.unlocked(Unlocks.BOOKS)
 	top.add_child(books)
-	var back := UiKit.back_button()
+	# 「归」钉在屏幕右上角（每页同一个位置），这里留出它的地方
+	var back_gap := Control.new()
+	back_gap.custom_minimum_size = Vector2(UiKit.HIT, 1)
+	back_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(back_gap)
+	var back := UiKit.place_back(self)
 	back.pressed.connect(func() -> void: back_requested.emit())
-	top.add_child(back)
 
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -187,7 +195,7 @@ func _make_row(hero: UnitData) -> PanelContainer:
 		marks.add_theme_constant_override("separation", 6)
 		marks.add_child(MagatamaRow.for_hero(hero, GameState.star_of(hero.id), 13))
 		if GameState.owns(hero.id):
-			marks.add_child(_label("%d 级" % GameState.level_of(hero.id), 13, DIM))
+			marks.add_child(_label("%d 级" % GameState.level_of(hero.id), 14, DIM))
 		col.add_child(marks)
 	var right := _label("", 14, UiKit.CINNABAR)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -470,6 +478,7 @@ func _open_medicines(hero: UnitData) -> void:
 	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
 	panel.custom_minimum_size = Vector2(620, 0)
 	center.add_child(panel)
+	UiKit.pop_in(overlay, panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 12)
 	panel.add_child(v)
@@ -568,6 +577,7 @@ func _open_martials() -> void:
 	panel.custom_minimum_size = Vector2(900, 560)
 	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
 	center.add_child(panel)
+	UiKit.pop_in(overlay, panel)
 	var pad := MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
 		pad.add_theme_constant_override("margin_" + side, 16)
@@ -660,6 +670,7 @@ func _open_books() -> void:
 	panel.custom_minimum_size = Vector2(1080, 620)
 	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
 	center.add_child(panel)
+	UiKit.pop_in(overlay, panel)
 	var pad := MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
 		pad.add_theme_constant_override("margin_" + side, 16)
@@ -794,6 +805,7 @@ func _open_picker(hero: UnitData, slot: EquipData.Slot) -> void:
 	panel.custom_minimum_size = Vector2(820, 520)
 	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
 	center.add_child(panel)
+	UiKit.pop_in(overlay, panel)
 	var pad := MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
 		pad.add_theme_constant_override("margin_" + side, 16)
@@ -889,6 +901,7 @@ func _open_scrolls(hero: UnitData) -> void:
 	panel.custom_minimum_size = Vector2(880, 540)
 	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
 	center.add_child(panel)
+	UiKit.pop_in(overlay, panel)
 	var pad := MarginContainer.new()
 	for side: String in ["left", "right", "top", "bottom"]:
 		pad.add_theme_constant_override("margin_" + side, 16)

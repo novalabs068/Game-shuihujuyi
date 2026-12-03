@@ -29,14 +29,8 @@ func _ready() -> void:
 	_sheet.clip_contents = true
 	_sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_sheet)
-	var back := UiKit.back_button()
+	var back := UiKit.place_back(self)
 	back.pressed.connect(func() -> void: closed.emit())
-	add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	back.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	back.offset_right = -16
-	back.offset_left = -16
-	back.offset_top = 14
 	resized.connect(_rebuild)
 	_rebuild()
 

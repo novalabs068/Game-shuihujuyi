@@ -12,7 +12,8 @@ enum Tab { TODO, BOUNTIES, ALBUM, ANNALS }
 
 ## 图鉴竖卡的大小：一行 8 张
 const ALBUM_CARD := Vector2(140, 210)
-const TAB_NAMES: Array[String] = ["可以做的事", "悬赏榜", "好汉图鉴", "江湖年表"]
+## 左边四根页签都是两个字，一样长（眼下能做的事、悬赏榜、好汉图鉴、江湖年表）
+const TAB_NAMES: Array[String] = ["眼下", "悬赏", "图鉴", "年表"]
 ## 年表上各状态那方小印的颜色
 const STATE_COLORS := {
 	Volumes.State.ACTIVE: Color("a8291d"),
@@ -54,12 +55,7 @@ func _ready() -> void:
 	title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	title.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	title.offset_top = 14
-	var back := UiKit.back_button()
-	add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	back.offset_left = -74
-	back.offset_right = -20
-	back.offset_top = 16
+	var back := UiKit.place_back(self)
 	back.pressed.connect(func() -> void: back_requested.emit())
 	var margin := MarginContainer.new()
 	# 内容区不吃点击，免得盖住左边的木签（它铺满全屏，左边只是留了边距）
@@ -118,7 +114,7 @@ func _switch(tab: int) -> void:
 
 # --- 可以做的事 ---
 
-## 「可以做的事」里点开了哪几类（其余按种类折起来，只露一行「悬赏 12 件」）
+## 「眼下」页签里点开了哪几类（其余按种类折起来，只露一行「悬赏 12 件」）
 var _open_kinds: Array[String] = []
 
 
@@ -203,7 +199,7 @@ func _pinned_row(items: Array[Dictionary]) -> PanelContainer:
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	v.add_child(hint)
 	if not GameState.tracked.is_empty():
-		var back := UiKit.button("追踪", Vector2(96, 42), 18)
+		var back := UiKit.button("追踪", Vector2(110, 42), 18)
 		back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		back.pressed.connect(func() -> void:
 			GameState.tracked = {}
@@ -217,9 +213,18 @@ func _pinned_row(items: Array[Dictionary]) -> PanelContainer:
 
 
 ## 去办某件事的按钮：就在眼下这个地方 →「动身」，回到场景里去办；在别处 →「在哪」，打开大地图看那里。
+## 和「追踪」一样大；「动身」是一行里最该点的那个，用金色毛笔字（朱漆木牌一屏只放一个，这里一列好几行就不用它）。
+const GO_GOLD := Color("f2c46a")
+
+
 func _go_button(location: StringName, min_size: Vector2, font_size: int) -> Button:
 	var here := location == GameState.location_id
 	var go := UiKit.button("动身" if here else "在哪", min_size, font_size)
+	if here:
+		go.add_theme_font_override("font", UiKit.brush_font())
+		go.add_theme_font_size_override("font_size", font_size + 2)
+		for state in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color"]:
+			go.add_theme_color_override(state, GO_GOLD)
 	go.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	go.pressed.connect(func() -> void:
 		if here:
@@ -327,7 +332,7 @@ func _todo_row(item: Dictionary) -> PanelContainer:
 		h.add_child(_level_label(level))
 	# 追踪：地图左上的指引改成跟这一件事
 	var tracking := GuideTrack.is_tracked(item)
-	var track := UiKit.button("追踪中" if tracking else "追踪", Vector2(90, 42), 18)
+	var track := UiKit.button("追踪中" if tracking else "追踪", Vector2(110, 42), 18)
 	track.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	track.disabled = tracking
 	track.pressed.connect(func() -> void:

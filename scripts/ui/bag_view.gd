@@ -42,12 +42,7 @@ func _ready() -> void:
 	title.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 	title.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	title.offset_top = 14
-	var back := UiKit.back_button()
-	add_child(back)
-	back.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	back.offset_left = -74
-	back.offset_right = -20
-	back.offset_top = 16
+	var back := UiKit.place_back(self)
 	back.pressed.connect(func() -> void: back_requested.emit())
 	# 家当：银两、聚义令、义气、残页、修为
 	_purse = HBoxContainer.new()
@@ -60,7 +55,8 @@ func _ready() -> void:
 	add_child(scroll)
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_LEFT_WIDE)
 	scroll.offset_left = 104
-	scroll.offset_top = 116
+	# 家当那一行按钮点按范围 64 高（78～142），格子从它下面开始
+	scroll.offset_top = 150
 	scroll.offset_bottom = -40
 	scroll.offset_right = 104 + COLUMNS * (CELL.x + 10) + 10
 	_grid = GridContainer.new()
@@ -68,7 +64,7 @@ func _ready() -> void:
 	_grid.add_theme_constant_override("h_separation", 10)
 	_grid.add_theme_constant_override("v_separation", 12)
 	scroll.add_child(_grid)
-	var legend := UiKit.label("格子底下的色条是品质：灰 凡品 · 绿 良品 · 蓝 精品 · 金 名器 / 绝品；「装」= 有人正用着", 13, Color("c9b48a"))
+	var legend := UiKit.label("格子底下的色条是品质：灰 凡品 · 绿 良品 · 蓝 精品 · 金 名器 / 绝品；「装」= 有人正用着", 14, Color("c9b48a"))
 	add_child(legend)
 	legend.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	legend.offset_left = 104
@@ -106,8 +102,10 @@ func _refresh() -> void:
 		UiKit.set_slip_lit(_tab_buttons[i], i == _tab)
 	for child in _purse.get_children():
 		child.queue_free()
-	_purse.add_child(UiKit.amount_row(UiKit.coin_icon(18), "银两 %d" % GameState.silver, 17))
-	var tokens := UiKit.button("聚义令 %d　从哪来 ›" % GameState.tokens, Vector2(0, 32), 16)
+	var silver := UiKit.amount_row(UiKit.coin_icon(18), "银两 %d" % GameState.silver, 17)
+	silver.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_purse.add_child(silver)
+	var tokens := UiKit.button("聚义令 %d　从哪来 ›" % GameState.tokens, Vector2(0, 40), 16)
 	tokens.pressed.connect(_show_sources)
 	_purse.add_child(tokens)
 	for text in ["义气 %d" % GameState.yiqi, "残页 %d" % GameState.pages, "修为 %d" % GameState.xiuwei]:
@@ -238,7 +236,7 @@ func _cell(e: Dictionary, index: int) -> Button:
 		var glyph := UiKit.brush_label(e["glyph"], 30, e["color"].lightened(0.35))
 		glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		v.add_child(glyph)
-	var title := UiKit.label(e["name"], 11, Color("e9d3a0"))
+	var title := UiKit.label(e["name"], 14, Color("e9d3a0"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.clip_text = true
 	title.custom_minimum_size.x = CELL.x - 8
@@ -252,14 +250,14 @@ func _cell(e: Dictionary, index: int) -> Button:
 	bar.offset_right = -6
 	bar.offset_bottom = -3
 	if int(e["count"]) > 0:
-		var count := UiKit.outlined("×%d" % e["count"], 13, Color("f6e7c8"))
+		var count := UiKit.outlined("×%d" % e["count"], 14, Color("f6e7c8"))
 		b.add_child(count)
 		count.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 		count.offset_left = -40
 		count.offset_right = -4
 		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	if e["user"] != "":
-		var worn := UiKit.seal_label("装", 11)
+		var worn := UiKit.seal_label("装", 14)
 		b.add_child(worn)
 		worn.position = Vector2(-2, -4)
 	if index == _picked:

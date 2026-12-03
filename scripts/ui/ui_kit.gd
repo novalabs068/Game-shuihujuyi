@@ -56,6 +56,8 @@ static var _brush_font: Font
 const FONT_PATH := "res://art/fonts/NotoSerifSC.ttf"
 ## 标题、按钮用的毛笔字（马善政）；不收数字，数字落到宋体
 const BRUSH_FONT_PATH := "res://art/fonts/MaShanZheng.ttf"
+## 繁体时顶替毛笔字的文楷 TC（LXGW WenKai TC）（马善政只有简体字，繁体字会落到宋体、一个词里两种字体）
+const HANT_BRUSH_FONT_PATH := "res://art/fonts/LXGWWenKaiTC.ttf"
 
 
 static func cjk_font() -> Font:
@@ -72,12 +74,24 @@ static func cjk_font() -> Font:
 
 
 ## 毛笔字：标题、按钮、名字。没收的字（数字、生僻字）落到宋体。
+## 返回的是一层 FontVariation，切简繁时只换它底下的字体（use_hant_fonts），已经建好的界面跟着变。
 static func brush_font() -> Font:
 	if _brush_font == null:
-		var font: FontFile = load(BRUSH_FONT_PATH)
-		font.fallbacks = [cjk_font()]
-		_brush_font = font
+		var variation := FontVariation.new()
+		variation.base_font = _brush_base(Hant.is_on())
+		_brush_font = variation
 	return _brush_font
+
+
+static func _brush_base(hant: bool) -> FontFile:
+	var font: FontFile = load(HANT_BRUSH_FONT_PATH if hant else BRUSH_FONT_PATH)
+	font.fallbacks = [cjk_font()]
+	return font
+
+
+## 切简繁时换毛笔字（Hant.apply 调）
+static func use_hant_fonts(hant: bool) -> void:
+	(brush_font() as FontVariation).base_font = _brush_base(hant)
 
 
 static func make_theme() -> Theme:
@@ -87,7 +101,7 @@ static func make_theme() -> Theme:
 	# 普通按钮：黑漆金边、毛笔金字（主按钮、木签、印章另有专门的样子，见下面的 plaque_button 等）
 	var lac := lacquer_box()
 	t.set_stylebox("normal", "Button", lac)
-	t.set_stylebox("hover", "Button", _tinted(lac, Color(1.15, 1.1, 1.05)))
+	t.set_stylebox("hover", "Button", lac if touch_screen() else _tinted(lac, Color(1.15, 1.1, 1.05)))
 	t.set_stylebox("pressed", "Button", _tinted(lac, Color(0.75, 0.7, 0.66)))
 	t.set_stylebox("disabled", "Button", _tinted(lac, Color(0.6, 0.58, 0.55, 0.7)))
 	t.set_stylebox("focus", "Button", StyleBoxEmpty.new())
@@ -146,22 +160,151 @@ static func label(text: String, font_size := 22, color := TEXT) -> Label:
 	return l
 
 
-## 按钮按下时笃一声（木鱼）。
+## 按钮按下时笃一声（木鱼），按下去往里一缩、松手轻轻弹回（press_feel）。
 ## 按名字在运行时找 Sfx：UiKit 也被不带自动加载的测试用到，不能直接写 Sfx。
 static func click_sound(b: BaseButton) -> void:
 	b.pressed.connect(func() -> void:
 		var sfx := b.get_node_or_null("/root/Sfx")
 		if sfx != null:
 			sfx.play(&"ui_click", -6.0, 0.05))
+	press_feel(b)
 
 
+## 手指点得稳的最小点按范围（设计像素）：6.5 寸手机横拿，一个设计像素约 0.094 毫米，64 约 6 毫米。
+## 画出来的样子可以比这个小，四周多出来的一圈看不见、但点得到（见 min_hit）。
+const HIT := 64.0
+## 长条按钮（黑漆普通按钮）画出来至少这么高
+const BAR_HEIGHT := 56.0
+## 按下去缩到多大、多快；松手弹回多久
+const PRESS_SCALE := 0.94
+const PRESS_SECONDS := 0.07
+const RELEASE_SECONDS := 0.18
+
+
+## 按下：缩到 94%（加上按下的暗色，像往里按了一下）；松手：弹到 103% 再回原大。
+## 只动 scale，不动 position（按钮多半在容器里，位置由容器管）。
+static func press_feel(b: BaseButton) -> void:
+	var center := func() -> void: b.pivot_offset = b.size / 2
+	b.resized.connect(center)
+	b.button_down.connect(func() -> void:
+		if b.disabled:
+			return
+		center.call()
+		b.create_tween().tween_property(b, "scale", Vector2.ONE * PRESS_SCALE, PRESS_SECONDS).set_ease(Tween.EASE_OUT))
+	b.button_up.connect(func() -> void:
+		var t := b.create_tween()
+		t.tween_property(b, "scale", Vector2.ONE * 1.03, RELEASE_SECONDS * 0.45).set_ease(Tween.EASE_OUT)
+		t.tween_property(b, "scale", Vector2.ONE, RELEASE_SECONDS * 0.55).set_ease(Tween.EASE_IN_OUT))
+
+
+## 点按范围至少 hit×hit，画出来的样子不变：按钮的最小尺寸放大到 hit，四种状态的底图用负的外扩边距缩回原来的大小。
+## 要在设好 custom_minimum_size 和底图（主题样式的 override）之后调用；之后再换底图，多出来的那圈就会画出来。
+## 容器把按钮拉大时，画出来的样子跟着变大，四周留的那圈不变。
+static func min_hit(b: Control, hit := HIT) -> void:
+	var vis := b.custom_minimum_size
+	# 宽或高没定（0，跟着字撑开）的那一边不加：字撑出来的按钮本来就比 hit 大，加了反倒把底图缩得比字还窄
+	var pad := Vector2(maxf(0.0, (hit - vis.x) / 2) if vis.x > 0 else 0.0, maxf(0.0, (hit - vis.y) / 2) if vis.y > 0 else 0.0)
+	if pad == Vector2.ZERO:
+		return
+	b.custom_minimum_size = vis + pad * 2
+	b.set_meta("hit_pad", pad)
+	_pad_styles(b)
+
+
+## 按 min_hit 记下的那圈，把四种状态的底图缩回画出来的大小（换底图的 set_slip_lit、set_tab_on 换完再调一次）。
+static func _pad_styles(b: Control) -> void:
+	if not b.has_meta("hit_pad"):
+		return
+	var pad: Vector2 = b.get_meta("hit_pad")
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		if not b.has_theme_stylebox_override(state):
+			continue
+		var style := b.get_theme_stylebox(state).duplicate() as StyleBox
+		if style is StyleBoxFlat:
+			var f := style as StyleBoxFlat
+			f.expand_margin_left = -pad.x
+			f.expand_margin_right = -pad.x
+			f.expand_margin_top = -pad.y
+			f.expand_margin_bottom = -pad.y
+		elif style is StyleBoxTexture:
+			var t := style as StyleBoxTexture
+			t.expand_margin_left = -pad.x
+			t.expand_margin_right = -pad.x
+			t.expand_margin_top = -pad.y
+			t.expand_margin_bottom = -pad.y
+		b.add_theme_stylebox_override(state, style)
+
+
+## 普通按钮（黑漆金边）。画出来至少 BAR_HEIGHT 高，点按范围至少 HIT 高。
+## 之后要换底图的，换完再调一次 min_hit 不管用（尺寸已经放大了）：用 _bare_button 自己来。
 static func button(text: String, min_size: Vector2, font_size := 24) -> Button:
+	var b := _bare_button(text, min_size, font_size)
+	skin(b, lacquer_box())
+	min_hit(b)
+	return b
+
+
+static func _bare_button(text: String, min_size: Vector2, font_size: int) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = min_size
+	b.custom_minimum_size = Vector2(min_size.x, maxf(min_size.y, BAR_HEIGHT) if min_size.y > 0 else 0.0)
 	b.add_theme_font_size_override("font_size", font_size)
 	click_sound(b)
 	return b
+
+
+## 灰掉的按钮被点了：说一句为什么点不了（「银两不够，还差 12 两」）。reason 返回空字符串就不说。
+## 灰掉的按钮不会发 pressed，但还收得到 gui_input。
+static func explain_disabled(b: BaseButton, reason: Callable) -> void:
+	b.gui_input.connect(func(event: InputEvent) -> void:
+		if not b.disabled:
+			return
+		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+			var text: String = reason.call()
+			if text != "":
+				toast(b, text))
+
+
+## 在一个控件头顶飘一行字（描黑边），一秒多后淡掉。加在根窗口上，盖在所有画面上面。
+static func toast(over: Control, text: String) -> void:
+	var tree := over.get_tree()
+	if tree == null:
+		return
+	var l := outlined(text, 20, Color("f4e2b4"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.z_index = 90
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tree.root.add_child(l)
+	var r := over.get_global_rect()
+	var w := maxf(r.size.x, l.get_minimum_size().x + 20)
+	var vp := over.get_viewport_rect().size
+	l.size = Vector2(w, 30)
+	l.position = Vector2(clampf(r.get_center().x - w / 2, 8, vp.x - w - 8), maxf(r.position.y - 38, 8))
+	var t := l.create_tween()
+	t.tween_property(l, "position:y", l.position.y - 12, 0.25).set_ease(Tween.EASE_OUT)
+	t.tween_interval(1.4)
+	t.tween_property(l, "modulate:a", 0.0, 0.35)
+	t.tween_callback(l.queue_free)
+
+
+## 弹窗弹出来：整层渐显，面板从九成大小放到原大（0.16 秒）。dim_root 是铺满屏幕的那层，panel 是中间的面板。
+const POP_SECONDS := 0.16
+
+
+static func pop_in(dim_root: Control, panel: Control) -> void:
+	dim_root.modulate.a = 0.0
+	var center := func() -> void: panel.pivot_offset = panel.size / 2
+	panel.resized.connect(center)
+	center.call()
+	panel.scale = Vector2(0.9, 0.9)
+	var t := dim_root.create_tween().set_parallel()
+	t.tween_property(dim_root, "modulate:a", 1.0, POP_SECONDS)
+	t.tween_property(panel, "scale", Vector2.ONE, POP_SECONDS).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## 手机、平板上没有鼠标悬停：点完按钮「悬停变亮」会一直粘在按钮上，所以触屏上悬停和平常一个样。
+static func touch_screen() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
 
 
 static func rarity_color(data: UnitData) -> Color:
@@ -282,6 +425,7 @@ static func round_button(text: String, d: float, fill: Color, text_color: Color,
 	b.add_theme_stylebox_override("disabled", disabled)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	click_sound(b)
+	min_hit(b)
 	return b
 
 
@@ -411,7 +555,7 @@ static func _tinted(style: StyleBox, tint: Color) -> StyleBox:
 ## 给按钮四种状态套同一个零件（悬停亮一点、按下暗一点）。
 static func skin(b: BaseButton, style: StyleBox) -> void:
 	b.add_theme_stylebox_override("normal", style)
-	b.add_theme_stylebox_override("hover", _tinted(style, Color(1.12, 1.08, 1.04)))
+	b.add_theme_stylebox_override("hover", style if touch_screen() else _tinted(style, Color(1.12, 1.08, 1.04)))
 	b.add_theme_stylebox_override("pressed", _tinted(style, Color(0.75, 0.7, 0.66)))
 	b.add_theme_stylebox_override("disabled", _tinted(style, Color(0.55, 0.52, 0.5, 0.75)))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
@@ -438,7 +582,7 @@ static func vertical_text(text: String) -> String:
 ## 云头木牌按钮：两头像如意云头，金边木纹，毛笔字；主按钮（primary）是朱漆的，下面垂一缕红穗轻轻摆。
 ## 一屏最多一个主按钮（确定、出阵、开打、招募）。
 static func plaque_button(text: String, min_size := Vector2(190, 60), primary := false, font_size := 28) -> Button:
-	var b := button(text, min_size, font_size)
+	var b := _bare_button(text, min_size, font_size)
 	var texture: Texture2D = load("res://art/ui/result_plaque_red.png" if primary else "res://art/ui/result_plaque.png")
 	var style := StyleBoxTexture.new()
 	style.texture = texture
@@ -447,6 +591,8 @@ static func plaque_button(text: String, min_size := Vector2(190, 60), primary :=
 	_text_colors(b, Color("fff1d0") if primary else WOOD_TEXT)
 	b.add_theme_constant_override("outline_size", 4)
 	b.add_theme_color_override("font_outline_color", Color("5a120b") if primary else Color("1a0f08"))
+	min_hit(b)
+	var pad: Vector2 = b.get_meta("hit_pad", Vector2.ZERO)
 	if primary:
 		var tassel := TextureRect.new()
 		tassel.texture = load("res://art/ui/result_tassel.png")
@@ -458,7 +604,7 @@ static func plaque_button(text: String, min_size := Vector2(190, 60), primary :=
 		tassel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		b.add_child(tassel)
 		# 穗子挂在木牌右下角，按钮大小定下来后再摆
-		var place := func() -> void: tassel.position = Vector2(b.size.x - TASSEL_SIZE.x - 4, b.size.y - 14)
+		var place := func() -> void: tassel.position = Vector2(b.size.x - pad.x - TASSEL_SIZE.x - 4, b.size.y - pad.y - 14)
 		b.resized.connect(place)
 		place.call()
 		var sway := tassel.create_tween().set_loops()
@@ -467,7 +613,7 @@ static func plaque_button(text: String, min_size := Vector2(190, 60), primary :=
 	return b
 
 
-## 挂木签：竖排毛笔字的乌木签（主菜单：招募、好汉、编队、江湖榜）。lit 为真时是朱漆的（选中的页签）。
+## 挂木签：竖排毛笔字的乌木签（主菜单：招募、好汉、编队、江湖）。lit 为真时是朱漆的（选中的页签）。
 static func slip_button(text: String, width := 54.0, font_size := 26, lit := false) -> Button:
 	var b := Button.new()
 	b.focus_mode = Control.FOCUS_NONE
@@ -486,12 +632,42 @@ static func slip_button(text: String, width := 54.0, font_size := 26, lit := fal
 	l.offset_top = 14
 	b.set_meta("label", l)
 	click_sound(b)
+	min_hit(b)
 	return b
+
+
+## 右边那一列挂木签菜单（招募、好汉、编队、江湖）：场景和大地图用同一个位置、间距、宽度，来回切换时木签不跳。
+## 菜单名都是两个字，四根签一样长。
+const MENU_ITEMS: Array[String] = ["招募", "好汉", "编队", "江湖"]
+## 签离屏幕右边、上边多远（画出来的签；上边让开场景右上角的小地图）
+const MENU_RIGHT := 28.0
+const MENU_TOP := 222.0
+const MENU_GAP := 16.0
+const MENU_SLIP_WIDTH := 50.0
+
+
+## 建右边的木签菜单，钉在 parent 右上角。返回四根签，顺序同 MENU_ITEMS，调用方自己接 pressed。
+static func side_menu(parent: Control) -> Array[Button]:
+	var menu := VBoxContainer.new()
+	menu.add_theme_constant_override("separation", int(MENU_GAP))
+	parent.add_child(menu)
+	menu.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	# 点按范围比签宽，多出来的一半在签右边
+	menu.offset_right = -MENU_RIGHT + (HIT - MENU_SLIP_WIDTH) / 2
+	menu.offset_top = MENU_TOP
+	var out: Array[Button] = []
+	for item in MENU_ITEMS:
+		var b := slip_button(item, MENU_SLIP_WIDTH, 24)
+		menu.add_child(b)
+		out.append(b)
+	return out
 
 
 ## 把木签换成朱漆（选中）或乌木。
 static func set_slip_lit(b: Button, lit: bool) -> void:
 	skin(b, kit_box(&"slip_red" if lit else &"slip"))
+	_pad_styles(b)
 	var l: Label = b.get_meta("label")
 	l.add_theme_color_override("font_color", Color("fff1d0") if lit else Color("f4e2b4"))
 
@@ -509,13 +685,33 @@ static func seal_button(text: String, d := 54.0, font_size := 30) -> Button:
 	b.add_theme_font_size_override("font_size", font_size)
 	_text_colors(b, Color("f7e7c6"))
 	click_sound(b)
+	min_hit(b)
 	return b
 
 
-## 右上角的返回键：圆朱印「归」。
+## 右上角的返回键：圆朱印「归」。画出来 54，点按范围 64。
+## 摆到右上角用 place_back，每页同一个位置；放进容器里的，别让容器把它拉成椭圆。
 static func back_button() -> Button:
 	var b := seal_button("归")
 	b.tooltip_text = "返回"
+	return b
+
+
+## 「归」离屏幕右边、上边的距离（按点按范围的外框算；画出来的印离右边 25、上边 14）
+const BACK_RIGHT := 20.0
+const BACK_TOP := 9.0
+
+
+## 建一个「归」，钉在 parent 的右上角（每个页面都是这个位置）。parent 要铺满屏幕。
+static func place_back(parent: Control) -> Button:
+	var b := back_button()
+	parent.add_child(b)
+	b.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	var w := b.custom_minimum_size.x
+	b.offset_left = -BACK_RIGHT - w
+	b.offset_right = -BACK_RIGHT
+	b.offset_top = BACK_TOP
+	b.offset_bottom = BACK_TOP + b.custom_minimum_size.y
 	return b
 
 
@@ -539,13 +735,14 @@ static func copper_button(text: String, d := 46.0, font_size := 22, gear := fals
 		icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		icon.draw.connect(func() -> void:
 			var c := icon.size / 2
-			var r := icon.size.x * 0.12
+			var r := d * 0.12
 			var col := Color("e9c979")
 			icon.draw_arc(c, r, 0, TAU, 24, col, 2.0, true)
 			for i in 8:
 				var dir := Vector2.RIGHT.rotated(TAU * i / 8.0)
 				icon.draw_line(c + dir * (r + 3), c + dir * (r + 8), col, 2.5, true))
 	click_sound(b)
+	min_hit(b)
 	return b
 
 
@@ -610,6 +807,9 @@ static func tab_button(text: String, font_size := 24) -> Button:
 	b.add_theme_font_size_override("font_size", font_size)
 	set_tab_on(b, false)
 	click_sound(b)
+	# 画出来 80×50，点按范围 80×64（原来跟着字走，只有 41 高）
+	b.custom_minimum_size = Vector2(80, 50)
+	min_hit(b)
 	return b
 
 
@@ -620,6 +820,7 @@ static func set_tab_on(b: Button, on: bool) -> void:
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	_text_colors(b, Color("fff1d0") if on else Color("cdb68a"))
 	b.set_pressed_no_signal(on)
+	_pad_styles(b)
 
 
 ## 进度条样子：淡墨槽、墨色（或朱砂）条。纸色底上用。

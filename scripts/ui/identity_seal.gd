@@ -36,5 +36,5 @@ func _draw() -> void:
 	draw_arc(c, r * 0.72, 0, TAU, 32, Color(1, 1, 1, 0.25), 1.0, true)
 	var font := UiKit.cjk_font()
 	var fs := int(diameter * 0.52)
-	var w := font.get_string_size(GLYPHS[rarity], HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
-	draw_string(font, c + Vector2(-w / 2, fs * 0.36), GLYPHS[rarity], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("f6ecd2"))
+	var w := font.get_string_size(Hant.t(GLYPHS[rarity]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+	draw_string(font, c + Vector2(-w / 2, fs * 0.36), Hant.t(GLYPHS[rarity]), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("f6ecd2"))

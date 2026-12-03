@@ -1,8 +1,7 @@
 extends Node
 ## 存档：主角（名字、出身）、随行好汉、剧情标记、所在地点（自动加载为 GameState）。
-## 存在手机本地 user://save.json。
+## 存在手机本地的存档册里（最多五册，见 SaveSlots）：user://saves/slot<n>.json，slot 是正在玩的那册。
 
-const SAVE_PATH := "user://save.json"
 ## 版本不同的旧存档不兼容，当作没有存档
 const SAVE_VERSION := 2
 ## 队伍是统领（主角）+ 最多这么多位好汉，四人一起上场
@@ -107,9 +106,29 @@ var pending_roamer: Array = []
 
 var _protagonist: UnitData
 
+## 正在玩第几册存档（1～SaveSlots.MAX）；0 = 还没选（开始界面上一册都没有）
+var slot := 0
+
 
 func _ready() -> void:
+	# 多存档以前的 save.json 复制成第一册（原文件留着）。
+	# 用 --script 跑测试、工具脚本时（主循环是带脚本的 SceneTree）不搬，免得往玩家的真存档目录里写东西
+	if Engine.get_main_loop().get_script() == null:
+		SaveSlots.migrate(SaveSlots.DIR, SaveSlots.LEGACY_PATH)
+	slot = SaveSlots.current(SaveSlots.DIR)
 	load_game()
+
+
+## 换到第几册：读那册的档，记成「上次玩的」。开新游戏前也先换到要写的空册。
+func use_slot(n: int) -> void:
+	slot = n
+	SaveSlots.set_current(SaveSlots.DIR, n)
+	load_game()
+
+
+## 正在玩的那册存档文件；还没选册时为空。
+func save_path() -> String:
+	return SaveSlots.slot_path(SaveSlots.DIR, slot) if slot > 0 else ""
 
 
 func _process(delta: float) -> void:
@@ -237,10 +256,20 @@ func unlocked_formations() -> Array[StringName]:
 	return out
 
 
+## 编队页的底：进点将页时记一份队伍、站位、阵法，点「归」不要这次的调整时换回去。
+func team_snapshot() -> Dictionary:
+	return {"team": team_ids.duplicate(), "positions": positions.duplicate(), "formation": formation}
+
+
+func restore_team(snap: Dictionary) -> void:
+	team_ids.assign(snap["team"])
+	positions.assign(snap["positions"])
+	formation = snap["formation"]
+
+
 func set_formation(id: StringName) -> void:
 	if formation_unlocked(id):
 		formation = id
-		save_game()
 
 
 ## 现在出战用的阵法（选的那个没解锁就用默认的）。
@@ -666,7 +695,6 @@ func arrange_by_formation(id: StringName) -> void:
 	var put := _arranged(id)
 	for uid: StringName in put:
 		positions[uid] = put[uid]
-	save_game()
 
 
 ## 按阵位算出的站位（不存）：id → 格子。阵眼先挑人；宜站的职业优先，其次宜站这一排的，剩下的按职业找空格。
@@ -721,7 +749,6 @@ func move_to_cell(id: StringName, c: Vector2i) -> void:
 		if uid != id and positions[uid] == c:
 			positions[uid] = positions[id]
 	positions[id] = c
-	save_game()
 
 
 ## 队伍现在每人站哪一格（没布过阵的按开战时的规则算出来）：id → Vector2i。
@@ -1386,11 +1413,13 @@ func mark_tutorial(flag: String) -> void:
 	save_game()
 
 
-## 清空存档：内存里的进度清掉，存档文件删掉（设置里的「重新开始」）。
-func delete_save() -> void:
-	reset()
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
+## 烧掉一册存档（存档册里的「删」）。烧的是正在玩的那册时，换成最近存过的另一册（一册都不剩就是没选册）。
+func delete_slot(n: int) -> void:
+	SaveSlots.delete(SaveSlots.DIR, n)
+	if n == slot:
+		reset()
+		slot = SaveSlots.current(SaveSlots.DIR)
+		load_game()
 
 
 func has_save() -> bool:
@@ -1403,6 +1432,8 @@ func save_game() -> void:
 		team_names.append(String(id))
 	var data := {
 		"version": SAVE_VERSION,
+		# 存档时间（unix 秒，UTC）：存档册里写「今天 05:58」
+		"saved_at": int(Time.get_unix_time_from_system()),
 		"name": player_name,
 		"origin": String(origin_id),
 		"gender": String(gender),
@@ -1448,7 +1479,10 @@ func save_game() -> void:
 		"formation": String(formation),
 		"scrolls": scrolls.map(func(sc: Dictionary) -> Dictionary: return {"uid": sc["uid"], "id": String(sc["id"]), "holder": String(sc["holder"])}),
 	}
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	if slot <= 0:
+		return
+	DirAccess.make_dir_recursive_absolute(SaveSlots.DIR)
+	var file := FileAccess.open(save_path(), FileAccess.WRITE)
 	if file == null:
 		push_error("存档失败：%s" % error_string(FileAccess.get_open_error()))
 		return
@@ -1457,9 +1491,9 @@ func save_game() -> void:
 
 func load_game() -> void:
 	reset()
-	if not FileAccess.file_exists(SAVE_PATH):
+	if slot <= 0 or not FileAccess.file_exists(save_path()):
 		return
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(save_path()))
 	if not parsed is Dictionary:
 		push_warning("存档损坏，已重新开始")
 		return

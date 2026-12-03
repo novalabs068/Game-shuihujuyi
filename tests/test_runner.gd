@@ -13,6 +13,8 @@ func _initialize() -> void:
 	for t: String in [
 		"test_data_loads",
 		"test_font_covers_text",
+		"test_min_font_size",
+		"test_button_hit_size",
 		"test_name_pool",
 		"test_volumes",
 		"test_guide_track",
@@ -67,6 +69,9 @@ func _initialize() -> void:
 		"test_rewards",
 		"test_bounties_and_events_data",
 		"test_gacha",
+		"test_save_slots",
+		"test_hant",
+		"test_jpg_loader",
 		"test_flee",
 		"test_joint_story",
 		"test_story_inserted",
@@ -228,12 +233,13 @@ func test_guide_track() -> bool:
 	var info := Guide.default_info(0, 80, items, 5)
 	check_eq(info["seal"], "上梁山", "默认指引叫上梁山")
 	check_eq(info["progress_text"], "80/100", "名望进度")
+	check_eq(Guide.default_info(0, 140, [] as Array[Dictionary], 5)["progress_text"], "140/100", "名望超过了照写真实数字（和主角页一样）")
 	check(String(info["next"]).contains("再攒 20 名望") and String(info["next"]).contains("列传"), "名望不够：说还差多少、推荐一件事")
 	check_eq(info["location"], &"dongjing", "推荐的事在哪")
 	var only_chest: Array[Dictionary] = [items[0]]
 	check(not String(Guide.default_info(0, 80, only_chest, 5)["next"]).contains("宝箱"), "上梁山不推荐不涨名望的宝箱")
 	check(String(Guide.default_info(0, 120, items, 5)["next"]).contains("投名状"), "名望够了：去纳投名状")
-	check(String(Guide.default_info(Renown.MAX_REALM, 9999, items, 5)["next"]).contains("江湖年表"), "满境界：去看江湖年表")
+	check(String(Guide.default_info(Renown.MAX_REALM, 9999, items, 5)["next"]).contains("「年表」"), "满境界：去看江湖榜的年表")
 	return true
 
 
@@ -343,7 +349,9 @@ func test_font_covers_text() -> bool:
 	while not dirs.is_empty():
 		var dir: String = dirs.pop_back()
 		for sub in DirAccess.get_directories_at(dir):
-			dirs.append(dir + "/" + sub)
+			# 简繁对照表收了几千个字，游戏里用不到的不显示；繁体字另由 test_hant 查
+			if dir + "/" + sub != "res://data/hant":
+				dirs.append(dir + "/" + sub)
 		for f in DirAccess.get_files_at(dir):
 			if not (f.ends_with(".gd") or f.ends_with(".tres") or f.ends_with(".txt")):
 				continue
@@ -355,6 +363,56 @@ func test_font_covers_text() -> bool:
 
 
 ## 随机古典名字：男女分开、不撞好汉和黑名单、不和上一个重复、长度不超过起名框
+## 字号下限：界面上的字不小于 14 号（6.5 寸手机上 14 号约 1.3 毫米高，再小就看不清）。查 scripts/ui 里建标签、改字号的写法。
+func test_min_font_size() -> bool:
+	const MIN_FONT := 14
+	var re := RegEx.new()
+	# label(…, 13)、outlined(…, 12, …)、seal_label("伤", 11)、add_theme_font_size_override("font_size", 12)
+	re.compile("(?:label|outlined|_label)\\((?:[^()]|\\([^()]*\\))*?,\\s*(\\d+)\\s*[,)]|\"font_size\",\\s*(\\d+)\\)")
+	var small := PackedStringArray()
+	for f in DirAccess.get_files_at("res://scripts/ui"):
+		if not f.ends_with(".gd"):
+			continue
+		var lines := FileAccess.get_file_as_string("res://scripts/ui/" + f).split("\n")
+		for i in lines.size():
+			for m in re.search_all(lines[i]):
+				var n := int(m.get_string(1) if m.get_string(1) != "" else m.get_string(2))
+				if n > 0 and n < MIN_FONT:
+					small.append("%s:%d（%d 号）" % [f, i + 1, n])
+	check(small.is_empty(), "界面字号不小于 %d：%s" % [MIN_FONT, "、".join(small)])
+	return true
+
+
+## 点按范围：公共按钮（「归」、铜钮、圆钮、木签、木牌、黑漆按钮、页签）都至少 UiKit.HIT 见方，画出来的样子不变大。
+func test_button_hit_size() -> bool:
+	var buttons := {
+		"归": UiKit.back_button(),
+		"铜钮": UiKit.copper_button("全图", 46, 19),
+		"齿轮": UiKit.copper_button("设置", 46, 19, true),
+		"圆钮": UiKit.round_button("自", 46, Color.BLACK, Color.WHITE, 22),
+		"木签": UiKit.slip_button("招募", 50, 24),
+		"木牌": UiKit.plaque_button("出阵", Vector2(170, 56)),
+		"黑漆": UiKit.button("追踪", Vector2(90, 40), 18),
+		"页签": UiKit.tab_button("境界"),
+	}
+	for name: String in buttons:
+		var b: Button = buttons[name]
+		# 不在场景树里时 get_combined_minimum_size 有缓存，直接看最小尺寸（字撑出来的尺寸另算）
+		var size := b.custom_minimum_size.max(b.get_minimum_size())
+		check(size.x >= UiKit.HIT and size.y >= UiKit.HIT, "%s的点按范围至少 %d：%s" % [name, UiKit.HIT, size])
+		b.free()
+	var seal := UiKit.back_button()
+	var pad: Vector2 = seal.get_meta("hit_pad", Vector2.ZERO)
+	check_eq(seal.custom_minimum_size - pad * 2, Vector2(54, 54), "「归」画出来还是 54")
+	var style := seal.get_theme_stylebox("normal")
+	check(style.expand_margin_left < 0, "「归」的底图缩回画出来的大小")
+	seal.free()
+	var bar := UiKit.button("追踪", Vector2(90, 40), 18)
+	check(bar.custom_minimum_size.y - (bar.get_meta("hit_pad", Vector2.ZERO) as Vector2).y * 2 >= UiKit.BAR_HEIGHT, "黑漆长条按钮画出来至少 %d 高" % UiKit.BAR_HEIGHT)
+	bar.free()
+	return true
+
+
 func test_name_pool() -> bool:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
@@ -2477,6 +2535,91 @@ func test_world_roads() -> bool:
 	return true
 
 
+## 存档册：旧 save.json 复制成第一册（原文件留着）、空册顺序、上次玩的、删档、摘要和时间写法。
+## 全在临时目录里做，不碰玩家的真存档。
+## 简繁：系统语言怎么判断、设置怎么盖过系统、词表最长匹配换得对、繁体字字体里都有
+func test_hant() -> bool:
+	for loc: String in ["zh_TW", "zh_HK", "zh_MO", "zh_Hant", "zh_Hant_TW", "zh-HK", "zh_hant_hk"]:
+		check(Hant.locale_is_hant(loc), "%s 是繁体" % loc)
+	for loc: String in ["zh_CN", "zh_SG", "zh", "zh_Hans_HK", "en_US", "ja_JP", "", "en_TW"]:
+		check(not Hant.locale_is_hant(loc), "%s 不是繁体" % loc)
+	check(Hant.wanted("", "zh_TW"), "没选过、系统繁体 → 繁体")
+	check(not Hant.wanted("", "zh_CN"), "没选过、系统简体 → 简体")
+	check(not Hant.wanted("", "en_US"), "没选过、系统英文 → 简体")
+	check(not Hant.wanted(Hant.HANS, "zh_TW"), "选了简体，系统繁体也用简体")
+	check(Hant.wanted(Hant.HANT, "zh_CN"), "选了繁体，系统简体也用繁体")
+	var cases := {
+		"水浒聚义": "水滸聚義", "战斗的经验": "戰鬥的經驗", "一把头发": "一把頭髮", "然后": "然後",
+		"孙二娘": "孫二娘", "扈三娘": "扈三娘", "林冲": "林沖", "你跟着林冲": "你跟著林沖", "郁保四": "郁保四",
+		"一道冲击波": "一道衝擊波", "全队回复": "全隊回復", "红格里就躲开": "紅格裡就躲開", "三星回合": "三星回合",
+		"八百里水泊": "八百里水泊", "白蜡杆枪": "白蠟桿槍", "武松": "武松", "统领 Lv.3": "統領 Lv.3", "": "",
+	}
+	for src: String in cases:
+		check_eq(Hant.to_hant(src), cases[src], "繁体「%s」" % src)
+	# 游戏里出现的每个字换成繁体后字体里都有（简体字由 test_font_covers_text 查）
+	var have := {}
+	for ch in FileAccess.get_file_as_string("res://art/fonts/chars.txt"):
+		have[ch] = true
+	var missing := {}
+	for line in FileAccess.get_file_as_string(Hant.CHARS_PATH).split("\n", false):
+		var kv := line.split("\t")
+		if have.has(kv[0]) and not have.has(kv[1]):
+			missing[kv[1]] = true
+	for line in FileAccess.get_file_as_string(Hant.PHRASES_PATH).split("\n", false):
+		for ch in line.split("\t")[1]:
+			if not have.has(ch):
+				missing[ch] = true
+	check(missing.is_empty(), "繁体字字体里都有；缺：%s（先跑 tools/make_hant.py 再跑 tools/make_fonts.py）" % "".join(missing.keys()))
+	return true
+
+
+func test_save_slots() -> bool:
+	var dir := "user://test_save_slots_%d" % Time.get_ticks_usec()
+	var legacy := dir + "/legacy.json"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var old := FileAccess.open(legacy, FileAccess.WRITE)
+	old.store_string(JSON.stringify({"version": 2, "name": "无名", "origin": "hunter", "gender": "male", "level": 2, "realm": 0, "owned": ["lu_zhishen", "fan_rui"], "location": "dongjing", "record": {"play_seconds": 600.0}}))
+	old.close()
+	check_eq(SaveSlots.count(dir), 0, "搬家前一册都没有")
+	check_eq(SaveSlots.current(dir), 0, "没有档时上次玩的是 0")
+	check(SaveSlots.migrate(dir, legacy), "旧存档搬进存档册")
+	check(FileAccess.file_exists(legacy), "旧 save.json 留着不删")
+	check(SaveSlots.has_slot(dir, 1), "搬成第一册")
+	check_eq(SaveSlots.current(dir), 1, "搬完记成上次玩的第一册")
+	check(not SaveSlots.migrate(dir, legacy), "已经有册了不再搬第二次")
+	var s := SaveSlots.summary(dir, 1)
+	check_eq(s.get("name"), "无名", "摘要：名字")
+	check_eq(s.get("level"), 2, "摘要：等级")
+	check_eq(s.get("heroes"), 2, "摘要：好汉数")
+	check_eq(s.get("location"), &"dongjing", "摘要：在哪")
+	check_eq(s.get("saved_at"), FileAccess.get_modified_time(legacy), "搬家补上旧档的存档时间")
+	check(SaveSlots.summary(dir, 2).is_empty(), "空册没有摘要")
+	check_eq(SaveSlots.first_empty(dir), 2, "第一个空册是第二册")
+	for n in range(2, SaveSlots.MAX + 1):
+		var f := FileAccess.open(SaveSlots.slot_path(dir, n), FileAccess.WRITE)
+		f.store_string(JSON.stringify({"name": "某%d" % n}))
+		f.close()
+	check_eq(SaveSlots.count(dir), SaveSlots.MAX, "五册都满")
+	check_eq(SaveSlots.first_empty(dir), 0, "满了没有空册")
+	SaveSlots.set_current(dir, 3)
+	check_eq(SaveSlots.current(dir), 3, "记下上次玩第三册")
+	SaveSlots.delete(dir, 3)
+	check(not SaveSlots.has_slot(dir, 3), "第三册烧掉了")
+	check_eq(SaveSlots.first_empty(dir), 3, "烧掉的那册空出来")
+	check(SaveSlots.current(dir) in [1, 2, 4, 5], "上次玩的那册没了就换一册还在的")
+	# 时间写法：今天、昨天、今年别的日子、往年
+	var now := int(Time.get_unix_time_from_datetime_string("2026-12-02T15:00:00"))
+	check_eq(SaveSlots.when_text(now - 3600, now), "今天 14:00", "今天")
+	check_eq(SaveSlots.when_text(now - 86400, now), "昨天 15:00", "昨天")
+	check_eq(SaveSlots.when_text(int(Time.get_unix_time_from_datetime_string("2026-11-29T08:00:00")), now), "11月29日", "今年别的日子")
+	check_eq(SaveSlots.when_text(int(Time.get_unix_time_from_datetime_string("2025-03-01T08:00:00")), now), "2025年3月1日", "往年")
+	# 收拾临时目录
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dir + "/" + f))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir))
+	return true
+
+
 func test_gacha() -> bool:
 	var pool: Array[UnitData] = []
 	for t in [UnitData.Tier.JIA, UnitData.Tier.YI, UnitData.Tier.BING]:
@@ -2767,4 +2910,50 @@ func test_skill_shows() -> bool:
 		check(known.contains("display_name = \"%s\"" % m.get_string(1)), "绝招「%s」存在" % m.get_string(1))
 		if m.get_string(2) != "tiger":
 			check(src.contains("func _show_%s()" % m.get_string(2)), "演出 %s 有函数" % m.get_string(2))
+	return true
+
+
+## JPG 原样进包（JpgTextureLoader）：每张 JPG 都设成「原样保留」，否则会被导入成三倍大的无损纹理；
+## load() 拿到的图大小对、和原文件解出来的像素一样，舆图分块不带多级纹理，其余都带。
+func test_jpg_loader() -> bool:
+	var paths: Array[String] = []
+	var dirs: Array[String] = ["res://art"]
+	while not dirs.is_empty():
+		var dir: String = dirs.pop_back()
+		if FileAccess.file_exists(dir + "/.gdignore"):
+			continue
+		for sub in DirAccess.get_directories_at(dir):
+			dirs.append(dir + "/" + sub)
+		for f in DirAccess.get_files_at(dir):
+			if f.get_extension().to_lower() in ["jpg", "jpeg"]:
+				paths.append(dir + "/" + f)
+	check(paths.size() >= 60, "找到的 JPG 不少于 60 张（实际 %d）" % paths.size())
+	for path in paths:
+		var cfg := FileAccess.get_file_as_string(path + ".import")
+		check(cfg.contains("importer=\"keep\""), "%s 的导入方式是「原样保留」（.import 里写 importer=\"keep\"）" % path)
+	for path: String in ["res://art/story/cangzhou.jpg", "res://art/ui/title_bg.jpg", "res://art/maps/jianghu/0_0.jpg", "res://art/maps/jianghu/overview.jpg"]:
+		check(ResourceLoader.exists(path), "%s 能找到" % path)
+		var tex := load(path) as ImageTexture
+		check(tex != null, "%s 载入成 ImageTexture" % path)
+		if tex == null:
+			continue
+		var raw := Image.new()
+		raw.load_jpg_from_buffer(FileAccess.get_file_as_bytes(path))
+		var got := tex.get_image()
+		check_eq(got.get_size(), raw.get_size(), "%s 大小不变" % path)
+		check_eq(got.has_mipmaps(), JpgTextureLoader.wants_mipmaps(path), "%s 多级纹理按规则" % path)
+		got.clear_mipmaps()
+		check(got.get_data() == raw.get_data(), "%s 像素和原文件一样" % path)
+	check(not JpgTextureLoader.wants_mipmaps("res://art/maps/jianghu/3_5.jpg"), "舆图分块不带多级纹理")
+	check(JpgTextureLoader.wants_mipmaps("res://art/maps/jianghu/overview.jpg"), "舆图总览带多级纹理")
+	check(JpgTextureLoader.wants_mipmaps("res://art/story/shizipo.jpg"), "列传背景带多级纹理")
+	# 后台载入（舆图分块用的就是这个）也要能走
+	var tile := "res://art/maps/jianghu/1_1.jpg"
+	check_eq(ResourceLoader.load_threaded_request(tile), OK, "后台载入能开始")
+	var status := ResourceLoader.load_threaded_get_status(tile)
+	while status == ResourceLoader.THREAD_LOAD_IN_PROGRESS:
+		OS.delay_msec(5)
+		status = ResourceLoader.load_threaded_get_status(tile)
+	check_eq(status, ResourceLoader.THREAD_LOAD_LOADED, "后台载入成功")
+	check(ResourceLoader.load_threaded_get(tile) is ImageTexture, "后台载入拿到 ImageTexture")
 	return true

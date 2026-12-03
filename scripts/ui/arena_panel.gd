@@ -20,6 +20,8 @@ func _ready() -> void:
 	add_child(center)
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var panel := PanelContainer.new()
+	# 弹出来：渐显，面板从九成大小放到原大
+	UiKit.pop_in(self, panel)
 	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
 	panel.custom_minimum_size = Vector2(900, 600)
 	center.add_child(panel)
