@@ -56,6 +56,8 @@ static var _brush_font: Font
 const FONT_PATH := "res://art/fonts/NotoSerifSC.ttf"
 ## 标题、按钮用的毛笔字（马善政）；不收数字，数字落到宋体
 const BRUSH_FONT_PATH := "res://art/fonts/MaShanZheng.ttf"
+## 繁体时顶替毛笔字的文楷 TC（LXGW WenKai TC）（马善政只有简体字，繁体字会落到宋体、一个词里两种字体）
+const HANT_BRUSH_FONT_PATH := "res://art/fonts/LXGWWenKaiTC.ttf"
 
 
 static func cjk_font() -> Font:
@@ -72,12 +74,24 @@ static func cjk_font() -> Font:
 
 
 ## 毛笔字：标题、按钮、名字。没收的字（数字、生僻字）落到宋体。
+## 返回的是一层 FontVariation，切简繁时只换它底下的字体（use_hant_fonts），已经建好的界面跟着变。
 static func brush_font() -> Font:
 	if _brush_font == null:
-		var font: FontFile = load(BRUSH_FONT_PATH)
-		font.fallbacks = [cjk_font()]
-		_brush_font = font
+		var variation := FontVariation.new()
+		variation.base_font = _brush_base(Hant.is_on())
+		_brush_font = variation
 	return _brush_font
+
+
+static func _brush_base(hant: bool) -> FontFile:
+	var font: FontFile = load(HANT_BRUSH_FONT_PATH if hant else BRUSH_FONT_PATH)
+	font.fallbacks = [cjk_font()]
+	return font
+
+
+## 切简繁时换毛笔字（Hant.apply 调）
+static func use_hant_fonts(hant: bool) -> void:
+	(brush_font() as FontVariation).base_font = _brush_base(hant)
 
 
 static func make_theme() -> Theme:

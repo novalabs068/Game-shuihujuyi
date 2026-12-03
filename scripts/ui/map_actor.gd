@@ -235,4 +235,4 @@ func _draw() -> void:
 	else:
 		draw_circle(center, RADIUS, color)
 		var font := UiKit.cjk_font()
-		draw_string(font, center + Vector2(-RADIUS, 8), glyph, HORIZONTAL_ALIGNMENT_CENTER, RADIUS * 2, 22, Color.WHITE)
+		draw_string(font, center + Vector2(-RADIUS, 8), Hant.t(glyph), HORIZONTAL_ALIGNMENT_CENTER, RADIUS * 2, 22, Color.WHITE)

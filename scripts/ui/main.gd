@@ -14,6 +14,8 @@ var _quit_armed_at := -100.0
 
 
 func _ready() -> void:
+	# 简体还是繁体：设置里选过的，或者跟系统语言（要在建主题之前，毛笔字跟着选）
+	Hant.apply_saved()
 	theme = UiKit.make_theme()
 	_show_title()
 

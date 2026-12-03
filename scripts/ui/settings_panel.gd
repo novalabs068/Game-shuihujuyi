@@ -1,6 +1,6 @@
 class_name SettingsPanel
 extends Control
-## 设置：音乐开关和音量、战斗默认 2 倍速、震动开关、回开始界面（换存档、开新局都在开始界面）。盖在大地图或开始界面上。
+## 设置：音乐开关和音量、战斗默认 2 倍速、震动开关、简体 / 繁体、回开始界面（换存档、开新局都在开始界面）。盖在大地图或开始界面上。
 
 signal closed
 ## 点了「回开始界面」（存档不动，main 存好档再回去）
@@ -10,7 +10,7 @@ signal title_requested
 var allow_restart := true
 
 ## 鸣谢：CC-BY 授权要求写明作者、曲名和授权（素材从 OpenGameArt、Kenney、Freesound 来；CC0 的不要求署名，也一并写上）
-const CREDITS := "鸣谢　战斗配乐：Blackmoor Ninjas（Matthew Pablo，CC-BY 3.0）、Drums of Dawn（magnesus，CC-BY 3.0）、Samurai（tad，CC-BY 4.0），均来自 OpenGameArt.org。音效录音：Kenney 及 Freesound.org 的多位作者（CC0）。字体：思源宋体 Noto Serif SC、马善政毛笔楷书 Ma Shan Zheng（均为 SIL OFL 1.1）。"
+const CREDITS := "鸣谢　战斗配乐：Blackmoor Ninjas（Matthew Pablo，CC-BY 3.0）、Drums of Dawn（magnesus，CC-BY 3.0）、Samurai（tad，CC-BY 4.0），均来自 OpenGameArt.org。音效录音：Kenney 及 Freesound.org 的多位作者（CC0）。字体：思源宋体 Noto Serif SC、马善政毛笔楷书 Ma Shan Zheng、文楷 LXGW WenKai TC（均为 SIL OFL 1.1）。简繁转换字表：OpenCC（Apache 2.0）。"
 
 
 
@@ -98,19 +98,42 @@ func _ready() -> void:
 		Haptics.pulse(Haptics.Level.MEDIUM))
 	v.add_child(vibrate)
 
-	if allow_restart:
-		var to_title := UiKit.button("回开始界面", Vector2(220, 56), 22)
-		to_title.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		to_title.pressed.connect(func() -> void: title_requested.emit())
-		v.add_child(to_title)
+	# 文字：简体 / 繁体两个页签，点了马上换（选过以后不再跟手机系统语言）
+	var script_row := HBoxContainer.new()
+	script_row.add_theme_constant_override("separation", 12)
+	v.add_child(script_row)
+	script_row.add_child(UiKit.label("文字", 20, UiKit.INK))
+	var hans := UiKit.tab_button("简体", 22)
+	var hant := UiKit.tab_button("繁体", 22)
+	UiKit.set_tab_on(hans, not Hant.is_on())
+	UiKit.set_tab_on(hant, Hant.is_on())
+	for pair: Array in [[hans, false], [hant, true]]:
+		var b: Button = pair[0]
+		var to_hant: bool = pair[1]
+		b.pressed.connect(func() -> void:
+			Hant.choose(to_hant)
+			UiKit.set_tab_on(hans, not to_hant)
+			UiKit.set_tab_on(hant, to_hant))
+		script_row.add_child(b)
+	var script_hint := UiKit.label("没选过时跟手机语言：繁体中文用繁体，其余用简体", 15, UiKit.INK_DIM)
+	script_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	script_row.add_child(script_hint)
 
 	v.add_child(UiKit.label("《水浒聚义》 版本 %s　单机离线，没有任何付费" % UiKit.version(), 15, UiKit.INK_DIM))
 	var credits := UiKit.label(CREDITS, 14, UiKit.INK_DIM)
 	credits.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	credits.custom_minimum_size.x = 560
 	v.add_child(credits)
+	# 最下一行：「回开始界面」（在开始界面打开时不显示）和「返回」并排，省一行高度
+	var bottom := HBoxContainer.new()
+	bottom.alignment = BoxContainer.ALIGNMENT_CENTER
+	bottom.add_theme_constant_override("separation", 40)
+	v.add_child(bottom)
+	if allow_restart:
+		var to_title := UiKit.button("回开始界面", Vector2(220, 54), 22)
+		to_title.pressed.connect(func() -> void: title_requested.emit())
+		bottom.add_child(to_title)
 	var close := UiKit.plaque_button("返　回", Vector2(170, 54), false, 26)
-	close.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	close.pressed.connect(func() -> void: closed.emit())
-	v.add_child(close)
+	bottom.add_child(close)
 

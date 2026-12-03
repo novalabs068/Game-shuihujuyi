@@ -1,9 +1,10 @@
 """招募页聚义厅背景：在前排两条红纸上写对联，字直接画进图里（不再在游戏里叠文字）。
 
-    python tools/recruit_couplets.py [--preview 输出.png]
+    python tools/recruit_couplets.py [--hant] [--preview 输出.png]
 
 底图 art/source/ui/recruit_hall.jpg（空白对联，2560×1440），输出 art/ui/recruit_hall.jpg。
 字用游戏里的毛笔字马善政（art/fonts/MaShanZheng.ttf），竖写；墨色用正片叠底压在红纸上，纸纹透出来。
+--hant 出繁体版（「同聚義」「共結盟」，字用文楷 TC，和繁体界面的毛笔字一样），输出 art/ui/recruit_hall_hant.jpg。
 --preview 时只把两条对联并排放大存一张图，不写 art/ui。
 需要 Pillow、numpy。
 """
@@ -18,9 +19,17 @@ ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "art" / "source" / "ui" / "recruit_hall.jpg"
 OUT = ROOT / "art" / "ui" / "recruit_hall.jpg"
 FONT = ROOT / "art" / "fonts" / "MaShanZheng.ttf"
+## 繁体版：马善政没有繁体字，换文楷 TC
+HANT = "--hant" in sys.argv
+if HANT:
+    sys.argv.remove("--hant")
+    OUT = ROOT / "art" / "ui" / "recruit_hall_hant.jpg"
+    FONT = ROOT / "art" / "fonts" / "LXGWWenKaiTC.ttf"
 
 ## 对联：(字, 红纸中线的横坐标)，按 2560×1440 底图的像素；左边「四海…」、右边「八方…」，沿用原来的摆法
 COUPLETS = [("四海英雄同聚义", 285), ("八方豪杰共结盟", 2287)]
+if HANT:
+    COUPLETS = [("四海英雄同聚義", 285), ("八方豪傑共結盟", 2287)]
 ## 第一个字的字顶、字号、相邻两个字的字顶间隔
 TOP = 215
 SIZE = 70

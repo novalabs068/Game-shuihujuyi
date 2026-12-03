@@ -70,6 +70,7 @@ func _initialize() -> void:
 		"test_bounties_and_events_data",
 		"test_gacha",
 		"test_save_slots",
+		"test_hant",
 		"test_flee",
 		"test_joint_story",
 		"test_story_inserted",
@@ -347,7 +348,9 @@ func test_font_covers_text() -> bool:
 	while not dirs.is_empty():
 		var dir: String = dirs.pop_back()
 		for sub in DirAccess.get_directories_at(dir):
-			dirs.append(dir + "/" + sub)
+			# 简繁对照表收了几千个字，游戏里用不到的不显示；繁体字另由 test_hant 查
+			if dir + "/" + sub != "res://data/hant":
+				dirs.append(dir + "/" + sub)
 		for f in DirAccess.get_files_at(dir):
 			if not (f.ends_with(".gd") or f.ends_with(".tres") or f.ends_with(".txt")):
 				continue
@@ -2533,6 +2536,42 @@ func test_world_roads() -> bool:
 
 ## 存档册：旧 save.json 复制成第一册（原文件留着）、空册顺序、上次玩的、删档、摘要和时间写法。
 ## 全在临时目录里做，不碰玩家的真存档。
+## 简繁：系统语言怎么判断、设置怎么盖过系统、词表最长匹配换得对、繁体字字体里都有
+func test_hant() -> bool:
+	for loc: String in ["zh_TW", "zh_HK", "zh_MO", "zh_Hant", "zh_Hant_TW", "zh-HK", "zh_hant_hk"]:
+		check(Hant.locale_is_hant(loc), "%s 是繁体" % loc)
+	for loc: String in ["zh_CN", "zh_SG", "zh", "zh_Hans_HK", "en_US", "ja_JP", "", "en_TW"]:
+		check(not Hant.locale_is_hant(loc), "%s 不是繁体" % loc)
+	check(Hant.wanted("", "zh_TW"), "没选过、系统繁体 → 繁体")
+	check(not Hant.wanted("", "zh_CN"), "没选过、系统简体 → 简体")
+	check(not Hant.wanted("", "en_US"), "没选过、系统英文 → 简体")
+	check(not Hant.wanted(Hant.HANS, "zh_TW"), "选了简体，系统繁体也用简体")
+	check(Hant.wanted(Hant.HANT, "zh_CN"), "选了繁体，系统简体也用繁体")
+	var cases := {
+		"水浒聚义": "水滸聚義", "战斗的经验": "戰鬥的經驗", "一把头发": "一把頭髮", "然后": "然後",
+		"孙二娘": "孫二娘", "扈三娘": "扈三娘", "林冲": "林沖", "你跟着林冲": "你跟著林沖", "郁保四": "郁保四",
+		"一道冲击波": "一道衝擊波", "全队回复": "全隊回復", "红格里就躲开": "紅格裡就躲開", "三星回合": "三星回合",
+		"八百里水泊": "八百里水泊", "白蜡杆枪": "白蠟桿槍", "武松": "武松", "统领 Lv.3": "統領 Lv.3", "": "",
+	}
+	for src: String in cases:
+		check_eq(Hant.to_hant(src), cases[src], "繁体「%s」" % src)
+	# 游戏里出现的每个字换成繁体后字体里都有（简体字由 test_font_covers_text 查）
+	var have := {}
+	for ch in FileAccess.get_file_as_string("res://art/fonts/chars.txt"):
+		have[ch] = true
+	var missing := {}
+	for line in FileAccess.get_file_as_string(Hant.CHARS_PATH).split("\n", false):
+		var kv := line.split("\t")
+		if have.has(kv[0]) and not have.has(kv[1]):
+			missing[kv[1]] = true
+	for line in FileAccess.get_file_as_string(Hant.PHRASES_PATH).split("\n", false):
+		for ch in line.split("\t")[1]:
+			if not have.has(ch):
+				missing[ch] = true
+	check(missing.is_empty(), "繁体字字体里都有；缺：%s（先跑 tools/make_hant.py 再跑 tools/make_fonts.py）" % "".join(missing.keys()))
+	return true
+
+
 func test_save_slots() -> bool:
 	var dir := "user://test_save_slots_%d" % Time.get_ticks_usec()
 	var legacy := dir + "/legacy.json"
