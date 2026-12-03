@@ -67,6 +67,7 @@ func _initialize() -> void:
 		"test_rewards",
 		"test_bounties_and_events_data",
 		"test_gacha",
+		"test_save_slots",
 		"test_flee",
 		"test_joint_story",
 		"test_story_inserted",
@@ -2474,6 +2475,55 @@ func test_world_roads() -> bool:
 		check(Rect2(Vector2.ZERO, map.size).has_point(loc.map_position), "%s is on the map" % loc.display_name)
 	for road in map.roads:
 		check(map.location(road.a) != null and map.location(road.b) != null, "road %s-%s joins real places" % [road.a, road.b])
+	return true
+
+
+## 存档册：旧 save.json 复制成第一册（原文件留着）、空册顺序、上次玩的、删档、摘要和时间写法。
+## 全在临时目录里做，不碰玩家的真存档。
+func test_save_slots() -> bool:
+	var dir := "user://test_save_slots_%d" % Time.get_ticks_usec()
+	var legacy := dir + "/legacy.json"
+	DirAccess.make_dir_recursive_absolute(dir)
+	var old := FileAccess.open(legacy, FileAccess.WRITE)
+	old.store_string(JSON.stringify({"version": 2, "name": "无名", "origin": "hunter", "gender": "male", "level": 2, "realm": 0, "owned": ["lu_zhishen", "fan_rui"], "location": "dongjing", "record": {"play_seconds": 600.0}}))
+	old.close()
+	check_eq(SaveSlots.count(dir), 0, "搬家前一册都没有")
+	check_eq(SaveSlots.current(dir), 0, "没有档时上次玩的是 0")
+	check(SaveSlots.migrate(dir, legacy), "旧存档搬进存档册")
+	check(FileAccess.file_exists(legacy), "旧 save.json 留着不删")
+	check(SaveSlots.has_slot(dir, 1), "搬成第一册")
+	check_eq(SaveSlots.current(dir), 1, "搬完记成上次玩的第一册")
+	check(not SaveSlots.migrate(dir, legacy), "已经有册了不再搬第二次")
+	var s := SaveSlots.summary(dir, 1)
+	check_eq(s.get("name"), "无名", "摘要：名字")
+	check_eq(s.get("level"), 2, "摘要：等级")
+	check_eq(s.get("heroes"), 2, "摘要：好汉数")
+	check_eq(s.get("location"), &"dongjing", "摘要：在哪")
+	check_eq(s.get("saved_at"), FileAccess.get_modified_time(legacy), "搬家补上旧档的存档时间")
+	check(SaveSlots.summary(dir, 2).is_empty(), "空册没有摘要")
+	check_eq(SaveSlots.first_empty(dir), 2, "第一个空册是第二册")
+	for n in range(2, SaveSlots.MAX + 1):
+		var f := FileAccess.open(SaveSlots.slot_path(dir, n), FileAccess.WRITE)
+		f.store_string(JSON.stringify({"name": "某%d" % n}))
+		f.close()
+	check_eq(SaveSlots.count(dir), SaveSlots.MAX, "五册都满")
+	check_eq(SaveSlots.first_empty(dir), 0, "满了没有空册")
+	SaveSlots.set_current(dir, 3)
+	check_eq(SaveSlots.current(dir), 3, "记下上次玩第三册")
+	SaveSlots.delete(dir, 3)
+	check(not SaveSlots.has_slot(dir, 3), "第三册烧掉了")
+	check_eq(SaveSlots.first_empty(dir), 3, "烧掉的那册空出来")
+	check(SaveSlots.current(dir) in [1, 2, 4, 5], "上次玩的那册没了就换一册还在的")
+	# 时间写法：今天、昨天、今年别的日子、往年
+	var now := int(Time.get_unix_time_from_datetime_string("2026-12-02T15:00:00"))
+	check_eq(SaveSlots.when_text(now - 3600, now), "今天 14:00", "今天")
+	check_eq(SaveSlots.when_text(now - 86400, now), "昨天 15:00", "昨天")
+	check_eq(SaveSlots.when_text(int(Time.get_unix_time_from_datetime_string("2026-11-29T08:00:00")), now), "11月29日", "今年别的日子")
+	check_eq(SaveSlots.when_text(int(Time.get_unix_time_from_datetime_string("2025-03-01T08:00:00")), now), "2025年3月1日", "往年")
+	# 收拾临时目录
+	for f in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(dir + "/" + f))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(dir))
 	return true
 
 

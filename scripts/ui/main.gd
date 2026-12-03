@@ -88,6 +88,12 @@ func _show_character_create() -> void:
 	var screen := CharacterCreate.new()
 	screen.back_requested.connect(_show_title)
 	screen.created.connect(func(player_name: String, origin: OriginData, gender: StringName) -> void:
+		# 记进第一个空册（开始界面已经确认有空册），旧的那几册原样留着
+		var n := SaveSlots.first_empty(SaveSlots.DIR)
+		if n == 0:
+			_show_title()
+			return
+		GameState.use_slot(n)
 		GameState.new_game(player_name, origin, gender)
 		_go_home())
 	_set_screen(screen)
@@ -119,8 +125,9 @@ func _show_map(notice := "", focus_location: StringName = &"") -> void:
 		if GameState.use_jiama(id):
 			var loc: LocationData = GameDB.maps[GameState.DEFAULT_MAP].location(id)
 			_show_scene(loc.scene_id, "使用甲马，到了%s" % loc.display_name))
-	screen.restart_requested.connect(func() -> void:
-		GameState.delete_save()
+	# 设置里的「回开始界面」：存好档回去（换册、开新局都在开始界面）
+	screen.title_requested.connect(func() -> void:
+		GameState.save_game()
 		_show_title())
 	_set_screen(screen)
 

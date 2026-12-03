@@ -16,8 +16,8 @@ signal jianghu_requested
 signal profile_requested
 ## 用甲马去一个去过的地方（main 扣一张、切到那里的场景）
 signal jiama_requested(location_id: StringName)
-## 在设置里确认了重新开始
-signal restart_requested
+## 在设置里点了「回开始界面」
+signal title_requested
 
 ## 拖动地图时，手指移动超过这么多像素才算拖（不算点击）
 const DRAG_SLOP := 10.0
@@ -592,7 +592,7 @@ func _open_settings() -> void:
 	add_child(panel)
 	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	panel.closed.connect(panel.queue_free)
-	panel.restart_requested.connect(func() -> void: restart_requested.emit())
+	panel.title_requested.connect(func() -> void: title_requested.emit())
 
 
 func _flash_toast(text: String) -> void:
