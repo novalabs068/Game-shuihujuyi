@@ -31,6 +31,10 @@ ART = ROOT / "art"
 PORTRAIT_HEIGHT = 1536
 BUST_SIZE = 512
 FACE_SIZE = 256
+# 头像取景：边长占立绘高度的比例，和往右挪的量（人都朝右，脸在头顶中心偏右）。
+# 原来是 0.30、不挪，戴大帽子、侧脸的人脸会被切掉一块，改成整颗头都在框里
+FACE_SIDE = 0.37
+FACE_DX = 0.02
 BG_TOLERANCE = 30
 # 被线条完全围住的白色空隙（弓弦和弓背之间、胳膊和身子之间）也是背景：大于这么多像素、
 # 又几乎是纯白的连通块一起挖掉。小块的白（眼白、雪点、高光）留着。
@@ -193,7 +197,7 @@ def process(hero_id: str, crops: dict, from_portrait: bool = False) -> Image.Ima
         (ART / folder).mkdir(exist_ok=True)
     figure.save(ART / "portraits" / f"{hero_id}.png", optimize=True)
     square_crop(figure, cx, top, 0.52 / zoom, BUST_SIZE).save(ART / "busts" / f"{hero_id}.png")
-    square_crop(figure, cx, top, 0.30 / zoom, FACE_SIZE).save(ART / "faces" / f"{hero_id}.png")
+    square_crop(figure, cx + FACE_DX, top, FACE_SIDE / zoom, FACE_SIZE).save(ART / "faces" / f"{hero_id}.png")
     print(f"{hero_id}: 立绘 {figure.size}，头部中心 x={cx:.2f} 顶 y={top:.2f}")
     return figure
 

@@ -3,11 +3,6 @@
 		"cx": 0.47,
 		"top": 0.15
 	},
-	"yu_baosi": {
-		"dx": -0.01,
-		"dy": 0.25,
-		"zoom": 0.9
-	},
 	"qin_ming": {
 		"dx": 0.12,
 		"dy": 0.17
@@ -69,5 +64,53 @@
 	"chao_gai": {
 		"cx": 0.54,
 		"top": 0.12
+	},
+	"suo_chao": {
+		"cx": 0.6,
+		"top": 0.17
+	},
+	"zhang_heng": {
+		"cx": 0.5,
+		"top": 0.1
+	},
+	"sun_li": {
+		"cx": 0.52,
+		"top": 0.15
+	},
+	"wei_dingguo": {
+		"cx": 0.37,
+		"top": 0.19
+	},
+	"hu_sanniang": {
+		"cx": 0.47,
+		"top": 0.16
+	},
+	"tao_zongwang": {
+		"cx": 0.45,
+		"top": 0.02
+	},
+	"gong_wang": {
+		"cx": 0.6,
+		"top": 0.2
+	},
+	"hao_siwen": {
+		"cx": 0.42,
+		"top": 0.13
+	},
+	"lu_zhishen": {
+		"cx": 0.46,
+		"top": 0.11
+	},
+	"meng_kang": {
+		"cx": 0.39,
+		"top": 0.12
+	},
+	"yu_baosi": {
+		"cx": 0.43,
+		"top": 0.37
+	},
+	"fan_rui": {
+		"cx": 0.48,
+		"top": 0.15
 	}
 }
