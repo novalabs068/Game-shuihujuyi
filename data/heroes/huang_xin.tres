@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/huang_xin.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/huang_xin.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "威镇三山"
+description = "敌方全体攻击 -20%，持续 3 回合。"
+effect = 14
+turns = 3
+amount = 0.2
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "镇三山"
+kind = &"open_weaken"
+amount = 0.1
+text = "开战时敌方全体攻击 -{x}，持续 2 回合"
+
+[resource]
+script = ExtResource("1_u")
+id = &"huang_xin"
+display_name = "黄信"
+nickname = "镇三山"
+rarity = 1
+role = 0
+tier = 2
+sort_order = 42
+base_hp = 490
+base_atk = 55
+base_def = 38
+base_spd = 98
+base_res = 15
+base_agi = 28
+portrait_path = "res://art/portraits/huang_xin.png"
+bust_path = "res://art/busts/huang_xin.png"
+face_path = "res://art/faces/huang_xin.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"slash"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

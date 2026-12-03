@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/zhou_tong.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/zhou_tong.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "霸王回马"
+description = "拨马回身一枪：单体 130% 伤害，并缴械 2 回合（不能普攻）。"
+effect = 21
+power = 1.3
+turns = 2
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "小霸王"
+kind = &"rage_start"
+amount = 20.0
+text = "开战时怒气 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"zhou_tong"
+display_name = "周通"
+nickname = "小霸王"
+rarity = 1
+role = 0
+tier = 3
+sort_order = 38
+base_hp = 460
+base_atk = 50
+base_def = 35
+base_spd = 92
+base_res = 13
+base_agi = 22
+portrait_path = "res://art/portraits/zhou_tong.png"
+bust_path = "res://art/busts/zhou_tong.png"
+face_path = "res://art/faces/zhou_tong.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"thrust"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

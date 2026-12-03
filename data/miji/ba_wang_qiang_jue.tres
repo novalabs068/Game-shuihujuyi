@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "霸王枪诀"
+kind = &"stat"
+amount = 0.1
+stats = Array[StringName]([&"atk"])
+text = "攻击 +{x}"
+
+[resource]
+script = ExtResource("2_m")
+id = &"ba_wang_qiang_jue"
+display_name = "霸王枪诀"
+quality = 3
+flavor = "周通自号小霸王，枪法学的是楚霸王的狠。"
+owner = &"zhou_tong"
+effect = SubResource("Resource_e")

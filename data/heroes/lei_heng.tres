@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/lei_heng.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/lei_heng.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "插翅飞跃"
+description = "跃过前排和嘲讽，扑向血量最少的敌人，造成 180% 伤害。"
+effect = 9
+power = 1.8
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "插翅虎"
+kind = &"stat"
+amount = 0.1
+stats = Array[StringName]([&"spd", &"agi"])
+text = "速度、闪避 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"lei_heng"
+display_name = "雷横"
+nickname = "插翅虎"
+rarity = 2
+role = 0
+tier = 1
+sort_order = 31
+base_hp = 530
+base_atk = 62
+base_def = 40
+base_spd = 105
+base_res = 14
+base_agi = 34
+portrait_path = "res://art/portraits/lei_heng.png"
+bust_path = "res://art/busts/lei_heng.png"
+face_path = "res://art/faces/lei_heng.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"slash"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

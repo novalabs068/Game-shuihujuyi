@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"fen_lang_yu_cha"
+display_name = "分浪鱼叉"
+quality = 3
+flavor = "阮小二在石碣湖上叉鱼的鱼叉，三股叉齿，一叉下去分开浪头。"
+atk_pct = 0.12
+spd_pct = 0.06
+owner = &"ruan_xiaoer"
+source = "chest_shijie_sj_xiao_zhou"
+source_text = "石碣村小舟里的宝箱"

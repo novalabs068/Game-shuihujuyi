@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"tiao_jian_dian_gang_qiang"
+display_name = "跳涧点钢枪"
+quality = 3
+flavor = "少华山二头领陈达的点钢枪，下山借粮时和史进斗过。"
+atk_pct = 0.1
+spd_pct = 0.05
+owner = &"chen_da"
+source = "chest_shaohua_sh_zhai_hou"
+source_text = "少华山寨后的宝箱"

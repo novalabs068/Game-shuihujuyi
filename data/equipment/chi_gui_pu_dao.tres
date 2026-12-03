@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"chi_gui_pu_dao"
+display_name = "赤鬼朴刀"
+quality = 3
+flavor = "赤发鬼刘唐的刀，灵官殿里睡一夜，第二天就提着去追雷横。"
+atk_pct = 0.14
+owner = &"liu_tang"
+source = "chest_dongxi_dx_ling_guan"
+source_text = "东溪村灵官殿的宝箱"

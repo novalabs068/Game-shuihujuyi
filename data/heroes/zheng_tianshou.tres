@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/zheng_tianshou.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/zheng_tianshou.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "白面奇袭"
+description = "必中必暴击，单体 140% 伤害。"
+effect = 3
+power = 1.4
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "白面郎君"
+kind = &"first_crit"
+text = "每场第一次出手必暴击"
+
+[resource]
+script = ExtResource("1_u")
+id = &"zheng_tianshou"
+display_name = "郑天寿"
+nickname = "白面郎君"
+rarity = 1
+role = 1
+tier = 3
+sort_order = 41
+base_hp = 330
+base_atk = 56
+base_def = 18
+base_spd = 118
+base_res = 24
+base_agi = 118
+portrait_path = "res://art/portraits/zheng_tianshou.png"
+bust_path = "res://art/busts/zheng_tianshou.png"
+face_path = "res://art/faces/zheng_tianshou.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"slash"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

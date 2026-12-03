@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "丧门剑法"
+kind = &"boss_slayer"
+amount = 0.2
+text = "打头目伤害 +{x}"
+
+[resource]
+script = ExtResource("2_m")
+id = &"sang_men_jian_fa"
+display_name = "丧门剑法"
+quality = 3
+flavor = "黄信的剑法，专挑领头的砍。"
+owner = &"huang_xin"
+effect = SubResource("Resource_e")

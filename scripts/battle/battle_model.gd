@@ -817,7 +817,12 @@ func _do_skill(actor: BattleUnit, wanted: BattleUnit, skill: SkillData = null) -
 				ally.silence_turns = 0
 				ally.burn_turns = 0
 				_emit("heal", ally, "+%d" % amount, "")
-			_emit("info", actor, "", "%s 为全队疗伤" % actor.display_name())
+				if s.rage_gain > 0:
+					ally.add_rage(s.rage_gain)
+			if s.rage_gain > 0:
+				_emit("info", actor, "", "%s 为全队疗伤，怒气 +%d" % [actor.display_name(), s.rage_gain])
+			else:
+				_emit("info", actor, "", "%s 为全队疗伤" % actor.display_name())
 		SkillData.Effect.GUARD_STRIKE:
 			for h in hits:
 				_deal(actor, h[0], s.power * h[1])
@@ -829,6 +834,17 @@ func _do_skill(actor: BattleUnit, wanted: BattleUnit, skill: SkillData = null) -
 		SkillData.Effect.PIERCE:
 			for h in hits:
 				_deal(actor, h[0], s.power * h[1], false, false, true)
+		SkillData.Effect.SACRIFICE:
+			# 先拼掉自己一截血（最少留 1 点），再搏命一击
+			var cost := mini(roundi(actor.hp * s.amount), actor.hp - 1)
+			if cost > 0:
+				actor.hp -= cost
+				var fx := _hit_fx
+				_hit_fx = ""
+				_emit("damage", actor, "-%d" % cost, "%s 拼着受伤搏命" % actor.display_name())
+				_hit_fx = fx
+			for h in hits:
+				_deal(actor, h[0], s.power * h[1])
 		SkillData.Effect.ALL_FOES:
 			for h in hits:
 				_deal(actor, h[0], s.power * h[1])

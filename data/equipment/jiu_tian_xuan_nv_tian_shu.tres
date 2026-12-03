@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"jiu_tian_xuan_nv_tian_shu"
+display_name = "九天玄女天书"
+quality = 3
+flavor = "还道村九天玄女娘娘赐给宋江的三卷天书。"
+hp_pct = 0.08
+atk_pct = 0.06
+effects = Array[StringName]([&"regen"])
+owner = &"song_jiang"

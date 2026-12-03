@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/yang_chun.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/yang_chun.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "蛇行突斩"
+description = "单体 150% 伤害，目标速度 -25%，持续 2 回合。"
+effect = 13
+power = 1.5
+turns = 2
+amount = 0.25
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "白花蛇"
+kind = &"effect"
+effect = &"swift"
+text = "开战时速度 +20%，持续 2 回合"
+
+[resource]
+script = ExtResource("1_u")
+id = &"yang_chun"
+display_name = "杨春"
+nickname = "白花蛇"
+rarity = 1
+role = 0
+tier = 3
+sort_order = 37
+base_hp = 440
+base_atk = 48
+base_def = 33
+base_spd = 98
+base_res = 12
+base_agi = 28
+portrait_path = "res://art/portraits/yang_chun.png"
+bust_path = "res://art/busts/yang_chun.png"
+face_path = "res://art/faces/yang_chun.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"heavy"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

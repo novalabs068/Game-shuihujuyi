@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/zhu_tong.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/zhu_tong.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "舍身义释"
+description = "挺身挡在兄弟前头：嘲讽全体敌人 2 回合，自身减伤 40%。"
+effect = 4
+turns = 2
+amount = 0.4
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "美髯公"
+kind = &"stat"
+amount = 0.15
+stats = Array[StringName]([&"hp"])
+text = "生命 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"zhu_tong"
+display_name = "朱仝"
+nickname = "美髯公"
+rarity = 2
+role = 0
+tier = 1
+sort_order = 30
+base_hp = 570
+base_atk = 56
+base_def = 45
+base_spd = 98
+base_res = 17
+base_agi = 28
+portrait_path = "res://art/portraits/zhu_tong.png"
+bust_path = "res://art/busts/zhu_tong.png"
+face_path = "res://art/faces/zhu_tong.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"slash"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

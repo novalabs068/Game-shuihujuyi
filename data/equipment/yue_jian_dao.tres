@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"yue_jian_dao"
+display_name = "跃涧刀"
+quality = 3
+flavor = "插翅虎雷横的刀，人能跳过二三丈阔的山涧，刀也跟着飞过去。"
+atk_pct = 0.12
+spd_pct = 0.05
+owner = &"lei_heng"
+source = "chest_yuncheng_yc_hou_yuan"
+source_text = "郓城县后院的宝箱"

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/yan_shun.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/yan_shun.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "锦虎下山"
+description = "多人：扑向敌方一排，每人 130% 的七成伤害。"
+power = 1.3
+area = 1
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "锦毛虎"
+kind = &"stat"
+amount = 0.08
+stats = Array[StringName]([&"hp", &"atk"])
+text = "生命、攻击 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"yan_shun"
+display_name = "燕顺"
+nickname = "锦毛虎"
+rarity = 1
+role = 0
+tier = 2
+sort_order = 39
+base_hp = 500
+base_atk = 54
+base_def = 38
+base_spd = 96
+base_res = 14
+base_agi = 26
+portrait_path = "res://art/portraits/yan_shun.png"
+bust_path = "res://art/busts/yan_shun.png"
+face_path = "res://art/faces/yan_shun.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"slash"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

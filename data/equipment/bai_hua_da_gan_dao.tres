@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"bai_hua_da_gan_dao"
+display_name = "白花大杆刀"
+quality = 3
+flavor = "少华山三头领杨春的大杆刀，刀杆漆成白花蛇的花纹。"
+atk_pct = 0.1
+def_pct = 0.05
+owner = &"yang_chun"
+source = "chest_shaohua_sh_yan_xia"
+source_text = "少华山岩下的宝箱"

@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/wang_ying.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/wang_ying.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "矮虎扑身"
+description = "矮身扑倒一人，眩晕 2 回合。"
+effect = 6
+turns = 2
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "矮脚虎"
+kind = &"stat"
+amount = 0.1
+stats = Array[StringName]([&"spd", &"agi"])
+text = "速度、闪避 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"wang_ying"
+display_name = "王英"
+nickname = "矮脚虎"
+rarity = 1
+role = 1
+tier = 3
+sort_order = 40
+base_hp = 320
+base_atk = 54
+base_def = 18
+base_spd = 124
+base_res = 22
+base_agi = 128
+portrait_path = "res://art/portraits/wang_ying.png"
+bust_path = "res://art/busts/wang_ying.png"
+face_path = "res://art/faces/wang_ying.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"slash"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

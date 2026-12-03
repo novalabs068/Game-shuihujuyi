@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/li_ying.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/li_ying.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "五刃连飞"
+description = "连锁：背后五口飞刀连发，打中一人跳到下一人，最多 3 人；第一下 150%，每跳打七五折。"
+power = 1.5
+area = 3
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "扑天雕"
+kind = &"effect"
+effect = &"keen"
+text = "暴击率 +15%"
+
+[resource]
+script = ExtResource("1_u")
+id = &"li_ying"
+display_name = "李应"
+nickname = "扑天雕"
+rarity = 2
+role = 2
+tier = 1
+sort_order = 43
+base_hp = 380
+base_atk = 66
+base_def = 28
+base_spd = 110
+base_res = 28
+base_agi = 58
+portrait_path = "res://art/portraits/li_ying.png"
+bust_path = "res://art/busts/li_ying.png"
+face_path = "res://art/faces/li_ying.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"throw"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

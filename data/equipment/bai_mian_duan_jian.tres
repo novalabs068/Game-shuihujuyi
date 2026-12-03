@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"bai_mian_duan_jian"
+display_name = "白面短剑"
+quality = 3
+flavor = "白面郎君郑天寿的短剑，他是银匠出身，剑柄刻着细花。"
+atk_pct = 0.1
+effects = Array[StringName]([&"keen"])
+owner = &"zheng_tianshou"

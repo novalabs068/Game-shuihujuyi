@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/liu_tang.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/liu_tang.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "赤发怒斩"
+description = "单体 220% 伤害，目标血量低于 30% 时伤害翻倍。"
+effect = 1
+power = 2.2
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "赤发鬼"
+kind = &"bloodlust"
+amount = 0.3
+text = "生命低于一半时攻击 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"liu_tang"
+display_name = "刘唐"
+nickname = "赤发鬼"
+rarity = 2
+role = 0
+tier = 1
+sort_order = 32
+base_hp = 540
+base_atk = 62
+base_def = 40
+base_spd = 100
+base_res = 13
+base_agi = 30
+portrait_path = "res://art/portraits/liu_tang.png"
+bust_path = "res://art/busts/liu_tang.png"
+face_path = "res://art/faces/liu_tang.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"slash"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

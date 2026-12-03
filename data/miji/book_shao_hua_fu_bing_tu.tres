@@ -8,16 +8,16 @@
 script = ExtResource("1_t")
 display_name = "少华伏兵图"
 kind = &"team_rage_start"
-amount = 15.0
+amount = 20.0
 text = "开战时全队怒气 +{x}"
 
 [resource]
 script = ExtResource("2_m")
 id = &"book_shao_hua_fu_bing_tu"
 display_name = "少华伏兵图"
-quality = 1
+quality = 2
 flavor = "朱武在史家庄用苦肉计说动史进，从此史进和少华山结交；官兵来围庄时，后山伏兵一齐杀出。"
 effect = SubResource("Resource_e")
 story = "史家庄"
-recipe = Array[StringName]([&"shi_jin", &"zhu_wu", &"li_zhong"])
+recipe = Array[StringName]([&"shi_jin", &"zhu_wu", &"li_zhong", &"chen_da", &"yang_chun"])
 martial = ExtResource("3_w")
