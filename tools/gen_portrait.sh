@@ -19,7 +19,7 @@ style="$(sed -n '/<!-- prompt:begin -->/,/<!-- prompt:end -->/p' "$root/art/STYL
 
 cd "$inbox"
 cursor-agent -p --trust --sandbox enabled --output-format text "请使用你的图像生成工具（GenerateImage）生成一张图片，并保存为这个绝对路径：${inbox}/${id}.png
-参考图：${seed}（如果图像工具支持传入参考图就传入它；只参考画风，不要参考人物长相）。
+参考图：${seed}（如果图像工具支持传入参考图就传入它；只参考画风，不要参考人物长相、衣服和手里的东西：参考图里的斗篷、雪花、花枪和酒葫芦都不要画，人物拿什么只看下面的描述）。
 ${weapon_ref}
 不要修改或创建任何其他文件，不要运行其他命令。完成后只回复保存的文件路径。
 

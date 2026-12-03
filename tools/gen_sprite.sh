@@ -2,6 +2,7 @@
 # 用 Cursor 的出图工具重画一张人物小图（地图上走的 characters，或战斗里站的 battle），原图给 tools/sprite_hd.py 处理。
 #   tools/gen_sprite.sh <characters|battle> <id> [补充要求] [输出路径]
 # 参考图一：旧小图的原图 art/source/<kind>/<id>.jpg 转成灰度，只用来定姿势、朝向、全身构图（灰度是为了不让 AI 照抄旧衣服的颜色）。
+#   没有旧小图的（新好汉）改传林冲同类小图的灰度图，只定画风和头身比例，姿势按文字要求画；再在 sizes.json 里补上尺寸。
 # 参考图二：这个人的版画立绘原图 art/inbox/<id>.*（没有就用 art/portraits/<id>.png），定长相、衣着颜色和兵器。
 # 参考图三：有 art/source/weapons/<id>.png 兵器结构示意图时一起传进去。
 # 输出默认 art/source/<kind>/<id>.jpg（会覆盖旧原图，旧图在 git 里）；再跑 python3 tools/sprite_hd.py <kind> <id>。
@@ -20,8 +21,15 @@ trap 'rm -rf "$tmp"' EXIT
 name="${kind}_${id}"
 
 old="$root/art/source/$kind/$id.jpg"
-[[ -f "$old" ]] || { echo "没有旧原图 $old" >&2; exit 1; }
-python3 -c "from PIL import Image; Image.open('$old').convert('L').convert('RGB').save('$tmp/pose.jpg', quality=92)"
+pose_ref=""
+if [[ -f "$old" ]]; then
+	python3 -c "from PIL import Image; Image.open('$old').convert('L').convert('RGB').save('$tmp/pose.jpg', quality=92)"
+	pose_ref="参考图一：${tmp}/pose.jpg（灰度图，只参考它的姿势、朝向、身体比例和全身构图；它的衣服样式、颜色、手里的东西都不要照它）。"
+else
+	# 没有旧小图：拿林冲的同类小图转灰度当画风和头身比例的样子，姿势另按文字画
+	python3 -c "from PIL import Image; Image.open('$root/art/source/$kind/lin_chong.jpg').convert('L').convert('RGB').save('$tmp/style.jpg', quality=92)"
+	pose_ref="参考图一：${tmp}/style.jpg（灰度图，只参考它的画风、线条粗细、头身比例和画面里人物的大小；它是另一个人，姿势、长相、衣服、手里的东西都不要照它）。"
+fi
 
 portrait="$(ls "$root"/art/inbox/"$id".* 2>/dev/null | head -1 || true)"
 [[ -n "$portrait" ]] || portrait="$root/art/portraits/$id.png"
@@ -40,7 +48,7 @@ fi
 
 cd "$tmp"
 cursor-agent -p --trust --sandbox enabled --output-format text "请使用你的图像生成工具（GenerateImage）生成一张图片，并保存为这个绝对路径：${tmp}/${name}.png（文件名用 ${name}）
-参考图一：${tmp}/pose.jpg（灰度图，只参考它的姿势、朝向、身体比例和全身构图；它的衣服样式、颜色、手里的东西都不要照它）。
+${pose_ref}
 参考图二：${portrait}（这个人的立绘：长相、年纪、发型、衣服的样式和颜色、手里的兵器和随身物件都照这张画）。
 ${weapon_ref}
 如果图像工具支持传入参考图就把它们都传入。不要修改或创建任何其他文件，不要运行其他命令。完成后只回复保存的文件路径。
