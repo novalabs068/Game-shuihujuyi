@@ -39,6 +39,6 @@ bust_path = "res://art/busts/an_daoquan.png"
 face_path = "res://art/faces/an_daoquan.png"
 map_sprite = ExtResource("3_3ll25")
 battle_sprite = ExtResource("1_krymv")
-attack_style = &"throw"
+attack_style = &"fist"
 skill = SubResource("Resource_23d7t")
 talent = SubResource("Resource_krymv")

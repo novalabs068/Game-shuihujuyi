@@ -24,7 +24,7 @@ attack_style = &"heavy"
 [sub_resource type="Resource" id="Resource_skill"]
 script = ExtResource("2_s")
 display_name = "五雷天将"
-description = "召唤：念动五雷天心正法，召一员天将站进空格（前排先放）。天将攻击按公孙胜九成、生命六成，打死为止，能替身后的人挡路。"
+description = "召唤：念动五雷天心正法，召一员天将站进空格（前排先放）。天将攻击按公孙胜九成、生命六成，打死为止，能替身后的人挡路；再放一次可再召一员，最多两员。"
 effect = 23
 power = 0.9
 hits = 1

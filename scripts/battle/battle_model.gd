@@ -9,7 +9,7 @@ extends RefCounted
 ## 出手顺序：每个单位的「下次行动时间」= 上次 + 1000 / 速度，时间最小的先动，
 ## 速度 100 的单位每回合（ROUND_TIME）正好动一次。
 ##
-## 站位：每方 2 排 × 3 路（见 Grid）。近战只能打到每一路最前面的人（卡位），刺客和远程不受限。
+## 站位：每方 2 排 × 3 路（见 Grid）。战士、治疗只能打到每一路最前面的人（卡位），刺客、射手、道士不受限。
 
 ## MOVE 是「补位」：走到己方一个空格子，这一回合顺便防御
 enum Action { ATTACK, SKILL, GUARD, COMBO, MOVE }
@@ -44,6 +44,10 @@ const ROW_MULT := 0.7
 const LANE_BACK_MULT := 0.8
 const CHAIN_DECAY := 0.75
 const CHAIN_HOPS := 3
+## 连锁眩晕最多麻翻几个人（选中的那个再跳两次）：跳满 3 次就是四个人，敌人常常一共才四个，等于全场眩晕
+const CHAIN_STUN_TARGETS := 3
+## 连锁眩晕跳到的人中招的几率：第一跳 75%、第二跳 50%（选中的那个必中）。孙二娘冷却又短，人人必中时压过甲级好汉
+const CHAIN_STUN_CHANCE: Array[float] = [1.0, 0.75, 0.5]
 const ALL_MULT := 0.55
 ## 统领上场后我方是四个人（关卡数据还是按三人编的）。我方满四人时敌人扩编：
 ## 关卡里的小兵（不是头目的）按顺序再来 REINFORCE 个，最多 MAX_ENEMIES 个人，大家再略加强一点；
@@ -268,10 +272,10 @@ func free_cells(side: BattleUnit.Side) -> Array[Vector2i]:
 	return out
 
 
-## actor 这一下打得到的敌人：近战（刺客除外）只打得到每一路最前面的人；远程、刺客都打得到。
+## actor 这一下打得到的敌人：战士、治疗只打得到每一路最前面的人；射手、道士、刺客都打得到。
 func reachable_foes(actor: BattleUnit) -> Array[BattleUnit]:
 	var foes := foes_of(actor)
-	if not actor.is_melee() or Roles.ignores_block(actor.data.role):
+	if not Roles.blocked_by_front(actor.data.role):
 		return foes
 	var out: Array[BattleUnit] = []
 	var foe_side := BattleUnit.Side.ENEMY if actor.side == BattleUnit.Side.PLAYER else BattleUnit.Side.PLAYER
@@ -758,6 +762,8 @@ func _do_skill(actor: BattleUnit, wanted: BattleUnit, skill: SkillData = null) -
 		hits = area_targets(actor, t, s.area)
 	elif s.needs_enemy_target():
 		hits = area_targets(actor, _pick_foe(actor, wanted), s.area)
+		if s.effect == SkillData.Effect.STUN and s.area == SkillData.Area.CHAIN:
+			hits = hits.slice(0, CHAIN_STUN_TARGETS)
 	match s.effect:
 		SkillData.Effect.DAMAGE, SkillData.Effect.BACKSTAB:
 			for h in hits:
@@ -797,7 +803,11 @@ func _do_skill(actor: BattleUnit, wanted: BattleUnit, skill: SkillData = null) -
 				_emit("info", ally, "加速", "")
 			_emit("info", actor, "", "全队速度提升，怒气 +%d" % s.rage_gain)
 		SkillData.Effect.STUN:
-			for h in hits:
+			for i in hits.size():
+				var h: Array = hits[i]
+				if s.area == SkillData.Area.CHAIN and rng.randf() >= CHAIN_STUN_CHANCE[mini(i, CHAIN_STUN_CHANCE.size() - 1)]:
+					_emit("info", h[0], "没中", "%s 躲过了药劲" % h[0].display_name())
+					continue
 				if _stun(actor, h[0], s.turns):
 					_emit("info", h[0], "眩晕", "%s 被放倒了" % h[0].display_name())
 		SkillData.Effect.STEAL:

@@ -6,7 +6,7 @@ extends Resource
 enum Rarity { NONE, DISHA, TIANGANG, PROTAGONIST }
 ## 品级：强弱，决定抽卡概率和星数上限。和身份无关，见设计文档「好汉卡牌与招募」
 enum Tier { JIA, YI, BING, DING }
-## 职业：战士、刺客（近战），射手、道士、治疗（远程）。相克、出手范围等规则见 Roles
+## 职业：战士、刺客（近战），射手、道士（远程），治疗（站后排，普攻要近身）。相克、出手范围等规则见 Roles
 enum Role { WARRIOR, ASSASSIN, ARCHER, TAOIST, HEALER }
 ## 职业的单字，战斗日志和相克说明里用（和 UiKit.ROLE_TAGS 一致）
 const ROLE_TAGS: Array[String] = ["战", "刺", "射", "道", "医"]
