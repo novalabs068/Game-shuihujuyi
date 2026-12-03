@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ComboData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/combo_data.gd" id="1_c"]
+
+[resource]
+script = ExtResource("1_c")
+id = &"si_fang_chao_gai"
+display_name = "私放晁天王"
+description = "两位都头一前一后放走晁盖：全队获得 15% 生命的护盾，雷横对单体造成 300% 伤害。"
+hero_a = &"zhu_tong"
+hero_b = &"lei_heng"
+power = 3.0
+amount = 0.15

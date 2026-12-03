@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/song_jiang.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/song_jiang.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "及时甘霖"
+description = "天书放出金光：全队恢复 20% 生命、怒气 +25，解除负面状态。"
+effect = 8
+amount = 0.2
+rage_gain = 25
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "及时雨"
+kind = &"team_rage_start"
+amount = 20.0
+text = "开战时全队怒气 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"song_jiang"
+display_name = "宋江"
+nickname = "及时雨"
+rarity = 2
+role = 4
+tier = 0
+sort_order = 29
+base_hp = 440
+base_atk = 54
+base_def = 27
+base_spd = 110
+base_res = 27
+base_agi = 45
+portrait_path = "res://art/portraits/song_jiang.png"
+bust_path = "res://art/busts/song_jiang.png"
+face_path = "res://art/faces/song_jiang.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"throw"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

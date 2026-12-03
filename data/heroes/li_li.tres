@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/li_li.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/li_li.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "揭阳迷酒"
+description = "多人：一碗药酒麻翻敌方一排，眩晕 1 回合。"
+effect = 6
+turns = 1
+area = 1
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "催命判官"
+kind = &"open_silence"
+text = "开战时让敌方攻击最高的一人计穷 2 回合"
+
+[resource]
+script = ExtResource("1_u")
+id = &"li_li"
+display_name = "李立"
+nickname = "催命判官"
+rarity = 1
+role = 3
+tier = 2
+sort_order = 44
+base_hp = 336
+base_atk = 58
+base_def = 14
+base_spd = 108
+base_res = 42
+base_agi = 38
+portrait_path = "res://art/portraits/li_li.png"
+bust_path = "res://art/busts/li_li.png"
+face_path = "res://art/faces/li_li.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"throw"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

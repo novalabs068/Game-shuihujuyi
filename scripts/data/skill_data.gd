@@ -27,6 +27,7 @@ enum Effect {
 	DISARM,      ## 单体 power 倍伤害（0 就不打），并缴械 turns 回合：不能普攻
 	SILENCE,     ## 单体 power 倍伤害（0 就不打），并计穷 turns 回合：不能放绝招和组合技
 	SUMMON,      ## 召唤 hits 个 summon 进己方空格：攻击 = 施放者攻击 × power，生命 = 施放者生命 × amount，持续 turns 回合（0 = 打死为止）
+	SACRIFICE,   ## 以血换伤：先扣自己 amount 比例的当前生命（不会扣死），再打单体 power 倍伤害
 }
 
 ## 打几格（只对打单个敌人的效果起作用；全体类效果本来就打全部）：
@@ -54,7 +55,7 @@ const AREA_NAMES: Array[String] = ["单人", "多人", "穿透", "连锁", "全�
 func needs_enemy_target() -> bool:
 	if effect == Effect.TAUNT:
 		return power > 0.0
-	return effect in [Effect.DAMAGE, Effect.EXECUTE, Effect.MULTI_HIT, Effect.SURE_CRIT, Effect.STUN, Effect.STEAL, Effect.GUARD_STRIKE, Effect.PIERCE, Effect.CRIPPLE, Effect.DISARM, Effect.SILENCE]
+	return effect in [Effect.DAMAGE, Effect.EXECUTE, Effect.MULTI_HIT, Effect.SURE_CRIT, Effect.STUN, Effect.STEAL, Effect.GUARD_STRIKE, Effect.PIERCE, Effect.CRIPPLE, Effect.DISARM, Effect.SILENCE, Effect.SACRIFICE]
 
 
 ## 这一招实际打几格：全体类效果算全范围，其他按 area。

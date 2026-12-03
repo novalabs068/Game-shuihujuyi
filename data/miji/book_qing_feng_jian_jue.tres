@@ -7,16 +7,17 @@
 [sub_resource type="Resource" id="Resource_e"]
 script = ExtResource("1_t")
 display_name = "清风寨箭诀"
-kind = &"first_crit"
-text = "每场第一次出手必暴击"
+kind = &"team_atk"
+amount = 0.08
+text = "全队攻击 +{x}，整场有效"
 
 [resource]
 script = ExtResource("2_m")
 id = &"book_qing_feng_jian_jue"
 display_name = "清风寨箭诀"
-quality = 1
-flavor = "花荣在清风寨射断宝塔铃索，霹雳火秦明看得心服。"
+quality = 3
+flavor = "宋江在清风山被燕顺、王英、郑天寿捉上山，又在清风寨落难；花荣射断宝塔铃索，镇三山黄信、霹雳火秦明先后归降。"
 effect = SubResource("Resource_e")
 story = "清风寨"
-recipe = Array[StringName]([&"hua_rong", &"qin_ming"])
+recipe = Array[StringName]([&"hua_rong", &"qin_ming", &"song_jiang", &"huang_xin", &"yan_shun", &"wang_ying", &"zheng_tianshou"])
 martial = ExtResource("3_w")

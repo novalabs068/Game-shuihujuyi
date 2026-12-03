@@ -19,5 +19,5 @@ quality = 3
 flavor = "二龙山、桃花山、白虎山三山的人马合在一处打青州，一面大旗底下谁也不退。"
 effect = SubResource("Resource_e")
 story = "三山聚义打青州"
-recipe = Array[StringName]([&"lu_zhishen", &"yang_zhi", &"wu_song", &"cao_zheng", &"zhang_qing", &"sun_erniang", &"shi_en", &"li_zhong"])
+recipe = Array[StringName]([&"lu_zhishen", &"yang_zhi", &"wu_song", &"cao_zheng", &"zhang_qing", &"sun_erniang", &"shi_en", &"li_zhong", &"zhou_tong"])
 martial = ExtResource("3_w")

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "矮虎扑法"
+kind = &"first_crit"
+text = "每场第一次出手必暴击"
+
+[resource]
+script = ExtResource("2_m")
+id = &"ai_hu_pu_fa"
+display_name = "矮虎扑法"
+quality = 3
+flavor = "王英个子矮，专从下盘扑人，第一下最难防。"
+owner = &"wang_ying"
+effect = SubResource("Resource_e")

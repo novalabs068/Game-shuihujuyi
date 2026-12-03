@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "揭阳岭酒方"
+kind = &"open_weaken"
+amount = 0.1
+text = "开战时敌方全体攻击 -{x}，持续 2 回合"
+
+[resource]
+script = ExtResource("2_m")
+id = &"jie_yang_jiu_fang"
+display_name = "揭阳岭酒方"
+quality = 3
+flavor = "李立黑店里的药酒方子，连宋江都着了道。"
+owner = &"li_li"
+effect = SubResource("Resource_e")

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"yan_luo_yu_cha"
+display_name = "阎罗鱼叉"
+quality = 3
+flavor = "活阎罗阮小七的鱼叉，芦苇荡里一叉一个官兵。"
+atk_pct = 0.12
+effects = Array[StringName]([&"keen"])
+owner = &"ruan_xiaoqi"
+source = "bounty_bu_dao_xun_jian"
+source_text = "石碣村悬赏「捕盗巡检」"

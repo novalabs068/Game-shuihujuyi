@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "搏浪心法"
+kind = &"bloodlust"
+amount = 0.25
+text = "生命低于一半时攻击 +{x}"
+
+[resource]
+script = ExtResource("2_m")
+id = &"bo_lang_xin_fa"
+display_name = "搏浪心法"
+quality = 3
+flavor = "阮小五在风浪里练出来的狠劲，伤得越重越敢拼。"
+owner = &"ruan_xiaowu"
+effect = SubResource("Resource_e")

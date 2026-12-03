@@ -8,16 +8,16 @@
 script = ExtResource("1_t")
 display_name = "七星计"
 kind = &"open_weaken"
-amount = 0.15
+amount = 0.2
 text = "开战时敌方全体攻击 -{x}，持续 2 回合"
 
 [resource]
 script = ExtResource("2_m")
 id = &"book_qi_xing_ji"
 display_name = "七星计"
-quality = 2
+quality = 3
 flavor = "黄泥冈上七人扮作贩枣客商，一桶药酒麻翻了押送生辰纲的官军。"
 effect = SubResource("Resource_e")
 story = "智取生辰纲"
-recipe = Array[StringName]([&"wu_yong", &"gongsun_sheng", &"bai_sheng", &"yang_zhi"])
+recipe = Array[StringName]([&"wu_yong", &"gongsun_sheng", &"bai_sheng", &"yang_zhi", &"liu_tang", &"ruan_xiaoer", &"ruan_xiaowu", &"ruan_xiaoqi"])
 martial = ExtResource("3_w")

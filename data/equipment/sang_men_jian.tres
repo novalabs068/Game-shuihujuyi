@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"sang_men_jian"
+display_name = "丧门剑"
+quality = 3
+flavor = "青州兵马都监黄信的丧门剑，他夸口要捉尽清风、二龙、桃花三山的人马。"
+atk_pct = 0.1
+def_pct = 0.06
+owner = &"huang_xin"
+source = "arena:2"
+source_text = "擂台第 2 关首次打赢"

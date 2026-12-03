@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/ruan_xiaoer.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/ruan_xiaoer.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "太岁撒网"
+description = "一张大网罩住敌方全体：各受 85% 伤害，速度 -30%，持续 2 回合。"
+effect = 17
+power = 0.85
+turns = 2
+amount = 0.3
+cooldown = 4
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "立地太岁"
+kind = &"skill_power"
+amount = 0.2
+text = "绝招伤害 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"ruan_xiaoer"
+display_name = "阮小二"
+nickname = "立地太岁"
+rarity = 2
+role = 1
+tier = 0
+sort_order = 33
+base_hp = 430
+base_atk = 70
+base_def = 27
+base_spd = 130
+base_res = 32
+base_agi = 126
+portrait_path = "res://art/portraits/ruan_xiaoer.png"
+bust_path = "res://art/busts/ruan_xiaoer.png"
+face_path = "res://art/faces/ruan_xiaoer.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"thrust"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

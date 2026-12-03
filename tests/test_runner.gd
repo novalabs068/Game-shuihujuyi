@@ -46,6 +46,7 @@ func _initialize() -> void:
 		"test_danger_and_boss_power",
 		"test_guard_halves_damage",
 		"test_events_carry_hp",
+		"test_second_batch_skills",
 		"test_battle_stats",
 		"test_battle_report",
 		"test_faster_unit_acts_first",
@@ -175,8 +176,8 @@ func advance_to(model: BattleModel, id: StringName) -> void:
 
 func test_data_loads() -> bool:
 	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
-	check_eq(GameDB.load_dir("res://data/heroes/").size(), 28, "28 位好汉（新加戴宗）")
-	check_eq(GameDB.load_dir("res://data/combos/").size(), 15, "15 combos")
+	check_eq(GameDB.load_dir("res://data/heroes/").size(), 44, "44 位好汉（第二批加 16 位：郓城、生辰纲、少华山、桃花山、清风山、李应、李立）")
+	check_eq(GameDB.load_dir("res://data/combos/").size(), 18, "18 combos（第二批加石碣村水战、七星聚义、私放晁天王）")
 	var stage: StageData = load("res://data/stages/stage_1_7.tres")
 	check_eq(stage.enemies.size(), 3, "stage 1-7 has 3 enemies")
 	check(stage.enemies[1].is_boss, "Lu Qian is the boss")
@@ -1253,6 +1254,37 @@ func test_events_carry_hp() -> bool:
 	return true
 
 
+## 第二批好汉用到的绝招：短命一搏（以血换伤，不会把自己扣死）、及时甘霖（回血顺带回怒）、插翅飞跃（好汉放的偷袭打血最少的人）。
+func test_second_batch_skills() -> bool:
+	var pact := skill(SkillData.Effect.SACRIFICE, {"power": 2.8, "amount": 0.2})
+	var m := battle([unit_data(&"a", [500, 100, 0, 100], pact)], [unit_data(&"e", [100000, 1, 0, 1])])
+	advance_to(m, &"a")
+	var before := by_id(m, &"e").hp
+	m.act(BattleModel.Action.SKILL, by_id(m, &"e"))
+	check_eq(by_id(m, &"a").hp, 400, "短命一搏 costs 20% of current hp")
+	check(by_id(m, &"e").hp < before, "短命一搏 hits the target")
+	var m2 := battle([unit_data(&"a", [500, 100, 0, 100], pact)], [unit_data(&"e", [100000, 1, 0, 1])])
+	by_id(m2, &"a").hp = 1
+	advance_to(m2, &"a")
+	m2.act(BattleModel.Action.SKILL, by_id(m2, &"e"))
+	check_eq(by_id(m2, &"a").hp, 1, "短命一搏 never kills the user")
+	var heal := skill(SkillData.Effect.HEAL, {"amount": 0.2, "rage_gain": 25})
+	var m3 := battle([unit_data(&"a", [500, 100, 0, 100], heal), unit_data(&"b", [500, 100, 0, 90])], [unit_data(&"e", [100000, 1, 0, 1])])
+	by_id(m3, &"b").hp = 100
+	var rage_before := by_id(m3, &"b").rage
+	advance_to(m3, &"a")
+	m3.act(BattleModel.Action.SKILL, null)
+	check_eq(by_id(m3, &"b").hp, 200, "及时甘霖 heals 20%")
+	check(by_id(m3, &"b").rage >= rage_before + 25, "及时甘霖 gives rage")
+	var leap := skill(SkillData.Effect.BACKSTAB, {"power": 1.8})
+	var m4 := battle([unit_data(&"a", [500, 100, 0, 100], leap)], [unit_data(&"e1", [1000, 1, 0, 1]), unit_data(&"e2", [1000, 1, 0, 1])])
+	by_id(m4, &"e2").hp = 300
+	advance_to(m4, &"a")
+	m4.act(BattleModel.Action.SKILL, null)
+	check(by_id(m4, &"e2").hp < 300 and by_id(m4, &"e1").hp == 1000, "插翅飞跃 jumps to the weakest foe")
+	return true
+
+
 ## 战报：打完一仗记下我方每人的数、对手、结果；所得拆开记；只留最近 KEEP 份；存档能原样读回。
 func test_battle_report() -> bool:
 	var m := battle([unit_data(&"a", [500, 100, 0, 100])], [unit_data(&"e", [150, 1, 0, 1]), unit_data(&"e", [150, 1, 0, 1])])
@@ -1846,7 +1878,7 @@ func test_hero_pool_tiers() -> bool:
 		# 高清人物图（手机、平板屏幕放大后不糊，见 tools/art_pipeline.py）
 		if h.portrait != null:
 			check(h.portrait.get_height() >= 1536 and h.bust.get_width() >= 512 and h.face.get_width() >= 256, "%s art is hi-res" % h.display_name)
-	check_eq(counts, [8, 7, 8, 5], "tier spread 甲8 乙7 丙8 丁5（新加戴宗乙）")
+	check_eq(counts, [10, 13, 11, 10], "tier spread 甲10 乙13 丙11 丁10（第二批 16 位）")
 	# 三位召唤型道士：绝招是召唤、带召唤物、召唤物有战斗小人
 	for id in [&"gongsun_sheng", &"zhu_wu", &"fan_rui"]:
 		var h: UnitData = load("res://data/heroes/%s.tres" % id)
@@ -2319,7 +2351,7 @@ func test_equipment() -> bool:
 			check_eq(e.effects.size(), e.quality, "%s has %d effects" % [e.display_name, e.quality])
 		for fx in e.effects:
 			check(EquipData.EFFECTS.has(fx), "%s effect %s is known" % [e.display_name, fx])
-	check_eq(per_quality, [9, 7, 4, 30], "9 凡品（含 3 匹马）7 良品 4 精品 30 名器（新加戴宗的神行甲马）")
+	check_eq(per_quality, [9, 7, 4, 46], "9 凡品（含 3 匹马）7 良品 4 精品 46 名器（第二批 16 位好汉各一件）")
 	check_eq(mounts, 5, "3 horses + 2 famous horses")
 	var h := unit_data(&"h", [1000, 100, 50, 100])
 	var sword := EquipData.new()

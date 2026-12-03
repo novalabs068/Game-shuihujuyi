@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"bo_lang_yu_cha"
+display_name = "搏浪鱼叉"
+quality = 3
+flavor = "短命二郎阮小五的鱼叉，叉杆上缠着他赌钱输光时的旧绳。"
+atk_pct = 0.15
+owner = &"ruan_xiaowu"
+source = "chest_shijie_sj_mao_wu"
+source_text = "石碣村茅屋的宝箱"

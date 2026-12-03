@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"tao_hua_shan_qiang"
+display_name = "桃花山枪"
+quality = 3
+flavor = "桃花山二头领周通的枪，抢亲那夜被花和尚一顿好打。"
+hp_pct = 0.05
+atk_pct = 0.1
+owner = &"zhou_tong"

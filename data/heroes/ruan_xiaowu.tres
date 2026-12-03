@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/ruan_xiaowu.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/ruan_xiaowu.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "短命一搏"
+description = "拼掉自己 20% 的当前生命，对单体造成 280% 伤害。"
+effect = 24
+power = 2.8
+amount = 0.2
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "短命二郎"
+kind = &"low_hp_crit"
+amount = 0.25
+text = "生命低于一半时暴击率 +{x}"
+
+[resource]
+script = ExtResource("1_u")
+id = &"ruan_xiaowu"
+display_name = "阮小五"
+nickname = "短命二郎"
+rarity = 2
+role = 1
+tier = 1
+sort_order = 34
+base_hp = 370
+base_atk = 68
+base_def = 22
+base_spd = 124
+base_res = 28
+base_agi = 120
+portrait_path = "res://art/portraits/ruan_xiaowu.png"
+bust_path = "res://art/busts/ruan_xiaowu.png"
+face_path = "res://art/faces/ruan_xiaowu.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"thrust"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

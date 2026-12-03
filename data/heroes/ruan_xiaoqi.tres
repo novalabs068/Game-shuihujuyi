@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="UnitData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/unit_data.gd" id="1_u"]
+[ext_resource type="Script" path="res://scripts/data/skill_data.gd" id="2_s"]
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="3_t"]
+[ext_resource type="Texture2D" path="res://art/characters/ruan_xiaoqi.png" id="4_m"]
+[ext_resource type="Texture2D" path="res://art/battle/ruan_xiaoqi.png" id="5_b"]
+
+[sub_resource type="Resource" id="Resource_skill"]
+script = ExtResource("2_s")
+display_name = "索命连刺"
+description = "对单体连刺 3 次，每次 95% 伤害。"
+effect = 2
+power = 0.95
+hits = 3
+
+[sub_resource type="Resource" id="Resource_talent"]
+script = ExtResource("3_t")
+display_name = "活阎罗"
+kind = &"pursuit"
+amount = 0.7
+text = "普攻后 30% 再刺一叉，{x} 伤害"
+chance = 0.3
+pursuit_kind = &"hit"
+
+[resource]
+script = ExtResource("1_u")
+id = &"ruan_xiaoqi"
+display_name = "阮小七"
+nickname = "活阎罗"
+rarity = 2
+role = 1
+tier = 1
+sort_order = 35
+base_hp = 390
+base_atk = 66
+base_def = 24
+base_spd = 128
+base_res = 28
+base_agi = 128
+portrait_path = "res://art/portraits/ruan_xiaoqi.png"
+bust_path = "res://art/busts/ruan_xiaoqi.png"
+face_path = "res://art/faces/ruan_xiaoqi.png"
+map_sprite = ExtResource("4_m")
+battle_sprite = ExtResource("5_b")
+attack_style = &"thrust"
+skill = SubResource("Resource_skill")
+talent = SubResource("Resource_talent")

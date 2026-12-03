@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "蛇行步"
+kind = &"pursuit"
+amount = 0.15
+text = "普攻后 35% 让目标速度 -{x}，持续 2 回合"
+chance = 0.35
+pursuit_kind = &"slow"
+
+[resource]
+script = ExtResource("2_m")
+id = &"she_xing_bu"
+display_name = "蛇行步"
+quality = 3
+flavor = "杨春的步法，像蛇一样贴地游走，缠住了就甩不脱。"
+owner = &"yang_chun"
+effect = SubResource("Resource_e")

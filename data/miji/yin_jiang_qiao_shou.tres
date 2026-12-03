@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "银匠巧手"
+kind = &"effect"
+effect = &"keen"
+text = "暴击率 +15%"
+
+[resource]
+script = ExtResource("2_m")
+id = &"yin_jiang_qiao_shou"
+display_name = "银匠巧手"
+quality = 3
+flavor = "郑天寿打银的手艺，下刀又准又细。"
+owner = &"zheng_tianshou"
+effect = SubResource("Resource_e")

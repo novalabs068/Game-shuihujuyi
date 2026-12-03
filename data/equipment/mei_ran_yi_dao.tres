@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="EquipData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/equip_data.gd" id="1_e"]
+
+[resource]
+script = ExtResource("1_e")
+id = &"mei_ran_yi_dao"
+display_name = "美髯义刀"
+quality = 3
+flavor = "郓城马兵都头朱仝的佩刀，两番义释，刀未出鞘。"
+hp_pct = 0.1
+def_pct = 0.08
+owner = &"zhu_tong"
+source = "chest_yuncheng_yc_ku_fang"
+source_text = "郓城县库房的宝箱"

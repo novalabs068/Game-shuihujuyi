@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "插翅腾跃"
+kind = &"pursuit"
+amount = 0.6
+text = "普攻后 25% 绕开嘲讽，偷袭血最少的敌人，{x} 伤害"
+chance = 0.25
+pursuit_kind = &"snipe"
+
+[resource]
+script = ExtResource("2_m")
+id = &"cha_chi_teng_yue"
+display_name = "插翅腾跃"
+quality = 3
+flavor = "雷横跳涧的身法，一纵身就到了敌人背后。"
+owner = &"lei_heng"
+effect = SubResource("Resource_e")

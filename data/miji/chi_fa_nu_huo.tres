@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="MijiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/talent_data.gd" id="1_t"]
+[ext_resource type="Script" path="res://scripts/data/miji_data.gd" id="2_m"]
+
+[sub_resource type="Resource" id="Resource_e"]
+script = ExtResource("1_t")
+display_name = "赤发怒火"
+kind = &"rage_start"
+amount = 25.0
+text = "开战时怒气 +{x}"
+
+[resource]
+script = ExtResource("2_m")
+id = &"chi_fa_nu_huo"
+display_name = "赤发怒火"
+quality = 3
+flavor = "刘唐一头红发，一动手就火冒三丈。"
+owner = &"liu_tang"
+effect = SubResource("Resource_e")
