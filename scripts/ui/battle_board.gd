@@ -19,6 +19,7 @@ const MARK_COLORS := {
 	"skill": Color(0.86, 0.2, 0.14, 0.0),
 	"range": Color(0.9, 0.35, 0.25, 0.12),
 	"swap": Color(0.92, 0.72, 0.25, 0.0),
+	"partner": Color(0.45, 0.8, 0.5, 0.18),
 }
 const MARK_LINES := {
 	"gold": Color("f0c060"),
@@ -27,6 +28,7 @@ const MARK_LINES := {
 	"skill": Color("ff6a4a"),
 	"range": Color(0.95, 0.5, 0.4, 0.35),
 	"swap": Color("f0c060"),
+	"partner": Color("8fd18a"),
 }
 
 ## 给一格算中心点：func(side, cell) -> Vector2（BattleView 设）

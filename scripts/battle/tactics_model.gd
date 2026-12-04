@@ -3,6 +3,8 @@ extends BattleModel
 ## 战棋（试玩）：两边站在同一张 10 列 × 6 行的大棋盘上。轮到谁，谁先走几格、再出手（普攻、绝招、防御、组合技）。
 ## 普攻和要瞄人的绝招只打得到射程里的人（按格子横竖走几步算；打一格的近战斜对角也打得到），近战要先走到跟前；射手被贴身伤害减半。
 ## 出手前还能和身边的队友换一次位置；治疗防御时顺手给最危险的队友套护盾，隔两格出手伤害减半。
+## 站位：两边夹住敌人打得更狠（夹击），刺客从背后出手更狠（背刺），战士替身边的队友挡一部分伤害（护卫），
+## 组合技要两位搭档站得近才放得出。敌我同规则。
 ## 回合、怒气、技能、头目蓄力红格这些都照搬 BattleModel，只换掉「谁打得到谁」「站在哪」这一层。纯规则，不碰画面。
 ##
 ## 坐标：BattleUnit.on_board 为 true，row 是第几列（0～9，从左到右，我方在左）、lane 是第几行（0～5，从上到下）。
@@ -20,6 +22,16 @@ const ARCHER_CLOSE_MULT := 0.5
 const HEALER_FAR_MULT := 0.5
 ## 治疗防御时给一位队友套的护盾 = 那人气血上限 ×这么多（不叠加，取大的）
 const HEALER_SHIELD := 0.1
+## 夹击：挨打的人两对面（左右、上下或两条斜线）都站着打人那一方的人，伤害 ×(1+这么多)
+const FLANK_BONUS := 0.2
+## 背刺：刺客站在挨打的人背后（他自己阵营那一侧）出手，伤害 ×(1+这么多)，能和夹击叠加
+const BACKSTAB_BONUS := 0.3
+## 护卫：战士身边一圈（含斜对角）的队友挨打，战士替他挡下这一份（战士自己按防御再减）
+const GUARD_SHARE := 0.3
+## 组合技：两位搭档最多隔几格（斜着也算一格）才放得出
+const COMBO_RANGE := 2
+## 夹击要看的四组对面方向
+const AXES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]
 ## 开局站位：旧的 2×3 格子搬上大棋盘。我方前排在第 3 列、后排第 2 列；敌方前排第 6 列、后排第 7 列（两边前排隔两列）；
 ## 三路放在第 1～3 行。两边身后、棋盘上下都留出空地好绕
 const PLAYER_FRONT_COL := 3
@@ -33,6 +45,11 @@ const AI_INTENT := 30.0
 const AI_SOFT_TARGET := 15.0
 ## 换位要比走位好这么多分才换（别为一点点好处来回换）
 const AI_SWAP_MARGIN := 10.0
+## 走位打分：站上去能夹击、背刺，脆皮站在战士身边，搭档站得够近
+const AI_FLANK := 12.0
+const AI_BACKSTAB := 15.0
+const AI_GUARDED := 8.0
+const AI_COMBO_NEAR := 10.0
 
 ## 这一回合出手的人、他这回合开始时站的格子（出手前走位可以反悔，步数都从这里算）
 var turn_origin := Grid.NONE
@@ -43,6 +60,8 @@ var _moved := false
 var _swapped := false
 ## 正在放组合技：搭档飞身来援，不论远近都打得到
 var _in_combo := false
+## 正在结算护卫替挡的那一下（不再算夹击、背刺、护卫）
+var _guard_hit := false
 
 
 ## 参数和 BattleModel 一样；formation 先不用（见类说明）。
@@ -468,22 +487,115 @@ func _cell_value(u: BattleUnit, anchor: Vector2i) -> float:
 		for a in allies_of(u):
 			if a != u:
 				v -= 0.5 * gap(cells, a.cells())
-		return v
+		return v + _support_value(u, cells)
 	var targets := foes_in_range_from(u, anchor)
 	if targets.is_empty():
 		return v - near * 3.0
 	v += AI_REACH
 	var weakest := 1.0
+	var best_pos := 0.0
 	for t in targets:
+		var pos := 0.0
+		if flanked(t, u, anchor):
+			pos += AI_FLANK
+		if u.data.role == UnitData.Role.ASSASSIN and behind(t, cells):
+			pos += AI_BACKSTAB
+		best_pos = maxf(best_pos, pos)
 		weakest = minf(weakest, t.hp_ratio())
 		if u.side == BattleUnit.Side.ENEMY and t == u.intent_target:
 			v += AI_INTENT
 		if u.data.role == UnitData.Role.ASSASSIN and t.data.role in [UnitData.Role.ARCHER, UnitData.Role.TAOIST, UnitData.Role.HEALER]:
 			v += AI_SOFT_TARGET
-	v += (1.0 - weakest) * 20.0
+	v += (1.0 - weakest) * 20.0 + best_pos
 	if not u.is_melee():
 		v += mini(near, attack_range(u)) * 5.0
+	return v + _support_value(u, cells)
+
+
+## 不打人的那部分分：脆皮站在战士身边（有人护卫），组合技搭档离得够近。
+func _support_value(u: BattleUnit, cells: Array[Vector2i]) -> float:
+	var v := 0.0
+	if u.data.role != UnitData.Role.WARRIOR:
+		for a in allies_of(u):
+			if a != u and a.data.role == UnitData.Role.WARRIOR and king_gap(cells, a.cells()) <= 1:
+				v += AI_GUARDED
+				break
+	for c in combos:
+		var mate := _find_ally(u, c.partner_of(u.data.id))
+		if mate != null and mate != u and king_gap(cells, mate.cells()) <= COMBO_RANGE:
+			v += AI_COMBO_NEAR
+			break
 	return v
+
+
+# --- 站位加成 ---
+
+## target 有没有被夹住：它某一格的两对面都站着打它那一方的活人（attacker 当作站在 at）。
+func flanked(target: BattleUnit, attacker: BattleUnit, at := Grid.NONE) -> bool:
+	var mine := cells_at(attacker, at) if at != Grid.NONE else attacker.cells()
+	var side_cells := {}
+	for u in allies_of(attacker):
+		if u == attacker:
+			continue
+		for c in u.cells():
+			side_cells[c] = true
+	for c in mine:
+		side_cells[c] = true
+	for c in target.cells():
+		for d in AXES:
+			var a := c + d
+			var b := c - d
+			if target.occupies(a) or target.occupies(b):
+				continue
+			if side_cells.has(a) and side_cells.has(b):
+				return true
+	return false
+
+
+## cells 在不在 target 的背后：target 是敌人，背后是右边（更大的列）；是我方，背后是左边。
+static func behind(target: BattleUnit, cells: Array[Vector2i]) -> bool:
+	var back := 1 if target.side == BattleUnit.Side.ENEMY else -1
+	var edge: int = target.cells()[0].x
+	for c in target.cells():
+		if (c.x - edge) * back > 0:
+			edge = c.x
+	return cells.any(func(c: Vector2i) -> bool: return (c.x - edge) * back > 0)
+
+
+## 替 target 挡刀的战士：身边一圈（含斜对角）站着的己方战士，挑血最多的；target 自己是战士就没人护。
+func guard_of(target: BattleUnit) -> BattleUnit:
+	if target.data.role == UnitData.Role.WARRIOR:
+		return null
+	var best: BattleUnit = null
+	for a in allies_of(target):
+		if a == target or a.data.role != UnitData.Role.WARRIOR or a.stun_turns > 0:
+			continue
+		if king_gap(a.cells(), target.cells()) <= 1 and (best == null or a.hp_ratio() > best.hp_ratio()):
+			best = a
+	return best
+
+
+## 组合技：搭档要站在 COMBO_RANGE 格以内（统领在场外的不限）。
+func available_combo(actor: BattleUnit) -> ComboData:
+	if actor == null or not actor.has_full_rage() or actor.silence_turns > 0:
+		return null
+	for c in combos:
+		var pid := c.partner_of(actor.data.id)
+		var partner := _find_ally(actor, pid)
+		if partner == null and pid == COMMANDER_ID:
+			return c
+		if partner != null and partner != actor and partner.silence_turns == 0 and king_gap(actor.cells(), partner.cells()) <= COMBO_RANGE:
+			return c
+	return null
+
+
+## actor 的组合技搭档（不管远近）；没有返回 null。棋盘上用来画「靠近才能放」的提示。
+func combo_partner(actor: BattleUnit) -> BattleUnit:
+	for c in combos:
+		var partner := _find_ally(actor, c.partner_of(actor.data.id))
+		if partner != null and partner != actor:
+			return partner
+	return null
 
 
 # --- 结算 ---
@@ -501,7 +613,24 @@ func _deal(attacker: BattleUnit, target: BattleUnit, multiplier: float, force_cr
 		multiplier *= ARCHER_CLOSE_MULT
 	if attacker != null and target != null and attacker.data.role == UnitData.Role.HEALER and basic and distance(attacker, target) >= 2:
 		multiplier *= HEALER_FAR_MULT
-	return super._deal(attacker, target, multiplier, force_crit, basic, pierce)
+	if attacker == null or target == null or not target.is_alive() or _guard_hit:
+		return super._deal(attacker, target, multiplier, force_crit, basic, pierce)
+	if flanked(target, attacker):
+		multiplier *= 1.0 + FLANK_BONUS
+		_emit("info", target, "夹击", "%s 被两面夹住" % target.display_name())
+	if attacker.data.role == UnitData.Role.ASSASSIN and behind(target, attacker.cells()):
+		multiplier *= 1.0 + BACKSTAB_BONUS
+		_emit("info", target, "背刺", "%s 绕到 %s 背后下手" % [attacker.display_name(), target.display_name()])
+	var guard := guard_of(target)
+	if guard == null:
+		return super._deal(attacker, target, multiplier, force_crit, basic, pierce)
+	var dealt := super._deal(attacker, target, multiplier * (1.0 - GUARD_SHARE), force_crit, basic, pierce)
+	if dealt > 0 and guard.is_alive():
+		_emit("info", guard, "护卫", "%s 替 %s 挡下一部分" % [guard.display_name(), target.display_name()])
+		_guard_hit = true
+		dealt += super._deal(attacker, guard, multiplier * GUARD_SHARE, false, basic, pierce)
+		_guard_hit = false
+	return dealt
 
 
 ## 召唤物也站上大棋盘。

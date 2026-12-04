@@ -106,6 +106,7 @@ func _initialize() -> void:
 		"test_simulated_win_rate",
 		"test_tactics_board",
 		"test_tactics_everyone_acts",
+		"test_tactics_positioning",
 		"test_tactics_sim",
 	]:
 		if call(t) != true:
@@ -3122,6 +3123,64 @@ func test_tactics_everyone_acts() -> bool:
 	var shielded := m2.alive(BattleUnit.Side.PLAYER).filter(func(u: BattleUnit) -> bool: return u.shield == roundi(u.max_hp * TacticsModel.HEALER_SHIELD))
 	check_eq(shielded.size(), 1, "治疗防御时给一位队友套了护盾")
 	check(TacticsModel.attack_range(by_id(m2, &"h")) == 2, "治疗隔两格也能出手")
+	return true
+
+
+## 战棋第二步「站位有讲究」：夹击、背刺、护卫、组合技要站得近。
+func test_tactics_positioning() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [role_unit(&"x", UnitData.Role.HEALER, [5000, 10, 0, 50]), role_unit(&"y", UnitData.Role.WARRIOR, [5000, 10, 0, 40])] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"s", UnitData.Role.ASSASSIN, [500, 10, 0, 100])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var a := by_id(m, &"a")
+	var sn := by_id(m, &"s")
+	var x := by_id(m, &"x")
+	var y := by_id(m, &"y")
+	# 把敌方治疗放到空地 (6,4)，敌方战士挪远
+	x.row = 6
+	x.lane = 4
+	y.row = 9
+	y.lane = 0
+	a.row = 5
+	a.lane = 4
+	sn.row = 7
+	sn.lane = 4
+	check(m.flanked(x, a), "左右两边都有我方的人：夹住了")
+	sn.lane = 5
+	check(m.flanked(x, a, Vector2i(5, 3)), "斜线两头也算夹住")
+	check(not m.flanked(x, a), "只有一边站人不算")
+	check(TacticsModel.behind(x, [Vector2i(7, 4)]), "敌人右边是它背后")
+	check(not TacticsModel.behind(x, [Vector2i(5, 4)]), "敌人左边是正面")
+	# 护卫：敌方战士站到敌方治疗身边，就替他挡
+	check(m.guard_of(x) == null, "身边没战士就没人护")
+	y.row = 7
+	y.lane = 3
+	check(m.guard_of(x) == y, "斜对角的战士也能护")
+	check(m.guard_of(y) == null, "战士自己挨打没人护")
+	var y_hp := y.hp
+	m._deal(a, x, 1.0, true)
+	check(y.hp < y_hp, "护卫的战士分担了伤害")
+	# 组合技：搭档隔太远放不出
+	var combo := ComboData.new()
+	combo.hero_a = &"a"
+	combo.hero_b = &"s"
+	combo.effect = ComboData.Effect.SHIELD_STRIKE
+	combo.amount = 0.2
+	combo.power = 4.0
+	var m2 := TacticsModel.new(stage, team, 1, [combo], 1)
+	var a2 := by_id(m2, &"a")
+	var s2 := by_id(m2, &"s")
+	a2.rage = 100
+	a2.row = 0
+	a2.lane = 0
+	s2.row = 3
+	s2.lane = 0
+	check(m2.available_combo(a2) == null, "搭档隔三格放不出组合技")
+	s2.row = 2
+	s2.lane = 2
+	check(m2.available_combo(a2) == combo, "斜着隔两格就放得出")
+	check(m2.combo_partner(a2) == s2, "找得到搭档")
 	return true
 
 

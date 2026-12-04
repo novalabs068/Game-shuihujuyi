@@ -1568,6 +1568,9 @@ func _refresh() -> void:
 			_hint_label.text = "能走 %d 格、射程 %d 格：点青格走位，点金框的队友换位，再出手（不走也行）" % [TacticsModel.move_range(actor), TacticsModel.attack_range(actor)]
 			if actor.data.role == UnitData.Role.HEALER:
 				_hint_label.text += "；防御时会给最危险的队友套护盾"
+		var mate := tm.combo_partner(actor)
+		if mate != null and actor.has_full_rage() and model.available_combo(actor) == null and not _walking:
+			_hint_label.text = "怒气满了：和搭档%s站到 %d 格以内（绿框）就能放组合技" % [mate.display_name(), TacticsModel.COMBO_RANGE]
 	_update_cooldown_ring(actor if player else null)
 	var combo := model.available_combo(actor) if player else null
 	_combo_button.disabled = not input or combo == null
@@ -1640,6 +1643,11 @@ func _refresh_tac_board(actor: BattleUnit, my_turn: bool) -> void:
 		for d in TacticsModel.DIRS:
 			if tm.can_swap(actor.cell() + d):
 				add.call(actor.cell() + d, "swap")
+		# 怒气满了：组合技搭档脚下描绿框，提醒站到 2 格以内
+		var mate := tm.combo_partner(actor)
+		if mate != null and actor.has_full_rage():
+			for c in mate.cells():
+				add.call(c, "partner")
 		for c in TacticsModel.all_board_cells():
 			if TacticsModel.in_reach(actor, actor.cells(), [c]) and not actor.occupies(c):
 				add.call(c, "range")
