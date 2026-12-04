@@ -1410,7 +1410,7 @@ func _on_board_pressed(pos: Vector2) -> void:
 		return
 	if my_turn and c != Grid.NONE:
 		var actor := model.current
-		_hint_label.text = "走不到这一格：%s每回合只能走 %d 格，敌人挡着的地方要绕路" % [actor.display_name(), TacticsModel.move_range(actor)]
+		_hint_label.text = "走不到这一格：%s每回合只能走 %d 格，敌人挡着的地方要绕路" % [actor.display_name(), tm.moves_of(actor)]
 
 
 ## 战棋：轮到自己人时点青格走过去（不占出手，出手前还能改走别的格子）。
@@ -1565,7 +1565,7 @@ func _refresh() -> void:
 			if actor.data.skill != null and actor.data.skill.needs_enemy_target():
 				_skill_button.disabled = true
 		if actor.cell() == tm.turn_origin and not _walking:
-			_hint_label.text = "能走 %d 格、射程 %d 格：点青格走位，点金框的队友换位，再出手（不走也行）" % [TacticsModel.move_range(actor), TacticsModel.attack_range(actor)]
+			_hint_label.text = "能走 %d 格、射程 %d 格：点青格走位，点金框的队友换位，再出手（不走也行）" % [tm.moves_of(actor), TacticsModel.attack_range(actor)]
 			if actor.data.role == UnitData.Role.HEALER:
 				_hint_label.text += "；防御时会给最危险的队友套护盾"
 		var mate := tm.combo_partner(actor)

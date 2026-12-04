@@ -107,6 +107,7 @@ func _initialize() -> void:
 		"test_tactics_board",
 		"test_tactics_everyone_acts",
 		"test_tactics_positioning",
+		"test_tactics_enemy_traits",
 		"test_tactics_sim",
 	]:
 		if call(t) != true:
@@ -3181,6 +3182,47 @@ func test_tactics_positioning() -> bool:
 	s2.lane = 2
 	check(m2.available_combo(a2) == combo, "斜着隔两格就放得出")
 	check(m2.combo_partner(a2) == s2, "找得到搭档")
+	return true
+
+
+## 战棋敌方小兵特性：结阵减伤、不吃背刺；使绊子少走一格；锁人走不了也换不了位；一拥而上盯同一个人。
+func test_tactics_enemy_traits() -> bool:
+	var stage := StageData.new()
+	var qb: UnitData = load("res://data/enemies/qin_bing.tres")
+	var dj: UnitData = load("res://data/enemies/du_jian_qin_bing.tres")
+	stage.enemies = [qb, dj] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"s", UnitData.Role.ASSASSIN, [500, 10, 0, 100])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var e1 := by_id(m, &"qin_bing")
+	var e2 := by_id(m, &"du_jian_qin_bing")
+	check(TacticsModel.has_trait(e1, &"formation"), "太尉府亲兵会结阵")
+	e1.row = 6
+	e1.lane = 2
+	e2.row = 6
+	e2.lane = 3
+	check(m.in_formation(e1), "上下并肩就结成阵")
+	e2.row = 7
+	check(not m.in_formation(e1), "分开了就不算")
+	# 使绊子、锁人
+	var a := by_id(m, &"a")
+	m._tripped[a] = true
+	check_eq(m.moves_of(a), 1, "被绊住少走一格")
+	m._locked[a] = true
+	check_eq(m.moves_of(a), 0, "被锁住走不了")
+	m.start_next_turn()
+	if m.current == a:
+		check(not m.can_swap(by_id(m, &"s").cell()), "被锁住也换不了位")
+	# 一拥而上：泼皮都去打同伴盯着的人
+	var stage2 := StageData.new()
+	var pp: UnitData = load("res://data/enemies/po_pi.tres")
+	stage2.enemies = [pp, pp, pp] as Array[UnitData]
+	stage2.enemy_level = 1
+	var m2 := TacticsModel.new(stage2, team, 1, [], 3)
+	var mobs := m2.alive(BattleUnit.Side.ENEMY)
+	var first: BattleUnit = mobs[0].intent_target
+	check(first != null, "泼皮定了目标")
+	check(mobs.all(func(u: BattleUnit) -> bool: return u.intent_target == first or u.intent_target == null), "泼皮一拥而上，都盯同一个人")
 	return true
 
 

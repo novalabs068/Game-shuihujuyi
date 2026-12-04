@@ -5,6 +5,7 @@ extends BattleModel
 ## 出手前还能和身边的队友换一次位置；治疗防御时顺手给最危险的队友套护盾，隔两格出手伤害减半。
 ## 站位：两边夹住敌人打得更狠（夹击），刺客从背后出手更狠（背刺），战士替身边的队友挡一部分伤害（护卫），
 ## 组合技要两位搭档站得近才放得出。敌我同规则。
+## 敌方小兵按出身带特性（TRAITS）：官兵结阵、弓手齐射、泼皮一拥而上、狼群专咬落单的、帮闲使绊子、衙役锁人。
 ## 回合、怒气、技能、头目蓄力红格这些都照搬 BattleModel，只换掉「谁打得到谁」「站在哪」这一层。纯规则，不碰画面。
 ##
 ## 坐标：BattleUnit.on_board 为 true，row 是第几列（0～9，从左到右，我方在左）、lane 是第几行（0～5，从上到下）。
@@ -30,6 +31,28 @@ const BACKSTAB_BONUS := 0.3
 const GUARD_SHARE := 0.3
 ## 组合技：两位搭档最多隔几格（斜着也算一格）才放得出
 const COMBO_RANGE := 2
+## 敌方小兵的特性，按敌人 id。弓手（职业是射手的敌人）不用列，自动带「齐射」
+##   formation 结阵：和同样结阵的同伴上下并肩站时，受到伤害 ×(1-FORMATION_GUARD)，也不吃背刺
+##   mob 一拥而上：都盯着同伴盯的那个人打，走位时更想凑夹击
+##   pack 狼群：先咬身边没有队友的落单好汉，也爱凑夹击
+##   trip 使绊子：普攻打中的人下回合少走 1 格
+##   lock 锁人：普攻打中的人下回合走不了、换不了位
+const TRAITS := {
+	&"du_jian_qin_bing": [&"formation"], &"qin_bing": [&"formation"], &"gao_fu_jia_ding": [&"formation"],
+	&"zhang_tuan_lian": [&"formation"], &"dong_chao": [&"formation"], &"xue_ba": [&"formation"],
+	&"xun_jie_ya_yi": [&"formation", &"lock"],
+	&"po_pi": [&"mob"], &"po_pi_tou": [&"mob"], &"du_fang_da_shou": [&"mob"], &"xi_men_jia_ding": [&"mob"],
+	&"rou_pu_huo_ji": [&"mob"], &"jiang_men_tu_di": [&"mob"],
+	&"er_long_lou_luo": [&"mob"], &"shan_zei_tou_mu": [&"mob"], &"lin_zhong_qiang_ren": [&"mob"],
+	&"liang_shan_tou_mu": [&"mob"], &"ma_zei": [&"mob"],
+	&"ye_lang": [&"pack"],
+	&"bang_xian": [&"trip"], &"cha_bo": [&"trip"], &"fu_an_follower": [&"trip"],
+}
+const FORMATION_GUARD := 0.15
+## 齐射：另一个弓手同伴也盯着同一个人时，伤害 ×(1+这么多)
+const VOLLEY_BONUS := 0.2
+## 一拥而上、狼群走位时，凑成夹击的分 ×这么多
+const AI_MOB_FLANK_MULT := 2.5
 ## 夹击要看的四组对面方向
 const AXES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]
 ## 开局站位：旧的 2×3 格子搬上大棋盘。我方前排在第 3 列、后排第 2 列；敌方前排第 6 列、后排第 7 列（两边前排隔两列）；
@@ -62,6 +85,9 @@ var _swapped := false
 var _in_combo := false
 ## 正在结算护卫替挡的那一下（不再算夹击、背刺、护卫）
 var _guard_hit := false
+## 被绊住（下回合少走 1 格）、被锁住（下回合走不了、换不了位）的人，轮完那一回合就解开
+var _tripped := {}
+var _locked := {}
 
 
 ## 参数和 BattleModel 一样；formation 先不用（见类说明）。
@@ -130,6 +156,38 @@ static func move_range(u: BattleUnit) -> int:
 	return MOVE[u.data.role]
 
 
+## 这回合实际能走几格：被绊少 1，被锁走不了。
+func moves_of(u: BattleUnit) -> int:
+	if _locked.has(u):
+		return 0
+	return maxi(0, move_range(u) - (1 if _tripped.has(u) else 0))
+
+
+## 敌人带的特性（见 TRAITS）；射手敌人自带齐射。
+static func traits_of(u: BattleUnit) -> Array:
+	if u.side != BattleUnit.Side.ENEMY:
+		return []
+	var out: Array = TRAITS.get(u.data.id, []).duplicate()
+	if u.data.role == UnitData.Role.ARCHER:
+		out.append(&"volley")
+	return out
+
+
+static func has_trait(u: BattleUnit, t: StringName) -> bool:
+	return t in traits_of(u)
+
+
+## 结阵：u 带结阵，上下紧挨着站着另一个带结阵的同伴。
+func in_formation(u: BattleUnit) -> bool:
+	if not has_trait(u, &"formation") or u.data.big:
+		return false
+	for d in [Vector2i(0, 1), Vector2i(0, -1)]:
+		var o := unit_at(u.cell() + d)
+		if o != null and o.side == u.side and has_trait(o, &"formation"):
+			return true
+	return false
+
+
 static func attack_range(u: BattleUnit) -> int:
 	return RANGE[u.data.role]
 
@@ -179,7 +237,7 @@ func move_cells(u: BattleUnit) -> Array[Vector2i]:
 	var start := turn_origin if u == _turn_unit else u.cell()
 	var seen := {start: true}
 	var frontier: Array[Vector2i] = [start]
-	for i in move_range(u):
+	for i in moves_of(u):
 		var next: Array[Vector2i] = []
 		for c in frontier:
 			for d in DIRS:
@@ -303,6 +361,8 @@ func start_next_turn() -> Array[Dictionary]:
 func _finish_turn(actor: BattleUnit) -> void:
 	# 先放下「正在出手」，敌人定下一步意图时才会把走位算进去
 	_turn_unit = null
+	_tripped.erase(actor)
+	_locked.erase(actor)
 	super._finish_turn(actor)
 
 
@@ -313,7 +373,7 @@ func can_walk(cell: Vector2i) -> bool:
 
 ## 轮到的人能不能和 cell 上的队友换位：队友横竖紧挨着他现在站的地方，两人都不是大体型，这回合还没换过。
 func can_swap(cell: Vector2i) -> bool:
-	if current == null or current != _turn_unit or _swapped or current.data.big:
+	if current == null or current != _turn_unit or _swapped or current.data.big or _locked.has(current):
 		return false
 	var mate := unit_at(cell)
 	return mate != null and mate != current and mate.side == current.side and not mate.data.big and gap([current.cell()], [cell]) == 1
@@ -348,6 +408,38 @@ func walk(cell: Vector2i) -> Array[Dictionary]:
 	_moved = true
 	_emit("walk", current, "", "")
 	return _events
+
+
+## 敌人定下一步打谁：先照原来的办法，再按特性改——一拥而上的都去打同伴盯着的那个，狼群先挑落单的。
+func _plan_intent(enemy: BattleUnit) -> void:
+	super._plan_intent(enemy)
+	if enemy.charging or (enemy.intent_skill and enemy.data.skill != null and enemy.data.skill.effect == SkillData.Effect.BACKSTAB):
+		return
+	var pack := has_trait(enemy, &"pack")
+	if not pack and not has_trait(enemy, &"mob"):
+		return
+	var foes := reachable_foes(enemy)
+	if foes.is_empty():
+		return
+	if pack:
+		var lone := foes.filter(func(f: BattleUnit) -> bool:
+			return not allies_of(f).any(func(a: BattleUnit) -> bool: return a != f and king_gap(a.cells(), f.cells()) <= 1))
+		if not lone.is_empty():
+			foes.assign(lone)
+	var best: BattleUnit = null
+	var best_v := -1.0
+	for f in foes:
+		var v := 0.0
+		for o in allies_of(enemy):
+			if o != enemy and o.intent_target == f:
+				v += 10.0
+			if o != enemy and king_gap(o.cells(), f.cells()) <= 1:
+				v += 5.0
+		v += 1.0 - f.hp_ratio()
+		if v > best_v:
+			best_v = v
+			best = f
+	enemy.intent_target = best
 
 
 ## 自动战斗、敌人：先挑一个格子走过去，再照 BattleModel 的办法出手。走完还够不着人、手上也没有不用瞄人的绝招，就原地防御。
@@ -497,7 +589,7 @@ func _cell_value(u: BattleUnit, anchor: Vector2i) -> float:
 	for t in targets:
 		var pos := 0.0
 		if flanked(t, u, anchor):
-			pos += AI_FLANK
+			pos += AI_FLANK * (AI_MOB_FLANK_MULT if has_trait(u, &"mob") or has_trait(u, &"pack") else 1.0)
 		if u.data.role == UnitData.Role.ASSASSIN and behind(t, cells):
 			pos += AI_BACKSTAB
 		best_pos = maxf(best_pos, pos)
@@ -618,19 +710,41 @@ func _deal(attacker: BattleUnit, target: BattleUnit, multiplier: float, force_cr
 	if flanked(target, attacker):
 		multiplier *= 1.0 + FLANK_BONUS
 		_emit("info", target, "夹击", "%s 被两面夹住" % target.display_name())
-	if attacker.data.role == UnitData.Role.ASSASSIN and behind(target, attacker.cells()):
+	var formed := in_formation(target)
+	if formed:
+		multiplier *= 1.0 - FORMATION_GUARD
+		_emit("info", target, "结阵", "%s 和同伴并肩结阵" % target.display_name())
+	if has_trait(attacker, &"volley") and allies_of(attacker).any(func(o: BattleUnit) -> bool: return o != attacker and has_trait(o, &"volley") and o.intent_target == target):
+		multiplier *= 1.0 + VOLLEY_BONUS
+		_emit("info", target, "齐射", "%s 和同伴一齐放箭" % attacker.display_name())
+	if not formed and attacker.data.role == UnitData.Role.ASSASSIN and behind(target, attacker.cells()):
 		multiplier *= 1.0 + BACKSTAB_BONUS
 		_emit("info", target, "背刺", "%s 绕到 %s 背后下手" % [attacker.display_name(), target.display_name()])
 	var guard := guard_of(target)
 	if guard == null:
-		return super._deal(attacker, target, multiplier, force_crit, basic, pierce)
+		var hit := super._deal(attacker, target, multiplier, force_crit, basic, pierce)
+		_hobble(attacker, target, hit, basic)
+		return hit
 	var dealt := super._deal(attacker, target, multiplier * (1.0 - GUARD_SHARE), force_crit, basic, pierce)
 	if dealt > 0 and guard.is_alive():
 		_emit("info", guard, "护卫", "%s 替 %s 挡下一部分" % [guard.display_name(), target.display_name()])
 		_guard_hit = true
+		_hobble(attacker, target, dealt, basic)
 		dealt += super._deal(attacker, guard, multiplier * GUARD_SHARE, false, basic, pierce)
 		_guard_hit = false
 	return dealt
+
+
+## 使绊子、锁人：普攻打中了，挨打的人下回合少走一格或走不了。
+func _hobble(attacker: BattleUnit, target: BattleUnit, hit: int, basic: bool) -> void:
+	if hit <= 0 or not basic or not target.is_alive():
+		return
+	if has_trait(attacker, &"lock"):
+		_locked[target] = true
+		_emit("info", target, "锁住", "%s 被铁尺锁住，下回合走不了" % target.display_name())
+	elif has_trait(attacker, &"trip"):
+		_tripped[target] = true
+		_emit("info", target, "绊", "%s 被使了绊子，下回合少走一格" % target.display_name())
 
 
 ## 召唤物也站上大棋盘。
