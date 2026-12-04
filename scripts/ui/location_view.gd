@@ -123,10 +123,9 @@ var _grace := 0.0
 const RETURN_GRACE := 2.5
 ## 有小怪离主角这么多格以内就不能歇脚
 const CAMP_SAFE_CELLS := 5.0
-## 秒胜：主角往前扑几格、小怪逃出几格、头上蹦的字
-const QUICK_LUNGE := 0.35
-const QUICK_FLEE_CELLS := 3.0
-const QUICK_WORD := "一合退敌"
+## 秒胜：打斗烟尘冒几团、烟散后蹦出的字
+const QUICK_PUFFS := 4
+const QUICK_WORD := "胜"
 ## 镜头抖动：要叠上的偏移，和上一帧已经叠上的（算跟随时先减掉）
 var _shake := Vector2.ZERO
 var _shake_applied := Vector2.ZERO
@@ -1465,9 +1464,11 @@ func _remember() -> void:
 
 ## 碰上小怪：记下主角站的位置，开打；打赢后 main 会把它记成已打败。
 func _fight(r: SceneRoamer) -> void:
-	if QuickWin.can(r.stage, GameState.level):
-		_quick_win(r)
-		return
+	if QuickWin.can(r.stage, GameState.level) and not GameState.team().is_empty():
+		var sim := _quick_model(r.stage)
+		if QuickWin.simulate(sim):
+			_quick_win(r, sim)
+			return
 	_busy = true
 	_path.clear()
 	_player.moving = false
@@ -1478,12 +1479,22 @@ func _fight(r: SceneRoamer) -> void:
 	battle_requested.emit(r.stage, {})
 
 
-## 秒胜：不进战斗，一招打退（规则见 QuickWin）。奖励当场记好、存档，动画只是演给人看：
-## 主角往前一扑、刀光一闪（hit_slash），小怪泛红被打退半格，头上蹦出「一合退敌」；
-## 顿一下转身就跑（token_whoosh），扬起一团烟尘，边跑边淡出。演完再报经验银两。
-func _quick_win(r: SceneRoamer) -> void:
+## 秒胜用的战斗：和真打时一样搭（见 main._start_battle、BattleView._ready），血量接着上一仗。
+func _quick_model(stage: StageData) -> BattleModel:
+	var team := GameState.battle_team()
+	var model := BattleModel.new(GameState.prepare_stage(stage), team, 1, GameState.combos(), -1, GameState.current_formation(), GameState.placement(), GameState.team_levels())
+	if team.any(func(u: UnitData) -> bool: return u.id == BattleModel.COMMANDER_ID):
+		model.command = GameState.battle_command()
+	Vitality.apply_start(model, GameState.vitality.duplicate())
+	return model
+
+
+## 秒胜：后台已经打赢了（sim），不进战斗画面（规则见 QuickWin）。奖励、掉的血当场记好、存档，动画只是演给人看：
+## 主角和小怪扭打成一团烟尘（几团烟此起彼伏，拳脚声响几下），小怪就此不见；烟散了蹦出一个大大的「胜」字。演完再报所得。
+func _quick_win(r: SceneRoamer, sim: BattleModel) -> void:
 	_roamers.erase(r)
 	GameState.pending_roamer = [scene_data.id, r.index]
+	GameState.record_battle(sim)
 	GameState.finish_roamer(true)
 	var gain := QuickWin.rewards(r.stage)
 	var parts := PackedStringArray(["秒胜所得少　经验 +%d　银两 +%d" % [gain["exp"], gain["silver"]]])
@@ -1496,64 +1507,52 @@ func _quick_win(r: SceneRoamer) -> void:
 	var foe := r.actor
 	foe.alert(false)
 	foe.moving = false
-	var from_left := foe.position.x >= _player.position.x
-	var away := (foe.position - _player.position).normalized()
-	if away == Vector2.ZERO:
-		away = Vector2.RIGHT
 	_busy = true
 	_path.clear()
 	_player.moving = false
-	_player.facing_left = not from_left
-	foe.facing_left = from_left
-	# 主角往前一扑再收回
-	var home := _player.position
-	var lunge := _player.create_tween()
-	lunge.tween_property(_player, "position", home + away * _tile * QUICK_LUNGE, 0.08).set_ease(Tween.EASE_OUT)
-	lunge.tween_property(_player, "position", home, 0.16).set_ease(Tween.EASE_IN_OUT)
-	await get_tree().create_timer(0.08).timeout
-	# 刀光、泛红、被打退
-	Sfx.play(&"hit_slash", 0.0, 0.1)
-	FxSprite.spawn(_world, "sword_slash", foe.position + Vector2(0, -_tile * 0.6), 1.3, not from_left)
-	_shake_world()
-	foe.modulate = Color(1.8, 0.7, 0.6)
-	var knock := foe.create_tween().set_parallel()
-	knock.tween_property(foe, "modulate", Color.WHITE, 0.25)
-	knock.tween_property(foe, "position", foe.position + away * _tile * 0.5, 0.18).set_ease(Tween.EASE_OUT)
-	_float_word(QUICK_WORD, foe.position + Vector2(0, -_tile * 1.6))
-	await get_tree().create_timer(0.35).timeout
-	# 转身就跑：背对主角、迈开腿，扬一团烟尘，越跑越淡
-	if is_instance_valid(foe):
-		foe.facing_left = not from_left
-		foe.moving = true
-		Sfx.play(&"token_whoosh", -6.0, 0.1)
-		FxSprite.spawn(_world, "poof", foe.position, 1.0)
-		var flee := foe.create_tween().set_parallel()
-		flee.tween_property(foe, "position", foe.position + away * _tile * QUICK_FLEE_CELLS, 0.7)
-		flee.tween_property(foe, "modulate:a", 0.0, 0.7).set_ease(Tween.EASE_IN)
-		flee.chain().tween_callback(foe.queue_free)
+	_player.facing_left = foe.position.x < _player.position.x
+	# 两人中间扬起一团打斗的烟尘，小怪裹在烟里消失
+	var mid := (_player.position + foe.position) / 2.0
+	var hide := foe.create_tween()
+	hide.tween_property(foe, "modulate:a", 0.0, 0.2).set_delay(0.15)
+	hide.tween_callback(foe.queue_free)
+	for k in QUICK_PUFFS:
+		var jitter := Vector2(randf_range(-0.5, 0.5), randf_range(-0.15, 0.2)) * _tile
+		FxSprite.spawn(_world, "poof", mid + jitter, randf_range(1.2, 1.6), randf() < 0.5)
+		Sfx.play(&"hit_blunt" if k % 2 == 0 else &"hit_fist", -4.0, 0.2)
+		if k == 1:
+			_shake_world()
+		await get_tree().create_timer(0.14).timeout
+	await get_tree().create_timer(0.2).timeout
+	# 烟散了，蹦出「胜」字
+	Sfx.play(&"token_slam", -4.0)
+	_victory_mark(mid + Vector2(0, -_tile * 1.7))
+	await get_tree().create_timer(0.3).timeout
 	_busy = false
 	_flash("　".join(parts))
 
 
-## 秒胜时头上蹦出来的字：先弹大一下，再往上飘着淡掉。
-func _float_word(text: String, at: Vector2) -> void:
-	var word := UiKit.brush_label(text, 34, Color("ffd27a"))
-	word.add_theme_constant_override("outline_size", 10)
-	word.add_theme_color_override("font_outline_color", Color("3a0d06"))
+## 秒胜后的「胜」字：从大往回一缩落定，停一会儿往上飘着淡掉。
+func _victory_mark(at: Vector2) -> void:
+	var word := UiKit.brush_label(QUICK_WORD, 64, Color("ffd27a"))
+	word.add_theme_constant_override("outline_size", 14)
+	word.add_theme_color_override("font_outline_color", Color("5a0e08"))
 	word.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	word.size = Vector2(240, 48)
+	word.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	word.size = Vector2(120, 100)
 	word.pivot_offset = word.size / 2.0
 	word.position = at - word.size / 2.0
 	word.z_index = 20
-	word.scale = Vector2.ONE * 0.4
+	word.scale = Vector2.ONE * 2.2
+	word.modulate.a = 0.0
 	_world.add_child(word)
 	var t := word.create_tween()
-	t.tween_property(word, "scale", Vector2.ONE * 1.15, 0.12).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
-	t.tween_property(word, "scale", Vector2.ONE, 0.08)
-	t.tween_interval(0.45)
 	t.set_parallel()
-	t.tween_property(word, "position:y", word.position.y - _tile * 0.8, 0.5)
-	t.tween_property(word, "modulate:a", 0.0, 0.5)
+	t.tween_property(word, "scale", Vector2.ONE, 0.16).set_ease(Tween.EASE_IN)
+	t.tween_property(word, "modulate:a", 1.0, 0.1)
+	t.chain().tween_interval(0.6)
+	t.chain().tween_property(word, "position:y", word.position.y - _tile * 0.6, 0.45)
+	t.tween_property(word, "modulate:a", 0.0, 0.45)
 	t.chain().tween_callback(word.queue_free)
 
 

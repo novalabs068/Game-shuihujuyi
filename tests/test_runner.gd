@@ -2755,7 +2755,7 @@ func test_starter_pick() -> bool:
 	return true
 
 
-## 秒胜：差 15 级以上的普通小怪才行；头目、精英不行；经验只有照常打赢的一成、银两一半。
+## 秒胜：差 15 级以上的普通小怪才行；头目、精英不行；经验只有照常打赢的一成、银两一半；后台真打赢了才算。
 func test_quick_win() -> bool:
 	var st := StageData.new()
 	st.enemies = [unit_data(&"e", [100, 10, 10, 100]), unit_data(&"f", [100, 10, 10, 100])] as Array[UnitData]
@@ -2772,6 +2772,14 @@ func test_quick_win() -> bool:
 	st.enemies[1].is_boss = false
 	st.enemies[1] = Encounters.make_elite(st.enemies[1], &"iron")
 	check(not QuickWin.can(st, 60), "有精英照常打")
+	# 后台真打一场：强队打得赢，弱队打不赢就不算秒胜（照常进战斗）
+	var foes := StageData.new()
+	foes.enemies = [unit_data(&"x", [300, 40, 10, 100]), unit_data(&"y", [300, 40, 10, 100])] as Array[UnitData]
+	foes.enemy_level = 5
+	var strong := BattleModel.new(foes, [unit_data(&"hero", [3000, 400, 100, 120])] as Array[UnitData], 20, [] as Array[ComboData], 1)
+	check(QuickWin.simulate(strong), "强队后台打赢，算秒胜")
+	var weak := BattleModel.new(foes, [unit_data(&"hero", [30, 4, 1, 80])] as Array[UnitData], 1, [] as Array[ComboData], 1)
+	check(not QuickWin.simulate(weak), "弱队打不赢，不秒胜")
 	return true
 
 
