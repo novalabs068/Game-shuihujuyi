@@ -378,7 +378,7 @@ func _show_detail() -> void:
 			var partner := combo.partner_of(hero.id)
 			if partner != &"":
 				var partner_owned := GameState.owns(partner)
-				_detail.add_child(_wrapped("组合技「%s」（和%s同上阵%s）：%s" % [combo.display_name, GameDB.hero(partner).display_name, "" if partner_owned else "，还没招到", combo.description], DIM if partner_owned else Color(DIM, 0.6)))
+				_detail.add_child(_wrapped("组合技「%s」（和%s同上阵%s）：%s" % [combo.display_name, GameDB.hero(partner).display_name, "" if partner_owned else "，还没招到", combo.description + "（%s）" % combo.rule_text()], DIM if partner_owned else Color(DIM, 0.6)))
 		var sworn := Bonds.sworn_combo(hero, GameState.PROTAGONIST_ID)
 		if GameState.sworn(hero.id):
 			_detail.add_child(_wrapped("已结义　组合技「%s」：%s" % [sworn.display_name, sworn.description], GOLD_INK))

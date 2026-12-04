@@ -38,6 +38,11 @@ const BOSS_NAME_SIZE := 74
 const SKILL_NAME_SIZE := 88
 const COMBO_NAME_SIZE := 78
 const BANNER_SIZE := 34
+## 准备回合清单：停 BASE + 每条 PER 秒，最多 MAX 秒（点一下提前收）；每行宽度
+const OPENING_HOLD_BASE := 1.6
+const OPENING_HOLD_PER := 0.6
+const OPENING_HOLD_MAX := 6.0
+const OPENING_WIDTH := 560.0
 const BANNER_HINT_SIZE := 30
 ## 特效放大倍数（pixelfx 按 24×38 的小人画的，我们的人物大得多）
 const FX_SCALE := 2.6
@@ -343,11 +348,9 @@ func _run() -> void:
 	await get_tree().create_timer(0.3).timeout
 	if _boss_bar != null:
 		await _boss_entrance(_boss_bar.unit)
-	# 准备回合：开局效果一条一条亮出来
+	# 准备回合：开局效果在各人脚下亮一下，同时屏幕中间展开一张清单，停一会儿（点一下收起）
 	if not model.opening_events.is_empty():
-		_set_banner("准备回合")
-		await get_tree().create_timer(0.35).timeout
-		await _play(model.opening_events)
+		await _opening_scroll(model.opening_events)
 	while model.result == BattleModel.Result.ONGOING:
 		if not is_inside_tree():
 			return
@@ -539,6 +542,8 @@ func _play(events: Array[Dictionary]) -> void:
 				wait = 0.25
 			"heal":
 				card.show_hp(e.get("hp", unit.hp))
+				if _boss_bar != null and unit == _boss_bar.unit:
+					_boss_bar.show_hp(e.get("hp", unit.hp))
 				FxSprite.spawn(self, "heal", card.feet_point(), FX_SCALE)
 				card.popup(popup, UiKit.HEAL)
 			"death":
@@ -997,6 +1002,57 @@ func _mook_skill(card: UnitCard, skill_name: String) -> void:
 	card.popup(skill_name, CRIT_RED, true)
 	await get_tree().create_timer(MOOK_SKILL_PAUSE).timeout
 	card.settle()
+
+
+## 准备回合的清单：阵法、山头、组合、天赋、秘籍、装备的开局效果一次列全（带完整说明），
+## 停 OPENING_HOLD_BASE + 每条 OPENING_HOLD_PER 秒（最多 OPENING_HOLD_MAX），点屏幕提前收起。
+## 原来一条一条在顶上横幅闪 0.55 秒，第一个人出手就被清掉，来不及看。
+func _opening_scroll(events: Array[Dictionary]) -> void:
+	var panel := PanelContainer.new()
+	panel.add_theme_stylebox_override("panel", UiKit.panel_box())
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.z_index = 30
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	panel.add_child(box)
+	var title := UiKit.label("准备回合", 30, UiKit.CINNABAR)
+	title.add_theme_font_override("font", UiKit.brush_font())
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(title)
+	for e in events:
+		var line := UiKit.label(e["log"], 19, UiKit.INK)
+		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		line.custom_minimum_size.x = OPENING_WIDTH
+		box.add_child(line)
+	var tip := UiKit.label("（点一下继续）", 15, UiKit.INK_DIM)
+	tip.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(tip)
+	_hud.add_child(panel)
+	panel.reset_size()
+	panel.position = Vector2((1280 - panel.size.x) / 2, maxf(150.0, 330.0 - panel.size.y / 2))
+	panel.pivot_offset = panel.size / 2
+	panel.modulate.a = 0.0
+	panel.scale = Vector2(0.92, 0.92)
+	var t := create_tween().set_parallel()
+	t.tween_property(panel, "modulate:a", 1.0, 0.2)
+	t.tween_property(panel, "scale", Vector2.ONE, 0.25).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	Sfx.play(&"skill_drum", -10.0)
+	_begin_cutin()
+	# 脚下的光和飘字照旧，一起亮
+	for e in events:
+		var unit: BattleUnit = e["unit"]
+		_add_log(e["log"])
+		if _cards.has(unit):
+			FxSprite.spawn(self, "blessing", _cards[unit].feet_point(), FX_SCALE * 0.9, false, 0)
+			_cards[unit].popup(e["popup"], UiKit.GOLD)
+	_refresh()
+	await _cutin_hold(minf(OPENING_HOLD_BASE + OPENING_HOLD_PER * events.size(), OPENING_HOLD_MAX))
+	if not is_inside_tree():
+		return
+	var out := create_tween()
+	out.tween_property(panel, "modulate:a", 0.0, 0.2)
+	await out.finished
+	panel.queue_free()
 
 
 ## 切入开始：从现在起点屏幕可以提前收掉。

@@ -47,6 +47,8 @@ const FEET := Vector2(CARD_SIZE.x / 2, FIGURE_HEIGHT)
 const POPUP_STACK_MS := 450
 const POPUP_ROW := 56.0
 const POPUP_ROWS := 3
+## 还活着时血条至少显示满血的这么多（3%）
+const MIN_HP_SLIVER := 0.03
 
 ## 飘字错开：上一行飘字的时刻（毫秒）、这是第几行
 var _popup_ms := -100000
@@ -221,7 +223,8 @@ func refresh() -> void:
 	var dead := _shown_dead
 	_name_label.text = unit.display_name()
 	_hp_bar.max_value = unit.max_hp
-	_hp_bar.value = _shown_hp
+	# 还活着就至少留一丝红，只剩一两点血时不会看着像空了
+	_hp_bar.value = maxf(_shown_hp, unit.max_hp * MIN_HP_SLIVER) if _shown_hp > 0 else 0.0
 	_rage_bar.max_value = BattleUnit.RAGE_MAX
 	_rage_bar.value = unit.rage
 	_status_label.text = " ".join(unit.status_tags())

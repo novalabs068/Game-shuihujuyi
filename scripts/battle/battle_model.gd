@@ -173,6 +173,7 @@ func _init(p_stage: StageData, team: Array[UnitData], hero_level: int, p_combos:
 		if faction != &"":
 			var who := players.filter(func(u: BattleUnit) -> bool: return Factions.of(u.data.id) == faction)
 			_emit("prep", who[0], Factions.display_name(faction), Factions.apply(faction, players))
+		_apply_combo_passives(players)
 	for u in units:
 		_apply_opening_gear(u)
 		_apply_opening_talent(u)
@@ -369,7 +370,7 @@ func turn_order_preview() -> Array[BattleUnit]:
 	return order
 
 
-## 当前行动者能发动的组合技（搭档在场、双方怒气都满），没有则返回 null。
+## 当前行动者能发动的组合技（自己怒气满、搭档活着在场且没计穷；搭档怒气不用满），没有则返回 null。
 func available_combo(actor: BattleUnit) -> ComboData:
 	if actor == null or not actor.has_full_rage() or actor.silence_turns > 0:
 		return null
@@ -377,7 +378,7 @@ func available_combo(actor: BattleUnit) -> ComboData:
 		if c.partner_of(actor.data.id) == COMMANDER_ID:
 			return c
 		var partner := _find_ally(actor, c.partner_of(actor.data.id))
-		if partner != null and partner != actor and partner.has_full_rage() and partner.silence_turns == 0:
+		if partner != null and partner != actor and partner.silence_turns == 0:
 			return c
 	return null
 
@@ -974,7 +975,7 @@ func _do_combo(actor: BattleUnit, combo: ComboData, wanted: BattleUnit) -> void:
 	# 结义同心：统领在阵外，由结义兄弟一个人放
 	if a == null:
 		a = b
-	# 结义同心由好汉一个人怒气满就能放；统领怒气没满时不扣他的
+	# 一人怒气满就能放，放完两人怒气都清空；结义同心统领怒气没满时不扣他的
 	if combo.effect != ComboData.Effect.SWORN or a.has_full_rage() or a == b:
 		a.rage = 0
 	b.rage = 0
@@ -1240,6 +1241,24 @@ func _vanish(u: BattleUnit) -> void:
 	u.hp = 0
 	_emit("death", u, "消散", "%s 消散了" % u.display_name())
 
+
+
+## 组合同场的被动：两位搭档都在场，开战起两人攻击 +ComboData.PASSIVE_ATK（整场）。结义同心不算。
+func _apply_combo_passives(players: Array[BattleUnit]) -> void:
+	for c in combos:
+		if not c.has_passive():
+			continue
+		var pair: Array[BattleUnit] = []
+		for id: StringName in [c.hero_a, c.hero_b]:
+			for u in players:
+				if u.data.id == id and not u in pair:
+					pair.append(u)
+					break
+		if pair.size() < 2:
+			continue
+		for u in pair:
+			u.add_buff(BattleUnit.Buff.new(c.display_name, ComboData.PASSIVE_ATK, 0.0, WHOLE_BATTLE))
+		_emit("prep", pair[0], c.display_name, "组合「%s」：%s、%s 同场，攻击 +%d%%" % [c.display_name, pair[0].display_name(), pair[1].display_name(), roundi(ComboData.PASSIVE_ATK * 100)])
 
 
 ## 装备的开战效果：疾风加速。
