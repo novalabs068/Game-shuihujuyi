@@ -1074,6 +1074,7 @@ func test_commander_off_field() -> bool:
 	# 山头：三人里有两人同出就算
 	check_eq(Factions.shared([&"lin_chong", &"lu_zhishen", &"yang_zhi"] as Array[StringName]), &"", "two of three is not enough")
 	check_eq(Factions.shared([&"lin_chong", &"lu_zhishen", &"hua_rong"] as Array[StringName]), &"", "all different")
+	check_eq(Factions.shared([&"lu_zhishen", &"hua_rong", &"yang_zhi", &"wu_song"] as Array[StringName]), &"er_long_shan", "五人上场：四位里三位同出也算")
 	return true
 
 

@@ -42,7 +42,13 @@ const BG_ZOOM := 1.3
 const TAC_BG_ZOOM := 1.2
 ## 战棋专用背景（俯视的水平平地，格子才贴得住地面）：art/tactics/<地点>.jpg，没有就用原来的背景
 const TAC_BG_DIR := "res://art/tactics/%s.jpg"
-## 战棋地形的样子：种类 → 摆件图（art/props，同种多张轮着用）；画多宽（一格宽的几倍）
+## 战棋地形的样子：种类 → 战斗专用摆件图（art/tactics/props，水墨斜俯视，同种多张轮着用）；没有就借场景摆件（art/props）
+const TAC_PROPS_INK := {
+	&"rock": ["rock"], &"tree": ["tree", "tree2"], &"hay": ["hay"], &"jar": ["jar"], &"cart": ["cart"],
+	&"table": ["table"], &"reed": ["reed"], &"mound": ["mound"],
+}
+const TAC_PROPS_INK_SNOW := {&"tree": ["tree_snow"], &"hay": ["hay_snow"]}
+## 画多宽（一格宽的几倍）
 const TAC_PROPS := {
 	&"rock": ["da_shi", "huang_shi"], &"tree": ["song_shu", "ku_shu", "lao_huai"], &"hay": ["cao_duo"],
 	&"jar": ["jiu_gang"], &"cart": ["tui_che"], &"table": ["rou_an"], &"reed": ["lu_wei"], &"mound": ["tu_qiu"],
@@ -371,11 +377,16 @@ func _add_terrain() -> void:
 		if kind == BattleTerrain.WATER:
 			water.append(c)
 			continue
-		var names: Array = (TAC_PROPS_SNOW if place == "cangzhou" and TAC_PROPS_SNOW.has(kind) else TAC_PROPS).get(kind, [])
+		var snow := place == "cangzhou"
+		var names: Array = (TAC_PROPS_INK_SNOW if snow and TAC_PROPS_INK_SNOW.has(kind) else TAC_PROPS_INK).get(kind, [])
+		var path := "res://art/tactics/props/%s.png"
+		if names.is_empty() or not ResourceLoader.exists(path % names[0]):
+			names = (TAC_PROPS_SNOW if snow and TAC_PROPS_SNOW.has(kind) else TAC_PROPS).get(kind, [])
+			path = "res://art/props/%s.png"
 		if names.is_empty():
 			continue
 		var prop := TextureRect.new()
-		prop.texture = load("res://art/props/%s.png" % names[(c.x * 7 + c.y * 3) % names.size()])
+		prop.texture = load(path % names[(c.x * 7 + c.y * 3) % names.size()])
 		prop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		prop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
 		prop.mouse_filter = Control.MOUSE_FILTER_IGNORE

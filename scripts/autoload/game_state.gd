@@ -6,6 +6,8 @@ extends Node
 const SAVE_VERSION := 2
 ## 队伍是统领（主角）+ 最多这么多位好汉，四人一起上场
 const MAX_HEROES := 3
+## 战棋试玩：棋盘大，统领 + 四位好汉五人上场
+const MAX_HEROES_TACTICS := 4
 ## 新开局送的聚义令，够两次五连
 const STARTING_TOKENS := 0
 const DEFAULT_MAP := "ch1"
@@ -511,11 +513,18 @@ func set_command(id: StringName) -> void:
 
 func heroes() -> Array[UnitData]:
 	var out: Array[UnitData] = []
+	var cap := max_heroes()
 	for id in team_ids:
 		var hero := GameDB.hero(id)
-		if hero != null and id in owned:
+		if hero != null and id in owned and out.size() < cap:
 			out.append(hero)
 	return out
+
+
+## 现在最多带几位好汉：勾了「战棋试玩」是四位（五人上场），否则三位。
+## 存档里多带的第四位不删，关掉战棋时只是不上场。
+static func max_heroes() -> int:
+	return MAX_HEROES_TACTICS if Prefs.get_value("battle", "tactics", false) else MAX_HEROES
 
 
 func owns(id: StringName) -> bool:
@@ -549,7 +558,7 @@ func recruit(count: int, rng: RandomNumberGenerator, pick: StringName = &"") -> 
 		results.append({"hero": hero, "is_new": is_new})
 	newcomers.sort_custom(func(a: UnitData, b: UnitData) -> bool: return a.tier < b.tier)
 	for hero in newcomers:
-		if team_ids.size() < MAX_HEROES:
+		if team_ids.size() < max_heroes():
 			team_ids.append(hero.id)
 	save_game()
 	return results
@@ -610,7 +619,7 @@ func recruit_with_souls(hero: UnitData) -> bool:
 		return false
 	souls[hero.id] = souls_of(hero.id) - Stars.RECRUIT_SOULS
 	owned.append(hero.id)
-	if team_ids.size() < MAX_HEROES:
+	if team_ids.size() < max_heroes():
 		team_ids.append(hero.id)
 	save_game()
 	return true
@@ -1096,7 +1105,7 @@ func team() -> Array[UnitData]:
 
 func set_heroes(list: Array[UnitData]) -> void:
 	team_ids.clear()
-	for h in list.slice(0, MAX_HEROES):
+	for h in list.slice(0, max_heroes()):
 		team_ids.append(h.id)
 
 

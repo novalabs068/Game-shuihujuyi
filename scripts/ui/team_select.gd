@@ -9,7 +9,8 @@ signal start_requested(heroes: Array[UnitData])
 ## 点了「归」（或返回键）、不要这次的调整：队伍、站位、阵法已经换回进来时的样子
 signal back_requested
 
-const MAX_TEAM := GameState.MAX_HEROES
+## 最多选几位好汉（战棋试玩时四位，见 GameState.max_heroes）
+var MAX_TEAM := GameState.max_heroes()
 const TILE_SIZE := Vector2(250, 186)
 const TILE_GAP := 12
 ## 布阵格子的大小
