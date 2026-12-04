@@ -85,9 +85,16 @@ func _ready() -> void:
 	var fast := CheckButton.new()
 	fast.text = "战斗默认 2 倍速"
 	fast.add_theme_font_size_override("font_size", 20)
-	fast.button_pressed = Prefs.get_value("battle", "fast", false)
-	fast.toggled.connect(func(on: bool) -> void: Prefs.set_value("battle", "fast", on))
+	fast.button_pressed = Prefs.battle_speed() > 1
+	fast.toggled.connect(func(on: bool) -> void: Prefs.set_battle_speed(2 if on else 1))
 	v.add_child(fast)
+
+	var tactics := CheckButton.new()
+	tactics.text = "战棋试玩（10×6 大棋盘，轮到谁先走位再出手）"
+	tactics.add_theme_font_size_override("font_size", 20)
+	tactics.button_pressed = Prefs.get_value("battle", "tactics", false)
+	tactics.toggled.connect(func(on: bool) -> void: Prefs.set_value("battle", "tactics", on))
+	v.add_child(tactics)
 
 	var vibrate := CheckButton.new()
 	vibrate.text = "震动（招募、放绝招、挨暴击、分胜负时手机震一下）"

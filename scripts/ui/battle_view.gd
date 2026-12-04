@@ -22,9 +22,26 @@ const LANE_Y: Array[float] = [276.0, 382.0, 488.0]
 const LANE_SKEW := 80.0
 ## 大体型（占一路两格）画大多少
 const BIG_SCALE := 1.3
+## 战棋（TacticsModel 的大棋盘）是一块水平地面按透视画出来的：棋盘远边、近边的 y（挪之前），
+## 地平线上的消失点 y（越往上透视越平缓），近边一格多宽。远处的行矮、格子窄，近处的行高、格子宽，
+## 竖线都汇向同一个消失点，背景图的地面也要是平地才对得上
+const TAC_FAR_Y := 196.0
+const TAC_NEAR_Y := 530.0
+const TAC_VANISH_Y := -560.0
+const TAC_NEAR_CELL_W := 124.0
+## 战棋最近一排的人画多大（远处的按透视缩小）：格子小，人要比站桩时小
+const TAC_NEAR_DEPTH := 0.62
+## 战棋的腰牌样式（见 UnitCard.plate_mode）
+const PLATE_MODE := 2
+## 倍速档位（「速」钮依次切换）
+const SPEEDS: Array[int] = [1, 2, 3]
 ## 画的层次：人物 1～3（越靠下越上层）；天气 4、前景草 5、目标箭头 6，都在背景之上
 ## 背景放大倍数（贴底边对齐，裁掉上面的天空，把地面抬到人脚下）
 const BG_ZOOM := 1.3
+## 战棋的背景（俯视平地，地面占下面三分之二）放大得少一点，平地的远边正好在棋盘远边上面
+const TAC_BG_ZOOM := 1.2
+## 战棋专用背景（俯视的水平平地，格子才贴得住地面）：art/tactics/<地点>.jpg，没有就用原来的背景
+const TAC_BG_DIR := "res://art/tactics/%s.jpg"
 ## 所有站位整体往下挪这么多，踩在地面上
 const FEET_DROP := 30.0
 ## 站位远近：脚底 y（挪之前）在这个范围里，人物从小（远处的路）画到大（近处的路）
@@ -56,6 +73,14 @@ const COMBO_SPOT := Vector3(112, 258, 64)
 const MOVE_SPOT := Vector3(358, 62, 62)
 ## 统领的「号令」圆钮（只有带了号令时才出现）
 const COMMAND_SPOT := Vector3(470, 62, 62)
+## 战棋：棋盘铺得更低更宽，圆钮改成沿底边排一行，都在棋盘最下一行下面，不挡格子
+const TAC_ATTACK_SPOT := Vector3(100, 80, 108)
+const TAC_SKILL_SPOT := Vector3(228, 66, 78)
+const TAC_GUARD_SPOT := Vector3(336, 62, 64)
+const TAC_COMBO_SPOT := Vector3(430, 62, 64)
+const TAC_COMMAND_SPOT := Vector3(524, 62, 64)
+## 战棋：左下角出手的人的半身像矮一些，不压最下一行的格子
+const TAC_BUST_TOP := -168.0
 ## 法术伤害的数字颜色（青）
 const MAGIC_CYAN := Color("8fe3f0")
 ## 出手顺序头像的直径：当前出手的、后面排着的
@@ -119,6 +144,10 @@ var allow_retry := false
 ## 随时能退、没有代价：列传、擂台、投名状、开局小仗
 var free_exit := false
 var model: BattleModel
+## 战棋试玩：用 TacticsModel，两边站在一张 10×6 的大棋盘上，轮到谁先走位再出手
+var tactics := false
+## 战棋时人物脚下腰牌的样式
+var plate_mode := PLATE_MODE
 
 signal _action_chosen(action: int)
 
@@ -130,7 +159,10 @@ var _awaiting_input := false
 var _flee_wanted := false
 var _flee_panel: Control
 var _auto := false
-var _fast := false
+## 几倍速（SPEEDS 里的一档）
+var _speed := 1
+## 正在播走位，别的点击先不理
+var _walking := false
 
 var _round_label: Label
 var _order_box: HBoxContainer
@@ -166,6 +198,7 @@ var placement: Array = []
 var _scene: TextureRect
 var _combo_sub: Label
 var _move_button: Button
+var _move_caption: Label
 var _command_button: Button
 var _command_sub: Label
 ## 补位：点了「补位」后在等玩家点一个空格子
@@ -199,7 +232,10 @@ var _skip_cutin := false
 
 func _ready() -> void:
 	_formation = GameState.current_formation()
-	model = BattleModel.new(stage, team, 1, GameState.combos(), -1, _formation, placement, hero_levels)
+	if tactics:
+		model = TacticsModel.new(stage, team, 1, GameState.combos(), -1, _formation, placement, hero_levels)
+	else:
+		model = BattleModel.new(stage, team, 1, GameState.combos(), -1, _formation, placement, hero_levels)
 	if team.any(func(u: UnitData) -> bool: return u.id == BattleModel.COMMANDER_ID):
 		model.command = GameState.battle_command()
 	Vitality.apply_start(model, start_hp)
@@ -207,6 +243,8 @@ func _ready() -> void:
 	bg.color = UiKit.BG
 	add_child(bg)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	if tactics and place != "" and ResourceLoader.exists(TAC_BG_DIR % place):
+		background = load(TAC_BG_DIR % place)
 	if background != null:
 		_scene = TextureRect.new()
 		_scene.texture = background
@@ -232,6 +270,10 @@ func _ready() -> void:
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_board = BattleBoard.new()
 	_board.cell_center = _cell_center
+	if tactics:
+		_board.cell_poly = _tac_poly
+		_board.pressed_at.connect(_on_board_pressed)
+		_board.cells.assign(TacticsModel.all_board_cells())
 	_board.cell_tapped.connect(_on_cell_tapped)
 	add_child(_board)
 	_board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -246,6 +288,10 @@ func _ready() -> void:
 	_build_top_bar()
 	_build_center()
 	_build_bottom_bar()
+	# 上一仗开着自动，这一仗接着自动
+	if Prefs.get_value("battle", "auto", false):
+		_auto = true
+		_set_lit(_auto_button, true)
 	for u in model.units:
 		if u.side == BattleUnit.Side.ENEMY and u.data.is_boss and _boss_bar == null:
 			_boss_bar = BossBar.new()
@@ -286,9 +332,15 @@ func _ready() -> void:
 
 func _add_card(u: BattleUnit) -> UnitCard:
 	var card := UnitCard.new()
+	# 战棋格子小，腰牌精简
+	if tactics:
+		card.plate_mode = plate_mode
 	add_child(card)
 	card.setup(u)
 	card.tapped.connect(_on_card_tapped)
+	# 战棋：人物不接点击（身子比格子大，会挡住身后的格子），点击统一由棋盘判断
+	if tactics:
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cards[u] = card
 	_restack()
 	return card
@@ -299,6 +351,12 @@ func _restack() -> void:
 	for u in _cards:
 		_cards[u].set_depth(_slot_depth(u) * (BIG_SCALE if u.data.big else 1.0))
 		_cards[u].z_index = _slot_layer(u)
+	# 战棋有五行，层次不够分：都在同一层，按脚底从远到近排先后
+	if tactics:
+		var order: Array = _cards.keys()
+		order.sort_custom(func(a: BattleUnit, b: BattleUnit) -> bool: return _slot_spot(a).y < _slot_spot(b).y)
+		for u: BattleUnit in order:
+			move_child(_cards[u], -1)
 
 
 func _enter_tree() -> void:
@@ -531,6 +589,15 @@ func _play(events: Array[Dictionary]) -> void:
 				FxSprite.spawn(self, "poof", card.feet_point(), FX_SCALE * 0.6)
 				card.popup(popup, UiKit.GOLD)
 				wait = 0.1
+			"walk":
+				_restack()
+				var dest := _card_position(unit)
+				var steps := card.position.distance_to(dest) / 130.0
+				var wt := create_tween()
+				wt.tween_property(card, "position", dest, clampf(0.12 + steps * 0.12, 0.15, 0.5)).set_ease(Tween.EASE_IN_OUT).set_trans(Tween.TRANS_SINE)
+				await wt.finished
+				card.place(dest)
+				wait = 0.0
 			"summon":
 				await _summon_fx(card)
 				card.popup(popup, UiKit.GOLD, true)
@@ -808,7 +875,7 @@ func _finishing_blow(card: UnitCard) -> void:
 	await get_tree().create_timer(0.55, true, false, true).timeout
 	if not is_inside_tree():
 		return
-	Engine.time_scale = 2.0 if _fast else 1.0
+	Engine.time_scale = float(_speed)
 	var back := _zoom(pivot_offset).set_parallel()
 	back.tween_property(self, "scale", Vector2.ONE, 0.3).set_ease(Tween.EASE_IN_OUT)
 	back.tween_property(vignette, "color:a", 0.0, 0.3)
@@ -1176,7 +1243,7 @@ func _hitstop(seconds: float) -> void:
 	await get_tree().create_timer(seconds, true, false, true).timeout
 	# 顿帧期间战斗结束退出了，就别再动全局速度（_exit_tree 已经复原）
 	if is_inside_tree():
-		Engine.time_scale = 2.0 if _fast else 1.0
+		Engine.time_scale = float(_speed)
 
 
 ## 命中处溅开一把墨点，往挨打的方向飞。
@@ -1290,7 +1357,7 @@ func _close_flee() -> void:
 
 
 func _choose(action: int) -> void:
-	if _awaiting_input:
+	if _awaiting_input and not _walking:
 		_move_mode = false
 		_action_chosen.emit(action)
 
@@ -1305,6 +1372,9 @@ func _toggle_move() -> void:
 
 
 func _on_cell_tapped(side: BattleUnit.Side, c: Vector2i) -> void:
+	if tactics:
+		_on_board_tapped(c)
+		return
 	if not _move_mode or side != BattleUnit.Side.PLAYER or model.current == null:
 		return
 	if model.can_move_to(model.current, c):
@@ -1313,12 +1383,60 @@ func _on_cell_tapped(side: BattleUnit.Side, c: Vector2i) -> void:
 		_action_chosen.emit(BattleModel.Action.MOVE)
 
 
+## 战棋：点了战场上一点。轮到自己人、点在走得到的格子上就走过去；否则点到谁（身子或脚下的格子）就当点了谁；
+## 点在走不到的空格子上，说一声为什么。
+func _on_board_pressed(pos: Vector2) -> void:
+	var tm := model as TacticsModel
+	var c := _board.cell_at(pos)
+	var my_turn := _awaiting_input and not _walking and model.current != null and model.current.side == BattleUnit.Side.PLAYER
+	if my_turn and c != Grid.NONE and c != model.current.cell() and tm.can_walk(c):
+		_on_board_tapped(c)
+		return
+	# 点到人：身子范围里的，站得近（脚低）的优先；没有再看格子上站的是谁
+	var hit: BattleUnit = null
+	for u in _cards:
+		if u.is_alive() and _cards[u].body_rect().has_point(pos) and (hit == null or _slot_spot(u).y > _slot_spot(hit).y):
+			hit = u
+	if hit == null and c != Grid.NONE:
+		hit = tm.unit_at(c)
+	if hit != null:
+		_on_card_tapped(_cards[hit])
+		return
+	if my_turn and c != Grid.NONE:
+		var actor := model.current
+		_hint_label.text = "走不到这一格：%s每回合只能走 %d 格，敌人挡着的地方要绕路" % [actor.display_name(), TacticsModel.move_range(actor)]
+
+
+## 战棋：轮到自己人时点青格走过去（不占出手，出手前还能改走别的格子）。
+func _on_board_tapped(c: Vector2i) -> void:
+	var tm := model as TacticsModel
+	if not _awaiting_input or _walking or model.current == null or model.current.side != BattleUnit.Side.PLAYER:
+		return
+	if not tm.can_walk(c):
+		return
+	_walking = true
+	await _play(tm.walk(c))
+	_walking = false
+	# 走到新地方：原来瞄的人够不着了，就换成够得着的
+	if _target == null or not model.can_reach(model.current, _target):
+		var near := model.reachable_foes(model.current)
+		if not near.is_empty():
+			_target = model._weakest(near)
+	_refresh()
+
+
 func _on_card_tapped(card: UnitCard) -> void:
 	var u := card.unit
 	if not u.is_alive():
 		return
 	if u.side == BattleUnit.Side.ENEMY:
 		var actor := model.current
+		if tactics and _awaiting_input and actor != null and actor.side == BattleUnit.Side.PLAYER and not model.can_reach(actor, u):
+			_target = u
+			_refresh()
+			_hint_label.text = "%s离得远，%s够不着（射程 %d 格）：先点蓝格走近" % [u.display_name(), actor.display_name(), TacticsModel.attack_range(actor)]
+			card.popup("远", UiKit.TEXT_DIM)
+			return
 		if _awaiting_input and actor != null and actor.side == BattleUnit.Side.PLAYER and not model.can_reach(actor, u):
 			_hint_label.text = "%s被前排挡着，%s够不着（刺客、射手、道士才打得到，或者先打开这一路）" % [u.display_name(), actor.display_name()]
 			card.popup("挡", UiKit.TEXT_DIM)
@@ -1331,6 +1449,7 @@ func _on_card_tapped(card: UnitCard) -> void:
 
 func _on_auto_toggled(on: bool) -> void:
 	_auto = on
+	Prefs.set_value("battle", "auto", on)
 	_set_lit(_auto_button, on)
 	if on:
 		_choose(AUTO_ACTION)
@@ -1419,6 +1538,15 @@ func _refresh() -> void:
 		_skill_sub.text = "计穷 %d" % actor.silence_turns if actor.silence_turns > 0 else "冷却 %d" % actor.skill_cooldown
 	if player and not actor.can_attack():
 		_attack_button.disabled = true
+	# 战棋：射程里没人就不能普攻、放要瞄人的绝招；没走过位时提示能走几格、打几格
+	if tactics and input and player:
+		var tm := model as TacticsModel
+		if model.reachable_foes(actor).is_empty():
+			_attack_button.disabled = true
+			if actor.data.skill != null and actor.data.skill.needs_enemy_target():
+				_skill_button.disabled = true
+		if actor.cell() == tm.turn_origin and not _walking:
+			_hint_label.text = "能走 %d 格、射程 %d 格：点青格走位，再出手（不走也行）" % [TacticsModel.move_range(actor), TacticsModel.attack_range(actor)]
 	_update_cooldown_ring(actor if player else null)
 	var combo := model.available_combo(actor) if player else null
 	_combo_button.disabled = not input or combo == null
@@ -1434,6 +1562,9 @@ func _refresh() -> void:
 ## 地面格子上色：头目要砸的红格；轮到玩家时，普攻会打到的格子金色、绝招的范围朱红描边；补位时能去的空格青色。
 ## 近战够不着的敌人压暗。
 func _refresh_board(actor: BattleUnit, my_turn: bool) -> void:
+	if tactics:
+		_refresh_tac_board(actor, my_turn)
+		return
 	var marks := {}
 	var add := func(side: BattleUnit.Side, c: Vector2i, mark: String) -> void:
 		var k := _board.key(side, c)
@@ -1465,8 +1596,80 @@ func _refresh_board(actor: BattleUnit, my_turn: bool) -> void:
 			_cards[u].set_reachable(not my_turn or not u.is_alive() or model.can_reach(actor, u))
 
 
-## 一格在屏幕上的中心（脚底）：我方按 _cell_spot，敌方左右镜像。
+## 战棋的地面：头目要砸的红格；轮到自己人时，走得到的格子青色、射程以内的格子淡红、普攻会打到的金色、绝招范围朱红描边。
+## 射程外的敌人压暗。
+func _refresh_tac_board(actor: BattleUnit, my_turn: bool) -> void:
+	var tm := model as TacticsModel
+	var marks := {}
+	var add := func(c: Vector2i, mark: String) -> void:
+		var k := _board.key(BattleUnit.Side.PLAYER, c)
+		if not marks.has(k):
+			marks[k] = []
+		if not mark in marks[k]:
+			marks[k].append(mark)
+	for e in model.alive(BattleUnit.Side.ENEMY):
+		if e.charging:
+			for c in e.charge_cells:
+				add.call(c, "danger")
+	if my_turn and not _walking:
+		for c in tm.move_cells(actor):
+			add.call(c, "move")
+		if actor.cell() != tm.turn_origin:
+			add.call(tm.turn_origin, "move")
+		var r := TacticsModel.attack_range(actor)
+		for c in TacticsModel.all_board_cells():
+			if TacticsModel.gap(actor.cells(), [c]) <= r and not actor.occupies(c):
+				add.call(c, "range")
+		if _target != null and _target.is_alive() and model.can_reach(actor, _target):
+			var primary := model._pick_foe(actor, _target)
+			for h in model.area_targets(actor, primary, actor.data.basic_area):
+				for c in h[0].cells():
+					add.call(c, "gold")
+			var sk := actor.data.skill
+			if sk != null and actor.skill_ready() and (sk.needs_enemy_target() or sk.effect in SkillData.ALL_EFFECTS):
+				var hits := model.area_targets(actor, primary, sk.area) if sk.needs_enemy_target() else model.foes_of(actor).map(func(f: BattleUnit) -> Array: return [f, 1.0])
+				for h in hits:
+					for c in h[0].cells():
+						add.call(c, "skill")
+	_board.set_marks(marks)
+	for u in _cards:
+		if u.side == BattleUnit.Side.ENEMY:
+			_cards[u].set_reachable(not my_turn or not u.is_alive() or model.can_reach(actor, u))
+
+
+## 战棋一格的地面四边形（上窄下宽，跟着透视）。
+func _tac_poly(_side: BattleUnit.Side, c: Vector2i) -> PackedVector2Array:
+	var top := _tac_row_y(c.y - 0.5) + FEET_DROP
+	var bottom := _tac_row_y(c.y + 0.5) + FEET_DROP
+	var wt := _tac_cell_w(c.y - 0.5)
+	var wb := _tac_cell_w(c.y + 0.5)
+	var cx := size.x / 2
+	var left := c.x - TacticsModel.COLS / 2.0
+	return PackedVector2Array([
+		Vector2(cx + left * wt, top), Vector2(cx + (left + 1) * wt, top),
+		Vector2(cx + (left + 1) * wb, bottom), Vector2(cx + left * wb, bottom)])
+
+
+## 第 r 行（可以是小数，格子边上用 ±0.5）离消失点多远：地面上每行一样深，所以按倒数均匀插值。
+func _tac_span(r: float) -> float:
+	var t := (r + 0.5) / TacticsModel.ROWS
+	return 1.0 / lerpf(1.0 / (TAC_FAR_Y - TAC_VANISH_Y), 1.0 / (TAC_NEAR_Y - TAC_VANISH_Y), t)
+
+
+## 第 r 行的脚底 y（挪之前）。
+func _tac_row_y(r: float) -> float:
+	return TAC_VANISH_Y + _tac_span(r)
+
+
+## 第 r 行一格多宽（和离消失点的距离成正比）。
+func _tac_cell_w(r: float) -> float:
+	return TAC_NEAR_CELL_W * _tac_span(r) / (TAC_NEAR_Y - TAC_VANISH_Y)
+
+
+## 一格在屏幕上的中心（脚底）：我方按 _cell_spot，敌方左右镜像。战棋的格子不分哪方，不镜像。
 func _cell_center(side: BattleUnit.Side, c: Vector2i) -> Vector2:
+	if tactics:
+		return _cell_spot(c) + Vector2(0, FEET_DROP - 8)
 	var p := _cell_spot(c) + Vector2(0, FEET_DROP - 8)
 	if side == BattleUnit.Side.ENEMY:
 		p.x = size.x - p.x
@@ -1598,11 +1801,19 @@ func _slot_feet(u: BattleUnit) -> Vector2:
 
 
 func _slot_spot(u: BattleUnit) -> Vector2:
+	if tactics:
+		var cs := u.cells()
+		var sum := Vector2.ZERO
+		for c in cs:
+			sum += _cell_spot(c)
+		return sum / cs.size()
 	return _cell_spot(Vector2i(maxi(u.row, 0), u.lane), u.data.big)
 
 
 ## 一格的脚底位置（我方坐标）。
 func _cell_spot(c: Vector2i, big := false) -> Vector2:
+	if tactics:
+		return Vector2(size.x / 2 + (c.x - (TacticsModel.COLS - 1) / 2.0) * _tac_cell_w(c.y), _tac_row_y(c.y))
 	var x := GRID_FRONT_X if c.x == 0 else GRID_BACK_X
 	if big:
 		x = (GRID_FRONT_X + GRID_BACK_X) / 2
@@ -1611,12 +1822,17 @@ func _cell_spot(c: Vector2i, big := false) -> Vector2:
 
 ## 远近按脚底的高低算：越靠下越近、画得越大。
 func _slot_depth(u: BattleUnit) -> float:
+	if tactics:
+		var lane := clampf(float(u.lane), 0.0, TacticsModel.ROWS - 1.0)
+		return TAC_NEAR_DEPTH * _tac_span(lane) / _tac_span(TacticsModel.ROWS - 1.0)
 	var t := clampf(inverse_lerp(DEPTH_Y.x, DEPTH_Y.y, _slot_spot(u).y), 0.0, 1.0)
 	return lerpf(DEPTH_RANGE.x, DEPTH_RANGE.y, t)
 
 
 ## 越靠下的画在越上层（1～3，三路各一层）。
 func _slot_layer(u: BattleUnit) -> int:
+	if tactics:
+		return 1
 	return 1 + u.lane
 
 
@@ -1624,7 +1840,7 @@ func _slot_layer(u: BattleUnit) -> int:
 func _card_position(u: BattleUnit) -> Vector2:
 	var feet := _slot_feet(u)
 	var p := Vector2(feet.x - UnitCard.CARD_SIZE.x / 2, feet.y - UnitCard.FEET.y)
-	if u.side == BattleUnit.Side.ENEMY:
+	if u.side == BattleUnit.Side.ENEMY and not tactics:
 		p.x = size.x - p.x - UnitCard.CARD_SIZE.x
 	return p
 
@@ -1633,7 +1849,7 @@ func _layout() -> void:
 	# 背景放大、贴底边：水墨画的空地都在下面三成，抬上来铺到人脚下，人就不会站到树上、房上
 	if _scene != null and _scene.texture != null:
 		var tex := _scene.texture.get_size()
-		var k := maxf(size.x / tex.x, size.y / tex.y) * BG_ZOOM
+		var k := maxf(size.x / tex.x, size.y / tex.y) * (TAC_BG_ZOOM if tactics else BG_ZOOM)
 		_scene.size = tex * k
 		_scene.position = Vector2((size.x - _scene.size.x) / 2, size.y - _scene.size.y)
 	for u in _cards:
@@ -1701,7 +1917,7 @@ func _build_top_bar() -> void:
 	_auto_button.pressed.connect(func() -> void: _on_auto_toggled(not _auto))
 	buttons.add_child(_auto_button.get_parent())
 	_fast_button = _small_round("速", "1倍速")
-	_fast_button.pressed.connect(func() -> void: _set_fast(not _fast))
+	_fast_button.pressed.connect(func() -> void: _set_speed(SPEEDS[(SPEEDS.find(_speed) + 1) % SPEEDS.size()]))
 	buttons.add_child(_fast_button.get_parent())
 	var log_button := _small_round("记", "战报")
 	log_button.pressed.connect(func() -> void: _log_panel.visible = not _log_panel.visible)
@@ -1710,7 +1926,7 @@ func _build_top_bar() -> void:
 	quit_button.pressed.connect(_ask_flee)
 	buttons.add_child(quit_button.get_parent())
 	# 记住上一次选的速度
-	_set_fast(Prefs.get_value("battle", "fast", false))
+	_set_speed(Prefs.battle_speed())
 
 	# 「记」：最近的战斗记录，平时收着
 	_log_panel = PanelContainer.new()
@@ -1743,12 +1959,13 @@ func _small_round(text: String, caption: String, fill := Color(INK, 0.85)) -> Bu
 	return b
 
 
-func _set_fast(on: bool) -> void:
-	_fast = on
-	Engine.time_scale = 2.0 if on else 1.0
-	Prefs.set_value("battle", "fast", on)
-	_set_lit(_fast_button, on)
-	(_fast_button.get_meta("caption") as Label).text = "2倍速" if on else "1倍速"
+## 切倍速，记下来下一仗接着用。
+func _set_speed(k: int) -> void:
+	_speed = k
+	Engine.time_scale = float(k)
+	Prefs.set_battle_speed(k)
+	_set_lit(_fast_button, k > 1)
+	(_fast_button.get_meta("caption") as Label).text = "%d倍速" % k
 
 
 ## 开着的开关、能放的组合技：圆钮描金边。
@@ -1806,7 +2023,7 @@ func _build_bottom_bar() -> void:
 	_hud.add_child(_actor_bust)
 	_actor_bust.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	_actor_bust.offset_left = -12
-	_actor_bust.offset_top = -214
+	_actor_bust.offset_top = TAC_BUST_TOP if tactics else -214.0
 	_actor_bust.offset_right = 206
 	_actor_bust.offset_bottom = 4
 
@@ -1841,27 +2058,36 @@ func _build_bottom_bar() -> void:
 	_intent_label.clip_text = true
 	info.add_child(_intent_label)
 
-	_attack_button = _corner_button("攻", ATTACK_SPOT, Color(INK, 0.92), PAPER, 56)
-	_skill_button = _corner_button("技", SKILL_SPOT, ENEMY_RED, PAPER, 38)
-	_guard_button = _corner_button("守", GUARD_SPOT, Color(INK, 0.9), PAPER, 32)
-	_combo_button = _corner_button("合", COMBO_SPOT, Color(INK, 0.9), PAPER, 28)
+	var attack_spot := TAC_ATTACK_SPOT if tactics else ATTACK_SPOT
+	var skill_spot := TAC_SKILL_SPOT if tactics else SKILL_SPOT
+	var guard_spot := TAC_GUARD_SPOT if tactics else GUARD_SPOT
+	var combo_spot := TAC_COMBO_SPOT if tactics else COMBO_SPOT
+	var command_spot := TAC_COMMAND_SPOT if tactics else COMMAND_SPOT
+	_attack_button = _corner_button("攻", attack_spot, Color(INK, 0.92), PAPER, 52 if tactics else 56)
+	_skill_button = _corner_button("技", skill_spot, ENEMY_RED, PAPER, 36 if tactics else 38)
+	_guard_button = _corner_button("守", guard_spot, Color(INK, 0.9), PAPER, 30 if tactics else 32)
+	_combo_button = _corner_button("合", combo_spot, Color(INK, 0.9), PAPER, 28)
 	_move_button = _corner_button("位", MOVE_SPOT, Color("2f5a54"), PAPER, 28)
-	_corner_caption(MOVE_SPOT).text = "补位"
+	_move_caption = _corner_caption(MOVE_SPOT)
+	_move_caption.text = "补位"
+	# 战棋每回合都能走位，用不着「补位」
+	_move_button.visible = not tactics
+	_move_caption.visible = not tactics
 	_move_button.pressed.connect(_toggle_move)
-	_skill_sub = _corner_caption(SKILL_SPOT)
+	_skill_sub = _corner_caption(skill_spot)
 	_cooldown_ring = CooldownRing.new()
 	_skill_button.add_child(_cooldown_ring)
 	_cooldown_ring.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_corner_caption(GUARD_SPOT).text = "防御"
-	_combo_sub = _corner_caption(COMBO_SPOT)
+	_corner_caption(guard_spot).text = "防御"
+	_combo_sub = _corner_caption(combo_spot)
 	_attack_button.pressed.connect(_choose.bind(BattleModel.Action.ATTACK))
 	_skill_button.pressed.connect(_choose.bind(BattleModel.Action.SKILL))
 	_guard_button.pressed.connect(_choose.bind(BattleModel.Action.GUARD))
 	_combo_button.pressed.connect(_choose.bind(BattleModel.Action.COMBO))
 	if model.command != &"":
 		var cname := Commands.display_name(model.command)
-		_command_button = _corner_button(cname.left(1), COMMAND_SPOT, Color("8f2a1c"), PAPER, 28)
-		_command_sub = _corner_caption(COMMAND_SPOT)
+		_command_button = _corner_button(cname.left(1), command_spot, Color("8f2a1c"), PAPER, 28)
+		_command_sub = _corner_caption(command_spot)
 		_command_sub.text = "号令·%s" % cname
 		_command_button.tooltip_text = Commands.describe(model.command)
 		_command_button.pressed.connect(_on_command)

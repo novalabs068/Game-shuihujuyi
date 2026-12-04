@@ -5,6 +5,8 @@ extends Control
 ## 点格子发出 cell_tapped。格子的位置由 BattleView 给（cell_center），这里只管画和点。
 
 signal cell_tapped(side: BattleUnit.Side, cell: Vector2i)
+## 战棋：人物不接点击，整块战场的点击都从这里发出去（点在哪），由 BattleView 判断是走位还是选人
+signal pressed_at(pos: Vector2)
 
 ## 格子的宽、高，往右上斜多少（透视）
 const CELL_W := 168.0
@@ -15,16 +17,22 @@ const MARK_COLORS := {
 	"move": Color(0.35, 0.75, 0.85, 0.34),
 	"danger": Color(0.86, 0.16, 0.1, 0.42),
 	"skill": Color(0.86, 0.2, 0.14, 0.0),
+	"range": Color(0.9, 0.35, 0.25, 0.12),
 }
 const MARK_LINES := {
 	"gold": Color("f0c060"),
 	"move": Color("7fd6e8"),
 	"danger": Color("ff5a3c"),
 	"skill": Color("ff6a4a"),
+	"range": Color(0.95, 0.5, 0.4, 0.35),
 }
 
 ## 给一格算中心点：func(side, cell) -> Vector2（BattleView 设）
 var cell_center: Callable
+## 战棋：给一格算地面四边形 func(side, cell) -> PackedVector2Array；没设就按 CELL_W、CELL_H 画斜方块
+var cell_poly: Callable
+## 战棋：要画的格子（都记在我方名下）；空着就是两方各 2×3
+var cells: Array[Vector2i] = []
 ## [side, cell] → 标记名（gold / move / danger / skill）；同一格可以有多个，用数组
 var marks: Dictionary = {}
 var _pulse := 0.0
@@ -50,6 +58,33 @@ func key(side: BattleUnit.Side, c: Vector2i) -> Array:
 	return [side, c]
 
 
+## 要画、要点的格子：[[side, cell], ...]
+func _all() -> Array:
+	var out := []
+	if not cells.is_empty():
+		for c in cells:
+			out.append([BattleUnit.Side.PLAYER, c])
+		return out
+	for side in [BattleUnit.Side.PLAYER, BattleUnit.Side.ENEMY]:
+		for c in Grid.all_cells():
+			out.append([side, c])
+	return out
+
+
+## 点在哪一格（只看要画的格子），不在格子里返回 Grid.NONE。
+func cell_at(pos: Vector2) -> Vector2i:
+	for pair: Array in _all():
+		if Geometry2D.is_point_in_polygon(pos, _cell_poly(pair[0], pair[1])):
+			return pair[1]
+	return Grid.NONE
+
+
+func _cell_poly(side: BattleUnit.Side, c: Vector2i) -> PackedVector2Array:
+	if cell_poly.is_valid():
+		return cell_poly.call(side, c)
+	return _poly(cell_center.call(side, c))
+
+
 func _poly(center: Vector2) -> PackedVector2Array:
 	var hw := CELL_W / 2
 	var hh := CELL_H / 2
@@ -61,33 +96,39 @@ func _poly(center: Vector2) -> PackedVector2Array:
 func _draw() -> void:
 	if not cell_center.is_valid():
 		return
-	for side in [BattleUnit.Side.PLAYER, BattleUnit.Side.ENEMY]:
-		for c in Grid.all_cells():
-			var center: Vector2 = cell_center.call(side, c)
-			var poly := _poly(center)
-			draw_colored_polygon(poly, Color(0.93, 0.86, 0.72, 0.06))
-			var outline := poly.duplicate()
-			outline.append(poly[0])
-			draw_polyline(outline, Color(0.93, 0.86, 0.72, 0.2), 1.5, true)
-			for mark: String in marks.get(key(side, c), []):
-				var fill: Color = MARK_COLORS[mark]
-				var line: Color = MARK_LINES[mark]
-				if mark in ["danger", "move"]:
-					var k := 0.65 + 0.35 * sin(_pulse)
-					fill.a *= k
-					line.a = 0.6 + 0.4 * k
-				if fill.a > 0.0:
-					draw_colored_polygon(poly, fill)
-				draw_polyline(outline, line, 3.0 if mark != "skill" else 2.5, true)
+	for pair: Array in _all():
+		var side: BattleUnit.Side = pair[0]
+		var c: Vector2i = pair[1]
+		var poly := _cell_poly(side, c)
+		draw_colored_polygon(poly, Color(0.93, 0.86, 0.72, 0.06))
+		var outline := poly.duplicate()
+		outline.append(poly[0])
+		draw_polyline(outline, Color(0.93, 0.86, 0.72, 0.2), 1.5, true)
+		# 淡红的射程先画，别的标记压在上面
+		var list: Array = marks.get(key(side, c), []).duplicate()
+		list.sort_custom(func(a: String, b: String) -> bool: return a == "range" and b != "range")
+		for mark: String in list:
+			var fill: Color = MARK_COLORS[mark]
+			var line: Color = MARK_LINES[mark]
+			if mark in ["danger", "move"]:
+				var k := 0.65 + 0.35 * sin(_pulse)
+				fill.a *= k
+				line.a = 0.6 + 0.4 * k
+			if fill.a > 0.0:
+				draw_colored_polygon(poly, fill)
+			draw_polyline(outline, line, 1.5 if mark == "range" else (3.0 if mark != "skill" else 2.5), true)
 
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click == null or not click.pressed or click.button_index != MOUSE_BUTTON_LEFT or not cell_center.is_valid():
 		return
-	for side in [BattleUnit.Side.PLAYER, BattleUnit.Side.ENEMY]:
-		for c in Grid.all_cells():
-			if Geometry2D.is_point_in_polygon(click.position, _poly(cell_center.call(side, c))):
-				cell_tapped.emit(side, c)
-				accept_event()
-				return
+	if not cells.is_empty():
+		pressed_at.emit(click.position)
+		accept_event()
+		return
+	for pair: Array in _all():
+		if Geometry2D.is_point_in_polygon(click.position, _cell_poly(pair[0], pair[1])):
+			cell_tapped.emit(pair[0], pair[1])
+			accept_event()
+			return

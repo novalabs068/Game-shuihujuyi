@@ -14,6 +14,8 @@ const FIGURE_HEIGHT := 206.0
 const ACTIVE_SHIFT := 30.0
 ## 脚下腰牌：纸色底、墨色字，敌人名字朱红
 const PLATE_WIDTH := 130.0
+## 精简腰牌（战棋格子小）：平时只有职业小标 + 血条、怒气条这么宽；轮到出手、被瞄准时才展开写名字
+const PLATE_WIDTH_SMALL := 64.0
 const PLATE_PAPER := Color("eee4cd")
 const PLATE_INK := Color("2a2420")
 const PLATE_RED := Color("b0261e")
@@ -55,6 +57,9 @@ var _popup_ms := -100000
 var _popup_row := 0
 var unit: BattleUnit
 var home_position := Vector2.ZERO
+## 腰牌样式（setup 之前设）：0 完整（身份印、职业、名字、血条、怒气、状态）；1 精简（职业 + 两条，出手、被瞄准时显示名字）；
+## 2 只有两条（没有纸底，出手、被瞄准时显示名字）
+var plate_mode := 0
 
 var _figure: TextureRect
 ## 身上贴的是像素小人（化墨着色器按像素格子化开）；高清小人、版画立绘都不是
@@ -147,10 +152,11 @@ func setup(p_unit: BattleUnit) -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 4)
 	v.add_child(top)
-	if IdentitySeal.COLORS.has(unit.data.rarity):
+	if IdentitySeal.COLORS.has(unit.data.rarity) and plate_mode == 0:
 		top.add_child(IdentitySeal.make(unit.data.rarity, 18))
 	# 职业小标：敌我都显示，看一眼就知道谁克谁
-	top.add_child(UiKit.role_tag(unit.data, 12))
+	if plate_mode < 2:
+		top.add_child(UiKit.role_tag(unit.data, 12))
 	# 腰牌上的名字、状态、头顶小圆标都用毛笔字（毛笔字看着小一圈，字号放大一点）
 	_name_label = UiKit.brush_label("", 18, _name_color())
 	_name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -228,13 +234,22 @@ func refresh() -> void:
 	_rage_bar.max_value = BattleUnit.RAGE_MAX
 	_rage_bar.value = unit.rage
 	_status_label.text = " ".join(unit.status_tags())
-	_status_label.visible = _status_label.text != ""
+	_status_label.visible = _status_label.text != "" and plate_mode == 0
+	if plate_mode > 0:
+		var named := _active or _targeted
+		_name_label.visible = named
+		var w := PLATE_WIDTH if named else PLATE_WIDTH_SMALL
+		_plate.custom_minimum_size.x = w
+		_plate.size.x = w
+		_plate.position.x = (CARD_SIZE.x - w) / 2
 	var border := PLATE_INK
 	if _active:
 		border = UiKit.GOLD
 	elif _targeted and not dead:
 		border = PLATE_RED
 	var plate_style := UiKit.box(PLATE_PAPER, border, 3 if (_active or _targeted) else 2, 3)
+	if plate_mode == 2 and not (_active or _targeted):
+		plate_style = UiKit.box(Color(0.1, 0.08, 0.06, 0.55), Color(0, 0, 0, 0), 0, 2)
 	plate_style.content_margin_left = 6
 	plate_style.content_margin_right = 6
 	plate_style.content_margin_top = 2

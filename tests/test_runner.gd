@@ -104,6 +104,8 @@ func _initialize() -> void:
 		"test_foreign_martial_and_role_talents",
 		"test_story_placeholders",
 		"test_simulated_win_rate",
+		"test_tactics_board",
+		"test_tactics_sim",
 	]:
 		if call(t) != true:
 			failed += 1
@@ -3039,4 +3041,108 @@ func test_jpg_loader() -> bool:
 		status = ResourceLoader.load_threaded_get_status(tile)
 	check_eq(status, ResourceLoader.THREAD_LOAD_LOADED, "后台载入成功")
 	check(ResourceLoader.load_threaded_get(tile) is ImageTexture, "后台载入拿到 ImageTexture")
+	return true
+
+
+## 战棋：开局站位搬上大棋盘、走位步数、敌人挡路、射程、自动走位够得着人。
+func test_tactics_board() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [role_unit(&"x", UnitData.Role.WARRIOR, [500, 10, 0, 50])] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"b", UnitData.Role.ARCHER, [300, 10, 0, 100])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var a := by_id(m, &"a")
+	var b := by_id(m, &"b")
+	var x := by_id(m, &"x")
+	check(a.on_board and x.on_board, "都站上了大棋盘")
+	check_eq(a.cell(), Vector2i(3, 2), "我方战士站前排中路：第 3 列第 2 行")
+	check_eq(b.cell(), Vector2i(2, 2), "我方射手站后排：第 2 列")
+	check_eq(x.cell(), Vector2i(6, 2), "敌方战士站第 6 列")
+	m.start_next_turn()
+	check(m.current == a, "速度快的战士先动")
+	check(m.reachable_foes(a).is_empty(), "战士隔三格打不到")
+	check(Vector2i(5, 2) in m.move_cells(a), "战士走两格到敌人跟前")
+	check(not Vector2i(6, 3) in m.move_cells(a), "走不了三格")
+	check(x in m.foes_in_range_from(b, b.cell()), "射手四格内打得到")
+	m.walk(Vector2i(5, 2))
+	check_eq(a.cell(), Vector2i(5, 2), "走过去了")
+	check(x in m.reachable_foes(a), "走到跟前就打得到")
+	check(m.can_walk(Vector2i(3, 2)), "出手前可以走回原地")
+	check(not m.can_walk(Vector2i(5, 4)), "超过步数的格子走不了")
+	m.act(BattleModel.Action.ATTACK, x)
+	check(x.hp < x.max_hp, "普攻打中了")
+	# 敌人挡路：不能穿过敌人
+	var m2 := TacticsModel.new(stage, team, 1, [], 1)
+	var x2 := by_id(m2, &"x")
+	x2.row = 4
+	m2.start_next_turn()
+	check(not Vector2i(5, 2) in m2.move_cells(m2.current), "敌人挡着穿不过去")
+	check(Vector2i(4, 1) in m2.move_cells(m2.current), "可以绕过去")
+	# 自动走位：战士自己走到够得着的地方出手
+	var m3 := TacticsModel.new(stage, team, 1, [], 1)
+	m3.start_next_turn()
+	var ev := m3.act_ai()
+	check(ev.any(func(e: Dictionary) -> bool: return e["kind"] == "walk"), "自动战斗先走位")
+	check(by_id(m3, &"x").hp < by_id(m3, &"x").max_hp, "走完就打")
+	# 射手被贴身伤害减半
+	check_eq(m.distance(b, x), 4, "射手和敌人隔四格")
+	return true
+
+
+## 战棋整场自动打 1-7：都能打完，看胜率、回合数（和站桩的 test_simulated_win_rate 对照）。
+func test_tactics_sim() -> bool:
+	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
+	var heroes: Dictionary[StringName, UnitData] = {}
+	for res in GameDB.load_dir("res://data/heroes/"):
+		heroes[(res as UnitData).id] = res as UnitData
+	var combos: Array[ComboData] = []
+	for res in GameDB.load_dir("res://data/combos/"):
+		combos.append(res as ComboData)
+	var lead := UnitData.new()
+	lead.id = BattleModel.COMMANDER_ID
+	lead.display_name = "统领"
+	lead.rarity = UnitData.Rarity.PROTAGONIST
+	var lead_martial: MartialData = load("res://data/martial/ya_biao_heng_dao.tres")
+	lead.role = lead_martial.role
+	lead.skill = lead_martial.skill
+	var st := Roles.protagonist_stats(lead.role)
+	lead.base_hp = st[0]
+	lead.base_atk = st[1]
+	lead.base_def = st[2]
+	lead.base_res = st[3]
+	lead.base_spd = st[4]
+	lead.base_agi = st[5]
+	# 1-7 和景阳冈大虫（大体型头目单挑、蓄力红格）
+	var tiger := StageData.new()
+	tiger.id = "tiger"
+	tiger.enemies = [load("res://data/enemies/da_chong.tres")] as Array[UnitData]
+	tiger.enemy_level = 12
+	tiger.recommended_level = 12
+	tiger.star_round_limit = 10
+	for stage: StageData in [load("res://data/stages/stage_1_7.tres"), tiger]:
+		var stage_id := stage.id
+		for team_ids: Array in [[&"lu_zhishen", &"lin_chong", &"wu_song"], [&"sun_erniang", &"wu_song", &"an_daoquan"], [&"shi_qian", &"wu_yong", &"hua_rong"]]:
+			var team: Array[UnitData] = [lead]
+			var label := "统领+"
+			for id: StringName in team_ids:
+				team.append(heroes[id])
+				label += heroes[id].display_name
+			var wins := 0
+			var rounds := 0
+			var walks := 0
+			for n in 100:
+				var m := TacticsModel.new(stage, team, stage.recommended_level, combos, n)
+				var turns := 0
+				while m.result == BattleModel.Result.ONGOING and turns < SIM_TURN_LIMIT:
+					m.start_next_turn()
+					if m.current != null:
+						for e in m.act_ai():
+							if e["kind"] == "walk":
+								walks += 1
+					turns += 1
+				check(m.result != BattleModel.Result.ONGOING, "战棋 %s 第 %d 场打得完" % [stage_id, n])
+				if m.result == BattleModel.Result.WIN:
+					wins += 1
+					rounds += m.round_number()
+			print("  战棋 %s %s Lv%d: win %d%%, avg %.1f rounds, 每场走位 %.1f 次" % [stage_id, label, stage.recommended_level, wins, float(rounds) / maxi(wins, 1), walks / 100.0])
 	return true

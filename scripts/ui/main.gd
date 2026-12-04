@@ -187,6 +187,7 @@ func _start_story_battle(stage: StageData, resume_at: int, story: StoryData) -> 
 		_go_home(NO_TEAM_TEXT)
 		return
 	var screen := BattleView.new()
+	screen.tactics = Prefs.get_value("battle", "tactics", false)
 	screen.stage = stage
 	screen.team = GameState.battle_team()
 	screen.placement = GameState.placement()
@@ -328,6 +329,7 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 		_go_home(NO_TEAM_TEXT)
 		return
 	var screen := BattleView.new()
+	screen.tactics = Prefs.get_value("battle", "tactics", false)
 	screen.stage = stage if bonus.has("arena_round") or bonus.has("trial") else GameState.prepare_stage(stage)
 	screen.team = GameState.battle_team()
 	screen.placement = GameState.placement()

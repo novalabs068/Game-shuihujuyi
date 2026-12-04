@@ -58,4 +58,6 @@ static func _put(u: BattleUnit, c: Vector2i, taken: Dictionary) -> void:
 
 ## 排名：「前排上路」
 static func cell_name(c: Vector2i) -> String:
+	if not valid(c):
+		return "第%d列第%d行" % [c.x + 1, c.y + 1]
 	return "%s排%s路" % ["前" if c.x == 0 else "后", ["上", "中", "下"][c.y]]

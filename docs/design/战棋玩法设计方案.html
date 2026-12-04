@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>战棋玩法设计方案</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE 方案书：给游戏新手拍板用，结论先行，每条规则配一张小棋盘
+   IDEA 一本宋代兵书「阵图」：宣纸、墨线棋盘、朱砂敌、石青我、金色标要点
+   PICTURE 开头一张 10×6 大阵图，把四步和工兵同时摆在一盘棋上
+   COLOUR 宣纸底、墨字、石青（我方）、朱砂（敌方）、赭石（工事）、金（要点）
+   TYPE 思源宋体（标题）+ 思源黑体（正文）
+   LAYOUT 题头一行 → 大阵图配图例 → 每步一节：左文右图；手机上竖排 */
+:root{color-scheme:light dark;--bg:light-dark(#f2ead8,#17140f);--paper:light-dark(#fbf6ea,#221e17);--ink:light-dark(#1d1a15,#efe6d2);--mute:light-dark(#6b6152,#a89c86);--line:light-dark(#cfc2a4,#4a4234);--we:light-dark(#2c5a7a,#6aa6cf);--foe:light-dark(#a8352a,#e0705f);--gold:light-dark(#b8892c,#e2b65a);--earth:light-dark(#8a6034,#c3915a);--move:light-dark(#2c5a7a33,#6aa6cf3a);--range:light-dark(#a8352a2a,#e0705f33)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans SC","PingFang SC","Hiragino Sans GB",sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-family:"Noto Serif SC","Songti SC",serif;line-height:1.15;letter-spacing:-.01em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px);font-weight:900}
+h2{font-size:clamp(24px,3.2vw,32px);font-weight:900;margin-bottom:6px}
+h3{font-size:19px;font-weight:600;margin:0 0 4px}
+p{margin:6px 0 10px;max-width:68ch}
+.lead{font-size:17px;max-width:62ch}
+.draft{display:inline-block;font-size:13px;color:var(--foe);border:1px solid var(--foe);border-radius:3px;padding:0 6px;margin-left:8px;vertical-align:middle}
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+.board{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px}
+.board svg{display:block;width:100%;height:auto}
+.legend{display:grid;gap:8px;font-size:15px}
+.legend div{display:flex;gap:10px;align-items:baseline}
+.sw{flex:none;width:18px;height:18px;border-radius:3px;border:1px solid var(--line);transform:translateY(3px)}
+.sw.c{border-radius:50%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin:16px 0 4px}
+.stat{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.stat b{display:block;font:900 clamp(26px,3vw,32px)/1.1 "Noto Serif SC",serif;color:var(--foe);white-space:nowrap}
+.stat span{font-size:14px;color:var(--mute)}
+.step{border-top:1px solid var(--line)}
+.step .head{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-bottom:8px}
+.step .tag{font:600 15px "Noto Serif SC",serif;color:var(--gold)}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,190px);gap:14px;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px}
+.rule p{font-size:15px;margin:4px 0}
+.rule .num{color:var(--gold);font-weight:600}
+.why{font-size:14px;color:var(--mute)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--paper)}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-family:"Noto Serif SC",serif;white-space:nowrap}
+td.nm{white-space:nowrap;font-weight:600}
+.kind{white-space:nowrap;color:var(--gold);font-weight:600}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px}
+.card p{font-size:15px;margin:4px 0}
+.card .board{border:0;padding:0;margin-bottom:8px;background:none}
+.src{font-size:14px;color:var(--mute);border-left:3px solid var(--line);padding-left:10px;margin:8px 0}
+.ask{counter-reset:a;list-style:none;padding:0;margin:14px 0 0;display:grid;gap:10px}
+.ask li{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px 12px 52px;position:relative}
+.ask li::before{counter-increment:a;content:counter(a);position:absolute;left:14px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--foe);color:#fff;font:600 15px/26px "Noto Serif SC",serif;text-align:center}
+.order{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.order span{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:4px 14px;font-size:15px;white-space:nowrap}
+.order i{font-style:normal;color:var(--gold);align-self:center}
+@media(max-width:900px){.top{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.cols3{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.rule{grid-template-columns:1fr}.rule .board{max-width:260px}.cols3{grid-template-columns:1fr}table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 0}}
+.pairs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:15px}
+.pair .a{color:var(--we);font-weight:600}.pair .b{color:var(--foe);font-weight:600;text-align:right}.pair i{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.pair small{grid-column:1/-1;color:var(--mute);font-size:14px}
+@media(max-width:900px){.pairs{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.pairs{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="band">
+<div class="wrap">
+<h1>战棋玩法设计方案<span class="draft">草稿，待你拍板</span></h1>
+<p class="lead">目标：让每位好汉在每个回合都有事做，站在哪一格要有讲究。分四步走，另外加一套「工兵」：陶宗旺这类好汉在战场上修墙、立栅、搭箭楼。地形和工事是同一套「格子上的东西」，可以一起做。</p>
+<div class="top">
+<div class="board" id="hero"></div>
+<div>
+<div class="legend">
+<div><span class="sw c" style="background:var(--we)"></span><span><b>石青圆</b>：我方好汉（字是名字的第一个字）</span></div>
+<div><span class="sw c" style="background:var(--foe)"></span><span><b>朱砂圆</b>：敌人</span></div>
+<div><span class="sw" style="background:var(--move)"></span><span>蓝格：这回合能走到的地方</span></div>
+<div><span class="sw" style="background:var(--range)"></span><span>红格：打得到的范围</span></div>
+<div><span class="sw" style="background:var(--earth)"></span><span>赭石块：土墙、木栅、箭楼等工事或地形</span></div>
+<div><span class="sw" style="background:var(--gold)"></span><span>金线：推、跳、换位的方向</span></div>
+</div>
+<p class="why" style="margin-top:14px">这一盘里：陶宗旺在中路修了两堵土墙，敌人只能从上下两边绕；花荣站上箭楼射得更远；鲁智深和时迁一前一后夹住一个敌人（时迁在背后，算背刺）；武松一拳把敌人打退一格；安道全没人可救时隔两格出手。</p>
+<div class="stats">
+<div class="stat"><b>81%</b><span>安道全白走的回合</span></div>
+<div class="stat"><b>49%</b><span>四近战队里统领白走</span></div>
+<div class="stat"><b>36%</b><span>吴用白走（走得慢）</span></div>
+</div>
+<p class="why">数据来自 1-7 关，三支队伍各自动打 100 场。白走 = 轮到他了却既没打出伤害也没加血。</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band step">
+<div class="wrap">
+<div class="head"><h2>第一步　人人有事做</h2><span class="tag">改动小，先做</span></div>
+<p>只改规则，不动画面。白走主要卡在三处：近战挤不进去、没人受伤时治疗闲着、射手和道士追不上。</p>
+<div class="rules" id="step1"></div>
+</div>
+</section>
+
+<section class="band step">
+<div class="wrap">
+<div class="head"><h2>第二步　站位有讲究</h2><span class="tag">战棋好玩的关键</span></div>
+<p>现在站在哪格只决定打不打得着。加上下面四条，同样一队人站法不同，结果会差很多。自动战斗也会照这些规则找位置，敌人同样会用。</p>
+<div class="rules" id="step2"></div>
+</div>
+</section>
+
+<section class="band step">
+<div class="wrap">
+<div class="head"><h2>第三步　好汉的棋盘绝活</h2><span class="tag">草稿，逐位确认</span></div>
+<p>不改绝招名字，只给已有的绝招加一个在棋盘上的效果，尽量贴原著里他是怎么打的。分六类，下表先给出人物最鲜明的 24 位，其余好汉先按职业给通用效果（战士打退、刺客绕后、射手越人、道士控格、治疗扩范围）。</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>类型</th><th>好汉</th><th>棋盘效果（草稿）</th><th>原著由来</th></tr></thead>
+<tbody id="heroes"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band step">
+<div class="wrap">
+<div class="head"><h2>第三步（对面）　敌人的棋盘绝招</h2><span class="tag">势均力敌</span></div>
+<p>好汉会推、会跳、会修墙，敌人也要有对应的手段，不然一边倒。做法分三层：每种好汉绝活都有一种敌人手段能克它；小兵按出身各带一个本事；每个头目有一招自己的棋盘绝招。<b>敌人放大招前一回合，要落的格子先标红</b>（现在头目蓄力就是这样），你看得见就躲得开，输了也服气。</p>
+<h3 style="margin-top:16px">一招克一招</h3>
+<div class="pairs" id="pairs"></div>
+<div class="rules" id="foeboards"></div>
+<h3 style="margin-top:22px">小兵：按出身各带一个本事</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>出身</th><th>都有谁</th><th>棋盘本事（草稿）</th></tr></thead>
+<tbody id="mobs"></tbody>
+</table>
+</div>
+<h3 style="margin-top:22px">头目：一人一招</h3>
+<p>游戏里现有 27 个头目，全部给出棋盘效果。招名用的是现在游戏里的，只加效果。</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>类型</th><th>头目</th><th>招</th><th>棋盘效果（草稿）</th></tr></thead>
+<tbody id="bosses"></tbody>
+</table>
+</div>
+<p class="src">以后的大仗（祝家庄、曾头市、高唐州、连环马……）的敌将也照这个办法配，并且和我方好汉对上：祝家庄的挠钩对付会跳的好汉，曾头市的陷坑要吴用来看，呼延灼的连环马要汤隆的钩镰枪来破，高廉的妖法要公孙胜来破。</p>
+</div>
+</section>
+
+<section class="band step">
+<div class="wrap">
+<div class="head"><h2>第四步　战场地形</h2><span class="tag">背景保持平地</span></div>
+<p>背景还是那张水平的平地，地形是另外画的小物件（青石、草垛、树丛……），按格子摆上去。这样同一张背景可以摆出不同的阵势，格子也一直贴着地面。每个地点有几套固定摆法，进战斗时随机挑一套。</p>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>地形</th><th>效果</th><th>会出现在</th></tr></thead>
+<tbody id="terrain"></tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section class="band step">
+<div class="wrap">
+<div class="head"><h2>工兵：在战场上修工事</h2><span class="tag">可以做，建议这样做</span></div>
+<p>可以引入，而且很合水浒：梁山的城墙、房屋、军器都是专人管的。我的建议是<b>不新开第六个职业</b>（那样职业克制、属性表、职业秘籍都得重算），而是把「修工事」做成一类绝招，交给原著里管营造的几位好汉。他们目前都还没进游戏，要先定装、画立绘。</p>
+<div class="cols3" id="eng"></div>
+<h3 style="margin-top:22px">工事的通用规则</h3>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>规则</th><th>内容（草稿数值）</th></tr></thead>
+<tbody id="engrules"></tbody>
+</table>
+</div>
+<p class="src">敌人也会修：曾头市挖陷坑（原著里是吴用识破的），祝家庄有盘陀路，呼延灼摆连环马。打这几处时，我方带上对应的好汉会有专门的解法，比如带吴用能看见陷坑，带汤隆的钩镰枪专破连环马。</p>
+</div>
+</section>
+
+<section class="band step">
+<div class="wrap">
+<h2>做的顺序和要你拍板的事</h2>
+<div class="order"><span>第一步 人人有事做</span><i>→</i><span>第二步 站位</span><i>→</i><span>格子物件系统（地形＋工事）</span><i>→</i><span>好汉绝活和对应的敌人绝招，成对加</span><i>→</i><span>工兵好汉进游戏</span></div>
+<p>每一步做完都跑同样的模拟，把白走比例、胜率、回合数前后对比给你看，再打试玩包。</p>
+<ol class="ask">
+<li><b>第一步四条</b>（斜着打、换位、治疗有事做、射手道士走 2 格）是不是都做？</li>
+<li><b>第二步的数</b>：夹击 +20%、背刺 +30%、护卫替挡三成、组合技两人相距 2 格以内。先这样试，还是有想改的？</li>
+<li><b>第三步的绝活表</b>（好汉 24 位、敌方小兵 9 类、头目 27 个）：方向对不对？有没有哪位你觉得不像他？敌人放大招前先标红格，同意吗？</li>
+<li><b>工兵</b>：同意「不开新职业、做成绝招」吗？第一个先做谁：陶宗旺（修墙）、李云（木栅、箭楼）还是汤隆（铁蒺藜、钩镰枪）？</li>
+<li><b>地形</b>：每个地点几套固定摆法里随机挑一套，可以吗？还是希望每场都完全随机？</li>
+</ol>
+</div>
+</section>
+
+<script>
+{
+const C=46;
+const css=n=>`var(--${n})`;
+function board(spec){
+  const W=spec.c*C,H=spec.r*C;
+  let s=`<svg viewBox="-2 -2 ${W+4} ${H+4}" role="img" aria-label="${spec.label||'棋盘示意'}">`;
+  s+=`<defs><marker id="ah${spec.id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${css('gold')}"/></marker></defs>`;
+  for(let y=0;y<spec.r;y++)for(let x=0;x<spec.c;x++)s+=`<rect x="${x*C}" y="${y*C}" width="${C}" height="${C}" fill="none" stroke="${css('line')}" stroke-width="1"/>`;
+  for(const [x,y,k] of spec.marks||[])s+=`<rect x="${x*C+1}" y="${y*C+1}" width="${C-2}" height="${C-2}" fill="${css(k)}"/>`;
+  for(const [x,y,k] of spec.blocks||[]){
+    const px=x*C,py=y*C;
+    if(k==='wall')s+=`<rect x="${px+5}" y="${py+9}" width="${C-10}" height="${C-14}" rx="3" fill="${css('earth')}"/><rect x="${px+5}" y="${py+9}" width="${C-10}" height="6" rx="2" fill="#fff" opacity=".22"/>`;
+    else if(k==='fence')s+=`${[10,19,28,37].map(dx=>`<rect x="${px+dx-2}" y="${py+8}" width="4" height="${C-14}" fill="${css('earth')}"/>`).join('')}<rect x="${px+5}" y="${py+18}" width="${C-10}" height="4" fill="${css('earth')}"/>`;
+    else if(k==='tower')s+=`<rect x="${px+3}" y="${py+3}" width="${C-6}" height="${C-6}" rx="4" fill="none" stroke="${css('earth')}" stroke-width="3"/>`;
+    else if(k==='pit')s+=`<ellipse cx="${px+C/2}" cy="${py+C/2}" rx="${C/2-6}" ry="${C/3-4}" fill="${css('ink')}" opacity=".55"/>`;
+    else if(k==='rock')s+=`<path d="M${px+7} ${py+C-8}Q${px+10} ${py+12} ${px+24} ${py+10}Q${px+C-6} ${py+14} ${px+C-7} ${py+C-8}z" fill="${css('mute')}"/>`;
+    else if(k==='hay')s+=`<ellipse cx="${px+C/2}" cy="${py+C/2+3}" rx="${C/2-7}" ry="${C/2-10}" fill="${css('gold')}" opacity=".8"/>`;
+  }
+  for(const [x1,y1,x2,y2,dash] of spec.arrows||[])s+=`<line x1="${x1*C+C/2}" y1="${y1*C+C/2}" x2="${x2*C+C/2}" y2="${y2*C+C/2}" stroke="${css('gold')}" stroke-width="3" ${dash?'stroke-dasharray="5 4"':''} marker-end="url(#ah${spec.id})"/>`;
+  for(const [x,y,side,t] of spec.units||[]){
+    const cx=x*C+C/2,cy=y*C+C/2;
+    s+=`<ellipse cx="${cx}" cy="${cy+15}" rx="14" ry="4" fill="#000" opacity=".15"/><circle cx="${cx}" cy="${cy}" r="16" fill="${css(side)}"/><circle cx="${cx}" cy="${cy}" r="16" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2"/><text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="17" font-weight="600" fill="#fff" font-family="Noto Serif SC,serif">${t}</text>`;
+  }
+  return s+'</svg>';
+}
+let id=0;const B=o=>{o.id=++id;return board(o)};
+document.getElementById('hero').innerHTML=B({c:10,r:6,label:'大阵图',
+  marks:[[7,1,'range'],[7,4,'range'],[2,2,'move'],[3,2,'move']],
+  blocks:[[5,2,'wall'],[5,3,'wall'],[1,4,'tower']],
+  arrows:[[6,4,7,4]],
+  units:[[1,4,'we','花'],[4,2,'we','陶'],[1,2,'we','安'],[6,1,'we','鲁'],[8,1,'we','时'],[5,4,'we','武'],[4,4,'we','统'],[7,1,'foe','敌'],[7,4,'foe','敌'],[8,3,'foe','敌'],[8,0,'foe','敌'],[9,2,'foe','虎']]});
+
+const step1=[
+ ['近战可以斜着打','打一格的好汉，斜对角的敌人也打得着。一个敌人身边能站着打它的格子从 <span class="num">4 个变成 8 个</span>，四个近战一起上也不会挤在后面干等。',{c:4,r:4,marks:[[0,0,'range'],[1,0,'range'],[2,0,'range'],[0,1,'range'],[2,1,'range'],[0,2,'range'],[1,2,'range'],[2,2,'range']],units:[[1,1,'foe','敌'],[0,0,'we','统'],[2,2,'we','鲁'],[0,2,'we','林']]},'统领四近战队白走 49%'],
+ ['和队友换位','走到相邻队友的格子上就互换位置，<span class="num">每回合一次</span>，不算出手。挤住了可以换出空位，也能把快倒下的队友换到后面。',{c:4,r:3,units:[[1,1,'we','统'],[2,1,'we','鲁'],[3,1,'foe','敌']],arrows:[[1,1,2,1],[2,1,1,1]]},'近战挤不进、伤员撤不下'],
+ ['治疗没事做时也出手','没人掉血时，治疗可以<span class="num">隔 2 格轻打一下（五成伤害）</span>，或者给挨打最多的队友套一层护盾（<span class="num">他气血上限的一成</span>，挡一次伤害）。自动战斗优先给护盾。',{c:5,r:3,marks:[[0,0,'range'],[1,0,'range'],[1,1,'range'],[2,1,'range'],[0,2,'range'],[1,2,'range']],units:[[0,1,'we','安'],[2,1,'foe','敌']]},'安道全白走 81%'],
+ ['射手和道士每回合走 2 格','现在只能走 1 格，敌人一挪开就要白花一回合去追。<span class="num">改成 2 格</span>，和战士一样。刺客 3 格、治疗 1 格不变。',{c:5,r:3,marks:[[0,1,'move'],[1,0,'move'],[1,2,'move'],[2,1,'move'],[3,1,'move'],[2,0,'move'],[2,2,'move'],[1,1,'move']],units:[[1,1,'we','吴'],[4,1,'foe','敌']]},'吴用白走 36%、花荣 26%']
+];
+const step2=[
+ ['夹击','一个敌人两边（左右、上下或斜对角）都站着我方好汉，它受到的伤害 <span class="num">+20%</span>。敌人也能夹击我们，站位不能只顾往前冲。',{c:4,r:3,units:[[0,1,'we','鲁'],[1,1,'foe','敌'],[2,1,'we','林']],marks:[[1,1,'range']]},'让「围上去」有回报'],
+ ['背刺','刺客从敌人背后（敌阵那一侧）出手，伤害 <span class="num">+30%</span>，还能和夹击叠加。刺客走 3 格，绕后正好用得上。',{c:4,r:3,units:[[1,1,'foe','敌'],[0,1,'we','统'],[3,0,'we','时']],arrows:[[3,0,2,1,1]]},'刺客要绕后才吃香'],
+ ['护卫','战士身边一圈有队友挨打，战士替他挡 <span class="num">三成伤害</span>（自己按防御再减）。射手和治疗躲在战士旁边才安全。',{c:4,r:3,units:[[1,1,'we','林'],[0,1,'we','花'],[3,1,'foe','敌']],marks:[[0,0,'move'],[0,1,'move'],[0,2,'move'],[1,0,'move'],[1,2,'move'],[2,0,'move'],[2,1,'move'],[2,2,'move']]},'后排有了排兵布阵的理由'],
+ ['组合技要两人靠近','现在组合技不管距离。改成两位搭档相距 <span class="num">2 格以内</span>才能放，要先把人凑到一起。棋盘上会给搭档之间连一条金线提示。',{c:5,r:3,units:[[0,1,'we','鲁'],[2,1,'we','林'],[4,1,'foe','敌']],arrows:[[0,1,2,1,1]]},'组合技从白给变成要布置']
+];
+const rule=r=>`<div class="rule"><div><h3>${r[0]}</h3><p>${r[1]}</p><p class="why">解决：${r[3]}</p></div><div class="board">${B(Object.assign({label:r[0]},r[2]))}</div></div>`;
+document.getElementById('step1').innerHTML=step1.map(rule).join('');
+document.getElementById('step2').innerHTML=step2.map(rule).join('');
+
+const heroes=[
+ ['推','武松','一拳把敌人打退一格；后面是墙、石头或人，额外受伤并晕一回合','景阳冈打虎、醉打蒋门神'],
+ ['推','呼延灼','连环马：沿一行直冲到底，路上的敌人全被推开一格','连环马阵'],
+ ['远','林冲','长枪刺到同一直线上 2 格，两格里的敌人都打','八十万禁军枪棒教头'],
+ ['远','花荣','箭越过挡在中间的人和矮墙，射程不受阻挡','百步穿杨、射雁'],
+ ['远','李应','飞刀打成一个扇面，前方三格','五口飞刀'],
+ ['圈','鲁智深','禅杖扫身边一圈八格','倒拔垂杨柳、大闹野猪林'],
+ ['圈','李逵','先冲进人堆（走 3 格），再砍身边一圈','双斧排头砍去'],
+ ['跳','时迁','跳到任意一个敌人身后，紧接着背刺','鼓上蚤，飞檐走壁'],
+ ['跳','雷横','可以跳过一格（人或矮墙）','插翅虎，跳涧'],
+ ['跳','戴宗','这回合多走 3 格，可以带一位队友一起走','神行太保'],
+ ['跳','王定六','出手后还能再走 2 格','活闪婆，跑得快'],
+ ['挪人','吴用','把一位队友挪到 3 格内任意空格（不算他出手）','智多星调兵'],
+ ['挪人','朱仝','和一位受伤队友换位，替他挨下一击','义释宋江、雷横'],
+ ['挪人','黄信','身边一圈敌人不能穿过他（拦路）','镇三山'],
+ ['控格','阮小二','撒网罩住一格，里面的敌人一回合不能走','太岁撒网，水上擒人'],
+ ['控格','孙二娘','在一格放药酒，敌人踩上就晕','十字坡蒙汗药'],
+ ['控格','白胜','摆一担酒，敌人走过去会停下来喝','黄泥冈卖酒'],
+ ['控格','秦明','火烧一条线，两回合内站在上面的人掉血','霹雳火'],
+ ['控格','凌振','火炮轰 3×3，专门拆工事','轰天雷火炮'],
+ ['控格','朱贵','开战前可以藏在任意空格，第一回合先手偷袭','旱地忽律，开酒店做眼线'],
+ ['助','郁保四','插一面帅旗占一格，旗边一圈我方攻击 +15%','险道神，掌帅字旗'],
+ ['助','宋江','及时甘霖：身边两格内都回血','及时雨'],
+ ['助','安道全','治疗距离加 1，能隔着人救','神医'],
+ ['助','公孙胜、樊瑞','召唤出的人落在你点的格子上','入云龙、混世魔王法术']
+];
+document.getElementById('heroes').innerHTML=heroes.map(h=>`<tr><td class="kind">${h[0]}</td><td class="nm">${h[1]}</td><td>${h[2]}</td><td>${h[3]}</td></tr>`).join('');
+
+const terrain=[
+ ['青石、大树','挡路；站在后面的人受远程伤害减半（掩护）','景阳冈、野猪林、黄泥冈'],
+ ['草垛、柴堆','挡路；被火打到会烧起来，烧到旁边的人','史家村打麦场、祝家庄'],
+ ['水洼、浅滩','走进去这回合不能再走；阮家兄弟不受影响','石碣村、梁山泊、浔阳江'],
+ ['高台、土坡顶','射手站上去射程 +1','清风寨、少华山、二龙山'],
+ ['酒桌、板凳','矮的挡路，雷横、时迁能跳过','十字坡、快活林、酒店'],
+ ['盘陀路','走错的格子会被绊住（带石秀或熟路的好汉能看见对的路）','祝家庄']
+];
+document.getElementById('terrain').innerHTML=terrain.map(t=>`<tr><td class="nm">${t[0]}</td><td>${t[1]}</td><td>${t[2]}</td></tr>`).join('');
+
+const eng=[
+ ['陶宗旺','修土墙',{c:5,r:3,blocks:[[2,0,'wall'],[2,1,'wall']],units:[[1,1,'we','陶'],[4,1,'foe','敌']]},'在身边 2 格内修一堵土墙，挡路、挡近战，墙后受远程伤害减半。绝招一次修一排三堵。','原著：九尾龟，使一把铁锹，上梁山后专管修筑城垣。'],
+ ['李云','木栅和箭楼',{c:5,r:3,blocks:[[2,1,'fence'],[0,0,'tower']],units:[[1,1,'we','李'],[0,0,'we','花'],[4,1,'foe','敌']]},'立木栅（敌人不能穿过，要先拆）；绝招搭一座箭楼，射手站上去射程 +1、受近战伤害少三成。','原著：青眼虎，梁山上监造房屋厅堂。'],
+ ['汤隆','铁蒺藜和钩镰枪',{c:5,r:3,blocks:[[2,0,'pit'],[2,2,'pit']],units:[[1,1,'we','汤'],[4,1,'foe','马']]},'暗中撒铁蒺藜，敌人踩上停一回合、掉血（敌人看不见）。钩镰枪打骑兵伤害翻倍，专破连环马。','原著：金钱豹子，铁匠出身，赚徐宁上山教钩镰枪破连环马。']
+];
+document.getElementById('eng').innerHTML=eng.map(e=>`<div class="card"><h3>${e[0]}　<span style="color:var(--earth)">${e[1]}</span></h3><div class="board">${B(Object.assign({label:e[0]},e[2]))}</div><p>${e[3]}</p><p class="why">${e[4]}</p></div>`).join('');
+
+const engrules=[
+ ['算不算出手','修一般工事算这回合的出手（不能再打人）；绝招一次修好几处'],
+ ['数量','每位工兵场上最多同时有 3 处工事，再修就拆掉最早那处'],
+ ['结实程度','土墙气血 = 修墙人气血上限的四成；木栅三成；工事不会动、不会还手'],
+ ['怎么拆','敌我都能打工事；战士打工事伤害翻倍，凌振一炮全拆'],
+ ['自动战斗','工兵会在敌人冲向我方后排的路上修墙，在射手身边搭箭楼'],
+ ['敌人也会修','曾头市陷坑、祝家庄盘陀路、官军拒马；带对应好汉可破（吴用看陷坑、石秀认路、汤隆破马）']
+];
+document.getElementById('engrules').innerHTML=engrules.map(r=>`<tr><td class="nm">${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+const pairs=[
+ ['推（武松打退）','拉（挠钩、锁链）','你把人推开，他把人钩回去'],
+ ['跳（时迁、雷横）','拦（结阵、拒马）','跳不过两人并肩站的阵'],
+ ['远（林冲、花荣）','掩护（盾手、躲石后）','远程打掩护后的人减半'],
+ ['圈（鲁智深、李逵）','散开（狼群、喽啰）','敌人不再挤成一团给你扫'],
+ ['挪人（吴用、戴宗）','锁人（衙役、都头）','被锁住的好汉挪不动、换不了位'],
+ ['控格、工事（阮小二、陶宗旺）','拆、埋（山贼、富安）','敌人会拆你的墙，也会埋你看不见的坑']
+];
+document.getElementById('pairs').innerHTML=pairs.map(p=>`<div class="pair"><span class="a">${p[0]}</span><i>对</i><span class="b">${p[1]}</span><small>${p[2]}</small></div>`).join('');
+const foeb=[
+ ['大虫一扑（先标红再扑）','大虫蓄力一回合，扑的落点和身边一圈先标红；下一回合跳过去，红格里的人被扑倒晕一回合。站在红格外就没事。',{c:6,r:3,marks:[[1,0,'range'],[2,0,'range'],[3,0,'range'],[1,1,'range'],[3,1,'range'],[1,2,'range'],[2,2,'range'],[3,2,'range'],[2,1,'range']],units:[[5,1,'foe','虎'],[2,1,'we','武'],[0,1,'we','安']],arrows:[[5,1,3,1,1]]},'看得见、躲得开'],
+ ['何涛锁拿（拉）','铁链甩出 3 格，把一位好汉拉到他身前。专门对付躲在后排的射手和治疗，战士站在前面挡住链子就拉不到。',{c:6,r:3,units:[[5,1,'foe','何'],[1,1,'we','花'],[3,0,'we','林']],arrows:[[1,1,4,1]]},'后排不再绝对安全'],
+ ['官兵结阵（拦）','两个以上官兵并肩站，阵前一排时迁、雷横跳不过去，背刺也不加成。要先打散阵脚，或者从两头绕。',{c:6,r:3,units:[[3,0,'foe','兵'],[3,1,'foe','兵'],[3,2,'foe','兵'],[1,1,'we','时']],marks:[[3,0,'range'],[3,1,'range'],[3,2,'range']]},'对付跳和背刺'],
+ ['富安暗设圈套（埋）','在我方必经的格子上埋陷阱，玩家看不见（吴用、时迁在场能看见），踩上停一回合。和汤隆的铁蒺藜正好一对。',{c:6,r:3,blocks:[[2,0,'pit'],[3,2,'pit']],units:[[5,1,'foe','富'],[0,1,'we','鲁']]},'敌方的工兵']
+];
+document.getElementById('foeboards').innerHTML=foeb.map(rule).join('');
+const mobs=[
+ ['官兵、衙役','都监府亲兵、太尉府亲兵、高府家丁、张团练、巡街衙役、董超、薛霸','结阵：并肩站时防御 +15%、阵前跳不过；衙役铁尺锁人，锁住的好汉一回合不能走'],
+ ['弓手','官兵弓手、林中弓手、水寇箭手、梁山喽啰、响马、掷砖泼皮','齐射：两个弓手打同一人时都 +20%；掷砖泼皮的砖能越过人'],
+ ['泼皮、打手','泼皮、泼皮头、赌坊打手、西门府打手、肉铺伙计、蒋门神徒弟','一拥而上：同伴挨打，身边的泼皮都朝打人的好汉围过去，凑夹击'],
+ ['野兽','野狼、野猪','狼专绕后咬落单的；野猪直线冲撞，把人顶开一格'],
+ ['山贼、强人','二龙山喽啰、山贼头目、林中强人、梁山小头目、马贼','埋伏：开战藏在树丛、石后，走近才现身；喽啰会拆我方工事（伤害翻倍）'],
+ ['水寇','水寇、浪里蛟手下','水里不减速，还能潜到水下躲一回合'],
+ ['帮闲、差拨','帮闲、差拨','使绊子：被点名的好汉下回合少走 1 格'],
+ ['刺客类','青草蛇李四、过街老鼠张三、盗墓贼、飞天夜叉丘小乙','专挑治疗和射手，从侧面绕过去'],
+ ['护院僧、庄客','护院僧、练棍庄客','棍子打两格直线，和林冲的枪一样']
+];
+document.getElementById('mobs').innerHTML=mobs.map(m=>`<tr><td class="nm">${m[0]}</td><td>${m[1]}</td><td>${m[2]}</td></tr>`).join('');
+const bosses=[
+ ['推','吊睛白额大虫','一扑','蓄力后扑到 3 格内，落点一圈扑倒晕一回合'],
+ ['推','野猪王','横冲直撞','沿一行直冲，撞到的人推开一格，撞墙会自己晕'],
+ ['推','蒋门神','泰岳争跤','抓住身前一人摔到身后一格（摔进敌阵）'],
+ ['推','擂台教头','泰山压顶','跳起砸下，落点一圈都推开'],
+ ['圈','生铁佛崔道成','生铁佛压顶','身边一圈都打，身边人越多越狠'],
+ ['圈','邓龙','开山大砍','前面一竖排三格一起砍'],
+ ['圈','监寺僧','降魔棍','横扫身前三格'],
+ ['跳','西门庆','袖里藏刀','闪到我方治疗或射手身边捅一刀'],
+ ['跳','浪里蛟','翻江刺','从一处水格钻出来，到任意水格出手'],
+ ['跳','过街虎马彪','猛虎下山','从高处扑下，落地这一击翻倍'],
+ ['拉','缉捕使臣何涛','锁拿','铁链拉一位 3 格内的好汉到身前'],
+ ['拉','捕盗巡检','索拿劈刀','套索拉人，拉过来接着劈'],
+ ['锁','华阴县都头','锁链缠腿','缠住一人两回合不能走、不能换位'],
+ ['锁','催租恶吏','锁链抽打','链子抽一条直线，被抽到的少走 1 格'],
+ ['锁','泼皮牛二','（现在没有招，新加）','贴上谁，谁就走不开（原著缠住杨志卖刀）'],
+ ['指挥','团练使黄安','团练围捕','全体小兵朝一位好汉合围，夹击加成翻倍'],
+ ['指挥','西门府恶奴来旺','狗仗人势','站在西门庆身边时攻击 +30%，替他挡刀'],
+ ['指挥','邓龙余党刁五','独眼狼刀','专砍身边没有队友的落单好汉，伤害 +50%'],
+ ['埋','富安','暗设圈套','埋两处看不见的陷阱'],
+ ['埋','陆谦','背后捅刀','开战藏起来，从背后出手伤害翻倍（原著火烧草料场）'],
+ ['埋','张都监','设局陷害','把一格标成「埋伏」，好汉走进去四面亲兵现身'],
+ ['工事','王伦','白衣暗算','立木栅守寨门，躲在栅后放冷箭'],
+ ['工事','聚赌泼皮头','掀翻赌桌','掀桌把身边的人推开，桌子留在原地挡路'],
+ ['工事','破落户刘三','撒泼打滚','滚到一格躺下挡路，打他要先挨一下'],
+ ['远','赌坊庄家','掷骰暗器','骰子弹射，连打三人'],
+ ['召','野猪林狼王','群狼围猎','在我方后排两侧各叫出一只狼'],
+ ['单挑','镇关西','剁骨尖刀','被他打中的人流血，走一格掉一点血（越走越疼）']
+];
+document.getElementById('bosses').innerHTML=bosses.map(b=>`<tr><td class="kind">${b[0]}</td><td class="nm">${b[1]}</td><td style="white-space:nowrap">${b[2]}</td><td>${b[3]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
