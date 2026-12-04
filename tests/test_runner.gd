@@ -109,6 +109,7 @@ func _initialize() -> void:
 		"test_tactics_positioning",
 		"test_tactics_enemy_traits",
 		"test_tactics_terrain",
+		"test_tactics_reinforce",
 		"test_tactics_sim",
 	]:
 		if call(t) != true:
@@ -3264,6 +3265,45 @@ func test_tactics_terrain() -> bool:
 	check(m.covered(x.cells(), b.cells()), "敌人躲在石头后面，射手打他有掩护")
 	check(not m.covered(x.cells(), [Vector2i(6, 2)]), "从背后打没掩护")
 	check(not m.covered(x.cells(), [Vector2i(5, 3)]), "贴身打没掩护")
+	return true
+
+
+## 战棋五人上场：敌人按人数扩编，旧格子摆不下的站到大棋盘空位上；头目单挑时头目更厚。
+func test_tactics_reinforce() -> bool:
+	var five: Array[UnitData] = []
+	for i in 5:
+		five.append(role_unit(StringName("p%d" % i), UnitData.Role.WARRIOR, [500, 10, 0, 100]))
+	var four: Array[UnitData] = five.slice(0, 4)
+	var mook := role_unit(&"m", UnitData.Role.WARRIOR, [300, 10, 0, 50])
+	var stage := StageData.new()
+	stage.enemies = [mook, mook] as Array[UnitData]
+	stage.enemy_level = 1
+	check_eq(BattleModel.new(stage, five, 1, [], 1).alive(BattleUnit.Side.ENEMY).size(), 4, "站桩照旧 +2")
+	check_eq(TacticsModel.new(stage, four, 1, [], 1).alive(BattleUnit.Side.ENEMY).size(), 5, "战棋四人小仗 +3")
+	var m := TacticsModel.new(stage, five, 1, [], 1)
+	var foes := m.alive(BattleUnit.Side.ENEMY)
+	check_eq(foes.size(), 6, "战棋五人小仗 +4")
+	var seen := {}
+	for u in m.units:
+		check(TacticsModel.in_board(u.cell()), "都站在棋盘上")
+		check(not seen.has(u.cell()), "不站同一格")
+		seen[u.cell()] = true
+	check(foes.all(func(u: BattleUnit) -> bool: return u.row >= TacticsModel.ENEMY_FRONT_COL), "敌人都在自己半边")
+	var boss := role_unit(&"b", UnitData.Role.WARRIOR, [3000, 10, 0, 50])
+	boss.is_boss = true
+	stage.enemies = [boss, mook] as Array[UnitData]
+	check_eq(TacticsModel.new(stage, five, 1, [], 1).alive(BattleUnit.Side.ENEMY).size(), 5, "有头目的仗五人 +3")
+	var tough := role_unit(&"t", UnitData.Role.WARRIOR, [900, 30, 0, 50])
+	stage.enemies = [boss, tough, mook] as Array[UnitData]
+	var crowd := TacticsModel.new(stage, five, 1, [], 1)
+	var extras := crowd.alive(BattleUnit.Side.ENEMY).slice(4)
+	check(not extras.is_empty() and extras.all(func(u: BattleUnit) -> bool: return u.data == mook), "战棋多补的杂兵照着最弱的小兵来")
+	stage.enemies = [mook, mook, mook, mook, mook, mook] as Array[UnitData]
+	check_eq(TacticsModel.new(stage, five, 1, [], 1).alive(BattleUnit.Side.ENEMY).size(), TacticsModel.TAC_MAX_ENEMIES, "最多八个")
+	stage.enemies = [boss] as Array[UnitData]
+	var solo4 := by_id(TacticsModel.new(stage, four, 1, [], 1), &"b").max_hp
+	var solo5 := by_id(TacticsModel.new(stage, five, 1, [], 1), &"b").max_hp
+	check(solo5 > solo4 * 1.2, "头目单挑：五人时头目更厚")
 	return true
 
 

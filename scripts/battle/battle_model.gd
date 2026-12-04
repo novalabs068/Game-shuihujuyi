@@ -110,6 +110,8 @@ var _reacting := false
 var formation_id: StringName = &""
 ## 我方满四人（统领 + 三位好汉）：敌人按四人加强，三星回合多给几回合
 var squad := false
+## 我方上场几个人（统领算一个）
+var team_size := 0
 ## 统领带上场的号令（Commands 的 id，空 = 没有），每场只能用一次
 var command: StringName = &""
 var command_used := false
@@ -146,7 +148,8 @@ func _init(p_stage: StageData, team: Array[UnitData], hero_level: int, p_combos:
 		if not is_equal_approx(stage.enemy_power * boss_k, 1.0):
 			e.strengthen(stage.enemy_power * boss_k, boss_k)
 		foes.append(e)
-	squad = players.size() >= SQUAD_SIZE
+	team_size = players.size()
+	squad = team_size >= SQUAD_SIZE
 	if squad:
 		_reinforce(foes)
 	_place(foes, stage.enemy_cells)
@@ -190,8 +193,9 @@ func _init(p_stage: StageData, team: Array[UnitData], hero_level: int, p_combos:
 func _reinforce(foes: Array[BattleUnit]) -> void:
 	var mooks := foes.filter(func(u: BattleUnit) -> bool: return not u.data.is_boss)
 	if mooks.is_empty():
+		var k := _solo_scale()
 		for e in foes:
-			e.scale_squad(SOLO_HP_SCALE, SOLO_ATK_SCALE)
+			e.scale_squad(SOLO_HP_SCALE * k, SOLO_ATK_SCALE)
 		return
 	var target := mini(MAX_ENEMIES, foes.size() + REINFORCE)
 	var i := 0
@@ -205,6 +209,11 @@ func _reinforce(foes: Array[BattleUnit]) -> void:
 		i += 1
 	for e in foes:
 		e.scale_squad(SQUAD_HP_SCALE, SQUAD_ATK_SCALE)
+
+
+## 头目单挑时生命再乘多少（战棋人多另算）。
+func _solo_scale() -> float:
+	return 1.0
 
 
 ## 摆位：先按 wanted 里的格子（和 list 一一对应；不合法、被占的跳过），没格子的人先去 fallback 里还空着的格子

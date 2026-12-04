@@ -60,6 +60,16 @@ const WATER_FOLK: Array[StringName] = [&"ruan_xiaoer", &"ruan_xiaowu", &"ruan_xi
 const VOLLEY_BONUS := 0.2
 ## 一拥而上、狼群走位时，凑成夹击的分 ×这么多
 const AI_MOB_FLANK_MULT := 2.5
+## 敌人扩编（我方满四人时）：BattleModel 照旧补 REINFORCE 个之后，战棋再补「杂兵」：我方每多一人补一个，
+## 没有头目的仗再多补 TAC_EXTRA_MOOKS 个。杂兵照着场上最弱的小兵来、生命攻击 ×TAC_EXTRA_POWER
+## （列传里董超薛霸、丘小乙这种有名有姓的不整队复制）。大棋盘站得下，最多 TAC_MAX_ENEMIES 个
+const TAC_EXTRA_MOOKS := 1
+const TAC_EXTRA_POWER := 0.7
+const TAC_MAX_ENEMIES := 8
+## 头目单挑（没有小兵可补）：我方每多一人，头目生命再 ×(1+这么多)
+const TAC_SOLO_PER_HERO := 0.25
+## 旧 2×3 格子摆不下的敌人，按顺序站到这些格子（旧坐标：排, 路；路 -1、3 是棋盘最上、第五行，排 2 是后排再往后一列）
+const SPARE_CELLS: Array[Vector2i] = [Vector2i(0, -1), Vector2i(0, 3), Vector2i(1, -1), Vector2i(1, 3), Vector2i(2, 1), Vector2i(2, 0), Vector2i(2, 2), Vector2i(2, -1), Vector2i(2, 3)]
 ## 夹击要看的四组对面方向
 const AXES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(1, -1)]
 ## 开局站位：旧的 2×3 格子搬上大棋盘。我方前排在第 3 列、后排第 2 列；敌方前排第 6 列、后排第 7 列（两边前排隔两列）；
@@ -111,6 +121,49 @@ func _init(p_stage: StageData, team: Array[UnitData], hero_level: int, p_combos:
 		_to_board(u)
 	for e in alive(BattleUnit.Side.ENEMY):
 		_plan_intent(e)
+
+
+## 战棋人多：BattleModel 扩编完再补杂兵（见 TAC_EXTRA_*）。
+func _reinforce(foes: Array[BattleUnit]) -> void:
+	super(foes)
+	var mooks := foes.filter(func(u: BattleUnit) -> bool: return not u.data.is_boss and not u.reinforcement)
+	if mooks.is_empty():
+		return
+	var weakest: BattleUnit = mooks[0]
+	for u: BattleUnit in mooks:
+		if u.max_hp * u.atk() < weakest.max_hp * weakest.atk():
+			weakest = u
+	var n := maxi(team_size - SQUAD_SIZE, 0)
+	if not foes.any(func(u: BattleUnit) -> bool: return u.data.is_boss):
+		n += TAC_EXTRA_MOOKS
+	var target := mini(TAC_MAX_ENEMIES, foes.size() + n)
+	while foes.size() < target:
+		var e := BattleUnit.new(weakest.data, BattleUnit.Side.ENEMY, foes.size(), weakest.level)
+		e.strengthen(stage.enemy_power * TAC_EXTRA_POWER)
+		e.scale_squad(SQUAD_HP_SCALE, SQUAD_ATK_SCALE)
+		e.reinforcement = true
+		foes.append(e)
+
+
+func _solo_scale() -> float:
+	return 1.0 + TAC_SOLO_PER_HERO * maxi(team_size - SQUAD_SIZE, 0)
+
+
+## 先按旧 2×3 格子摆，摆不下的（扩编多出来的敌人）站到 SPARE_CELLS 里空着的格子。
+func _place(list: Array[BattleUnit], wanted: Array, fallback: Array[Vector2i] = []) -> void:
+	super(list, wanted, fallback)
+	var taken := {}
+	for u in list:
+		if u.row >= 0:
+			for c in u.cells():
+				taken[c] = u
+	for u in list:
+		if u.row >= 0 or u.data.big:
+			continue
+		for c in SPARE_CELLS:
+			if not taken.has(c):
+				Grid._put(u, c, taken)
+				break
 
 
 ## 旧格子（排, 路）→ 大棋盘（列, 行）。
