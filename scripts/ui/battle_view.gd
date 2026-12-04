@@ -1392,6 +1392,9 @@ func _on_board_pressed(pos: Vector2) -> void:
 	if my_turn and c != Grid.NONE and c != model.current.cell() and tm.can_walk(c):
 		_on_board_tapped(c)
 		return
+	if my_turn and c != Grid.NONE and tm.can_swap(c):
+		_swap_with(c)
+		return
 	# 点到人：身子范围里的，站得近（脚低）的优先；没有再看格子上站的是谁
 	var hit: BattleUnit = null
 	for u in _cards:
@@ -1399,6 +1402,9 @@ func _on_board_pressed(pos: Vector2) -> void:
 			hit = u
 	if hit == null and c != Grid.NONE:
 		hit = tm.unit_at(c)
+	if hit != null and my_turn and tm.can_swap(hit.cell()):
+		_swap_with(hit.cell())
+		return
 	if hit != null:
 		_on_card_tapped(_cards[hit])
 		return
@@ -1418,6 +1424,19 @@ func _on_board_tapped(c: Vector2i) -> void:
 	await _play(tm.walk(c))
 	_walking = false
 	# 走到新地方：原来瞄的人够不着了，就换成够得着的
+	if _target == null or not model.can_reach(model.current, _target):
+		var near := model.reachable_foes(model.current)
+		if not near.is_empty():
+			_target = model._weakest(near)
+	_refresh()
+
+
+## 战棋：点身边的队友，两人换位（不占出手，换完这回合不能再走）。
+func _swap_with(c: Vector2i) -> void:
+	var tm := model as TacticsModel
+	_walking = true
+	await _play(tm.swap(c))
+	_walking = false
 	if _target == null or not model.can_reach(model.current, _target):
 		var near := model.reachable_foes(model.current)
 		if not near.is_empty():
@@ -1546,7 +1565,9 @@ func _refresh() -> void:
 			if actor.data.skill != null and actor.data.skill.needs_enemy_target():
 				_skill_button.disabled = true
 		if actor.cell() == tm.turn_origin and not _walking:
-			_hint_label.text = "能走 %d 格、射程 %d 格：点青格走位，再出手（不走也行）" % [TacticsModel.move_range(actor), TacticsModel.attack_range(actor)]
+			_hint_label.text = "能走 %d 格、射程 %d 格：点青格走位，点金框的队友换位，再出手（不走也行）" % [TacticsModel.move_range(actor), TacticsModel.attack_range(actor)]
+			if actor.data.role == UnitData.Role.HEALER:
+				_hint_label.text += "；防御时会给最危险的队友套护盾"
 	_update_cooldown_ring(actor if player else null)
 	var combo := model.available_combo(actor) if player else null
 	_combo_button.disabled = not input or combo == null
@@ -1614,11 +1635,13 @@ func _refresh_tac_board(actor: BattleUnit, my_turn: bool) -> void:
 	if my_turn and not _walking:
 		for c in tm.move_cells(actor):
 			add.call(c, "move")
-		if actor.cell() != tm.turn_origin:
+		if actor.cell() != tm.turn_origin and tm.can_walk(tm.turn_origin):
 			add.call(tm.turn_origin, "move")
-		var r := TacticsModel.attack_range(actor)
+		for d in TacticsModel.DIRS:
+			if tm.can_swap(actor.cell() + d):
+				add.call(actor.cell() + d, "swap")
 		for c in TacticsModel.all_board_cells():
-			if TacticsModel.gap(actor.cells(), [c]) <= r and not actor.occupies(c):
+			if TacticsModel.in_reach(actor, actor.cells(), [c]) and not actor.occupies(c):
 				add.call(c, "range")
 		if _target != null and _target.is_alive() and model.can_reach(actor, _target):
 			var primary := model._pick_foe(actor, _target)

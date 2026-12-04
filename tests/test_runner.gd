@@ -105,6 +105,7 @@ func _initialize() -> void:
 		"test_story_placeholders",
 		"test_simulated_win_rate",
 		"test_tactics_board",
+		"test_tactics_everyone_acts",
 		"test_tactics_sim",
 	]:
 		if call(t) != true:
@@ -3086,6 +3087,41 @@ func test_tactics_board() -> bool:
 	check(by_id(m3, &"x").hp < by_id(m3, &"x").max_hp, "走完就打")
 	# 射手被贴身伤害减半
 	check_eq(m.distance(b, x), 4, "射手和敌人隔四格")
+	return true
+
+
+## 战棋第一步「人人有事做」：近战斜着打、和队友换位、射手道士走 2 格、治疗防御给队友套护盾。
+func test_tactics_everyone_acts() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [role_unit(&"x", UnitData.Role.WARRIOR, [500, 10, 0, 50])] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"b", UnitData.Role.ARCHER, [300, 10, 0, 100])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var a := by_id(m, &"a")
+	var b := by_id(m, &"b")
+	var x := by_id(m, &"x")
+	check(x in m.foes_in_range_from(a, x.cell() + Vector2i(-1, -1)), "近战站斜对角也打得到")
+	check(not x in m.foes_in_range_from(a, x.cell() + Vector2i(-2, -1)), "近战隔一格斜着打不到")
+	check(Vector2i(0, 2) in m.move_cells(b), "射手能走 2 格")
+	m.start_next_turn()
+	check(m.current == a, "战士先动")
+	check(m.can_swap(b.cell()), "身边的队友可以换位")
+	check(not m.can_swap(x.cell()), "敌人不能换位")
+	m.swap(Vector2i(2, 2))
+	check_eq(a.cell(), Vector2i(2, 2), "换位后战士到了后面")
+	check_eq(b.cell(), Vector2i(3, 2), "射手换到前面")
+	check(not m.can_walk(Vector2i(1, 2)), "换完这回合不能再走")
+	check(not m.can_swap(Vector2i(3, 2)), "一回合只能换一次")
+	check(m.current == a, "换位不占出手")
+	# 治疗防御：给队友套一层护盾（气血上限一成）
+	var team2: Array[UnitData] = [role_unit(&"h", UnitData.Role.HEALER, [300, 10, 0, 300]), role_unit(&"w", UnitData.Role.WARRIOR, [500, 10, 0, 100])]
+	var m2 := TacticsModel.new(stage, team2, 1, [], 1)
+	m2.start_next_turn()
+	check_eq(m2.current, by_id(m2, &"h"), "治疗先动")
+	m2.act(BattleModel.Action.GUARD)
+	var shielded := m2.alive(BattleUnit.Side.PLAYER).filter(func(u: BattleUnit) -> bool: return u.shield == roundi(u.max_hp * TacticsModel.HEALER_SHIELD))
+	check_eq(shielded.size(), 1, "治疗防御时给一位队友套了护盾")
+	check(TacticsModel.attack_range(by_id(m2, &"h")) == 2, "治疗隔两格也能出手")
 	return true
 
 

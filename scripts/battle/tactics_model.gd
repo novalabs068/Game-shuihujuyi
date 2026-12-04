@@ -1,7 +1,8 @@
 class_name TacticsModel
 extends BattleModel
 ## 战棋（试玩）：两边站在同一张 10 列 × 6 行的大棋盘上。轮到谁，谁先走几格、再出手（普攻、绝招、防御、组合技）。
-## 普攻和要瞄人的绝招只打得到射程里的人（按格子横竖走几步算），近战要先走到跟前；射手被贴身伤害减半。
+## 普攻和要瞄人的绝招只打得到射程里的人（按格子横竖走几步算；打一格的近战斜对角也打得到），近战要先走到跟前；射手被贴身伤害减半。
+## 出手前还能和身边的队友换一次位置；治疗防御时顺手给最危险的队友套护盾，隔两格出手伤害减半。
 ## 回合、怒气、技能、头目蓄力红格这些都照搬 BattleModel，只换掉「谁打得到谁」「站在哪」这一层。纯规则，不碰画面。
 ##
 ## 坐标：BattleUnit.on_board 为 true，row 是第几列（0～9，从左到右，我方在左）、lane 是第几行（0～5，从上到下）。
@@ -10,11 +11,15 @@ extends BattleModel
 const COLS := 10
 const ROWS := 6
 ## 每回合最多走几格，按职业（UnitData.Role 的顺序：战士、刺客、射手、道士、治疗）
-const MOVE: Array[int] = [2, 3, 1, 1, 1]
+const MOVE: Array[int] = [2, 3, 2, 2, 1]
 ## 普攻、单体绝招打得到几格以内（横竖步数），按职业
-const RANGE: Array[int] = [1, 1, 4, 3, 1]
+const RANGE: Array[int] = [1, 1, 4, 3, 2]
 ## 射手被贴身（相邻一格）时伤害 ×这么多
 const ARCHER_CLOSE_MULT := 0.5
+## 治疗隔着格子（2 格）打人，伤害 ×这么多（贴身照常）
+const HEALER_FAR_MULT := 0.5
+## 治疗防御时给一位队友套的护盾 = 那人气血上限 ×这么多（不叠加，取大的）
+const HEALER_SHIELD := 0.1
 ## 开局站位：旧的 2×3 格子搬上大棋盘。我方前排在第 3 列、后排第 2 列；敌方前排第 6 列、后排第 7 列（两边前排隔两列）；
 ## 三路放在第 1～3 行。两边身后、棋盘上下都留出空地好绕
 const PLAYER_FRONT_COL := 3
@@ -26,12 +31,16 @@ const AI_REACH := 100.0
 const AI_DANGER := 1000.0
 const AI_INTENT := 30.0
 const AI_SOFT_TARGET := 15.0
+## 换位要比走位好这么多分才换（别为一点点好处来回换）
+const AI_SWAP_MARGIN := 10.0
 
 ## 这一回合出手的人、他这回合开始时站的格子（出手前走位可以反悔，步数都从这里算）
 var turn_origin := Grid.NONE
 var _turn_unit: BattleUnit
 ## 这一回合已经走过（自动战斗就不再替他走）
 var _moved := false
+## 这一回合已经和队友换过位（换了就不能再走、再换）
+var _swapped := false
 ## 正在放组合技：搭档飞身来援，不论远近都打得到
 var _in_combo := false
 
@@ -77,8 +86,25 @@ static func gap(a: Array[Vector2i], b: Array[Vector2i]) -> int:
 	return best
 
 
+## 两组格子最近隔几格，斜着走一步也算一格（贴身包括斜对角）。
+static func king_gap(a: Array[Vector2i], b: Array[Vector2i]) -> int:
+	var best := 99
+	for p in a:
+		for q in b:
+			best = mini(best, maxi(absi(p.x - q.x), absi(p.y - q.y)))
+	return best
+
+
 func distance(a: BattleUnit, b: BattleUnit) -> int:
 	return gap(a.cells(), b.cells())
+
+
+## u 的格子 from 打不打得到格子 to：射程 1 的近战斜对角也算，其余按横竖步数。
+static func in_reach(u: BattleUnit, from: Array[Vector2i], to: Array[Vector2i]) -> bool:
+	var r := attack_range(u)
+	if r <= 1:
+		return king_gap(from, to) <= 1
+	return gap(from, to) <= r
 
 
 static func move_range(u: BattleUnit) -> int:
@@ -128,8 +154,10 @@ func _passable(u: BattleUnit, anchor: Vector2i) -> bool:
 
 ## u 这一回合走得到的格子（不含起点）。轮到的人从这回合开始时站的地方算。
 func move_cells(u: BattleUnit) -> Array[Vector2i]:
-	var start := turn_origin if u == _turn_unit else u.cell()
 	var out: Array[Vector2i] = []
+	if u == _turn_unit and _swapped:
+		return out
+	var start := turn_origin if u == _turn_unit else u.cell()
 	var seen := {start: true}
 	var frontier: Array[Vector2i] = [start]
 	for i in move_range(u):
@@ -154,7 +182,7 @@ func foes_in_range_from(u: BattleUnit, anchor: Vector2i) -> Array[BattleUnit]:
 	var cells := cells_at(u, anchor)
 	var out: Array[BattleUnit] = []
 	for f in foes_of(u):
-		if gap(cells, f.cells()) <= attack_range(u):
+		if in_reach(u, cells, f.cells()):
 			out.append(f)
 	return out
 
@@ -248,6 +276,7 @@ func start_next_turn() -> Array[Dictionary]:
 	var events := super.start_next_turn()
 	_turn_unit = current
 	_moved = false
+	_swapped = false
 	turn_origin = current.cell() if current != null else Grid.NONE
 	return events
 
@@ -260,7 +289,34 @@ func _finish_turn(actor: BattleUnit) -> void:
 
 ## 轮到的人能不能走到 cell（走回起点也行）。
 func can_walk(cell: Vector2i) -> bool:
-	return current != null and current == _turn_unit and (cell == turn_origin or cell in move_cells(current))
+	return current != null and current == _turn_unit and not _swapped and (cell == turn_origin or cell in move_cells(current))
+
+
+## 轮到的人能不能和 cell 上的队友换位：队友横竖紧挨着他现在站的地方，两人都不是大体型，这回合还没换过。
+func can_swap(cell: Vector2i) -> bool:
+	if current == null or current != _turn_unit or _swapped or current.data.big:
+		return false
+	var mate := unit_at(cell)
+	return mate != null and mate != current and mate.side == current.side and not mate.data.big and gap([current.cell()], [cell]) == 1
+
+
+## 和 cell 上的队友互换位置，不占出手；换完这回合不能再走。
+func swap(cell: Vector2i) -> Array[Dictionary]:
+	_events = []
+	if not can_swap(cell):
+		return _events
+	var mate := unit_at(cell)
+	var here := current.cell()
+	current.row = cell.x
+	current.lane = cell.y
+	mate.row = here.x
+	mate.lane = here.y
+	_moved = true
+	_swapped = true
+	turn_origin = cell
+	_emit("walk", current, "换位", "%s 和 %s 换了位置" % [current.display_name(), mate.display_name()])
+	_emit("walk", mate, "", "")
+	return _events
 
 
 ## 轮到的人走到 cell，不占出手。出手前可以再点别的格子改主意。
@@ -283,11 +339,16 @@ func act_ai() -> Array[Dictionary]:
 	var pre: Array[Dictionary] = []
 	if not _moved:
 		var dest := best_cell(actor)
-		if dest != actor.cell():
+		var mate_cell := _best_swap(actor, _cell_value(actor, dest))
+		if mate_cell != Grid.NONE:
+			pre = swap(mate_cell)
+		elif dest != actor.cell():
 			pre = walk(dest)
 		_moved = true
 	var events: Array[Dictionary]
-	if reachable_foes(actor).is_empty() and not _free_skill(actor):
+	if _healer_should_shield(actor):
+		events = act(Action.GUARD)
+	elif reachable_foes(actor).is_empty() and not _free_skill(actor):
 		events = act(Action.GUARD)
 	elif reachable_foes(actor).is_empty() and actor.side == BattleUnit.Side.PLAYER and not can_command():
 		events = act(Action.SKILL if _skill_worth_using(actor, foes_of(actor)) else Action.GUARD)
@@ -295,6 +356,71 @@ func act_ai() -> Array[Dictionary]:
 		events = super.act_ai()
 	pre.append_array(events)
 	return pre
+
+
+## 自动换位：和身边哪位队友换最划算（自己换过去的格子比走位最好的格子好，加上队友换过来后的得失）。
+## 不划算返回 Grid.NONE。敌人不换（他们没有这个本事）。
+func _best_swap(actor: BattleUnit, walk_value: float) -> Vector2i:
+	if actor.side != BattleUnit.Side.PLAYER:
+		return Grid.NONE
+	var best := Grid.NONE
+	var best_v := walk_value + AI_SWAP_MARGIN
+	for d in DIRS:
+		var c := actor.cell() + d
+		if not can_swap(c):
+			continue
+		var mate := unit_at(c)
+		var v := _cell_value(actor, c) + _cell_value(mate, actor.cell()) - _cell_value(mate, c)
+		if v > best_v:
+			best_v = v
+			best = c
+	return best
+
+
+## 自动战斗的治疗：有队友被敌人盯上（预告要打他）、自己的绝招又用不上，就防御并给他套护盾。
+func _healer_should_shield(actor: BattleUnit) -> bool:
+	if actor.side != BattleUnit.Side.PLAYER or actor.data.role != UnitData.Role.HEALER:
+		return false
+	if actor.skill_ready() and _skill_worth_using(actor, foes_of(actor)):
+		return false
+	return _shield_target(actor) != null and not in_danger(actor)
+
+
+## 治疗防御时护谁：被敌人预告要打的次数最多的队友（同样多挑血少的）；没人被盯上返回 null。
+func _shield_target(healer: BattleUnit) -> BattleUnit:
+	var best: BattleUnit = null
+	var best_n := 0
+	for a in allies_of(healer):
+		var n := 0
+		for e in foes_of(a):
+			if e.intent_target == a:
+				n += 1
+		if n > best_n or (n == best_n and n > 0 and a.hp_ratio() < best.hp_ratio()):
+			best_n = n
+			best = a
+	return best
+
+
+## 治疗防御：自己照常防御，再给最危险的队友（没人被盯上就给血最少的）套一层护盾。
+func act(action: Action, target: BattleUnit = null, cell := Grid.NONE) -> Array[Dictionary]:
+	var actor := current
+	var shield_for: BattleUnit = null
+	if action == Action.GUARD and actor != null and actor.data.role == UnitData.Role.HEALER and actor.can_attack():
+		shield_for = _shield_target(actor)
+		if shield_for == null:
+			var allies := allies_of(actor)
+			if not allies.is_empty():
+				shield_for = _weakest(allies)
+	var events := super.act(action, target, cell)
+	if shield_for != null and shield_for.is_alive():
+		_events = []
+		var amount := roundi(shield_for.max_hp * HEALER_SHIELD)
+		if amount > shield_for.shield:
+			stats.add(actor, "shielded", amount - shield_for.shield)
+			shield_for.shield = amount
+			_emit("info", shield_for, "护盾 +%d" % amount, "%s 护住 %s（护盾 %d）" % [actor.display_name(), shield_for.display_name(), amount])
+		events.append_array(_events)
+	return events
 
 
 ## 手上有不用瞄人也能放的绝招（治疗、全队增益、全体攻击，头目开始蓄力或放蓄满的大招）。
@@ -335,7 +461,10 @@ func _cell_value(u: BattleUnit, anchor: Vector2i) -> float:
 		near = mini(near, gap(cells, f.cells()))
 	v -= 0.5 * gap(cells, [u.cell()])
 	if u.data.role == UnitData.Role.HEALER:
-		v -= maxi(0, 3 - near) * 10.0
+		# 不贴身（贴身就挨打），离敌人 2 格正好能隔格出手
+		v -= maxi(0, 2 - near) * 15.0
+		if near == 2:
+			v += 8.0
 		for a in allies_of(u):
 			if a != u:
 				v -= 0.5 * gap(cells, a.cells())
@@ -368,8 +497,10 @@ func _do_combo(actor: BattleUnit, combo: ComboData, wanted: BattleUnit) -> void:
 
 ## 射手被贴身，伤害减半。
 func _deal(attacker: BattleUnit, target: BattleUnit, multiplier: float, force_crit := false, basic := false, pierce := false) -> int:
-	if attacker != null and target != null and attacker.data.role == UnitData.Role.ARCHER and distance(attacker, target) <= 1:
+	if attacker != null and target != null and attacker.data.role == UnitData.Role.ARCHER and king_gap(attacker.cells(), target.cells()) <= 1:
 		multiplier *= ARCHER_CLOSE_MULT
+	if attacker != null and target != null and attacker.data.role == UnitData.Role.HEALER and basic and distance(attacker, target) >= 2:
+		multiplier *= HEALER_FAR_MULT
 	return super._deal(attacker, target, multiplier, force_crit, basic, pierce)
 
 
