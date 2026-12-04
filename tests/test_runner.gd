@@ -54,7 +54,8 @@ func _initialize() -> void:
 		"test_stun_skips_turn",
 		"test_skill_cooldown",
 		"test_execute_doubles_on_low_hp",
-		"test_combo_needs_both_full_rage",
+		"test_combo_needs_one_full_rage",
+		"test_combo_passive_on_field",
 		"test_steal_grants_extra_action",
 		"test_backstab_intent_ignores_taunt",
 		"test_ai_guards_when_threatened",
@@ -1455,7 +1456,8 @@ func test_execute_doubles_on_low_hp() -> bool:
 	return true
 
 
-func test_combo_needs_both_full_rage() -> bool:
+## 组合技：一人怒气满就能放（搭档怒气不用满），放完两人怒气都清空；搭档倒下或计穷放不了。
+func test_combo_needs_one_full_rage() -> bool:
 	var combo := ComboData.new()
 	combo.hero_a = &"lu"
 	combo.hero_b = &"lin"
@@ -1466,10 +1468,15 @@ func test_combo_needs_both_full_rage() -> bool:
 	var lu := by_id(m, &"lu")
 	var lin := by_id(m, &"lin")
 	advance_to(m, &"lu")
-	lu.rage = 100
-	check(m.available_combo(lu) == null, "no combo while partner rage is low")
+	lu.rage = 50
 	lin.rage = 100
-	check(m.available_combo(lu) == combo, "combo when both are full")
+	check(m.available_combo(lu) == null, "no combo while own rage is low")
+	lu.rage = 100
+	lin.rage = 40
+	check(m.available_combo(lu) == combo, "combo when only the actor is full")
+	lin.silence_turns = 1
+	check(m.available_combo(lu) == null, "no combo while partner is silenced")
+	lin.silence_turns = 0
 	m.act(BattleModel.Action.COMBO, by_id(m, &"e"))
 	check_eq(lu.rage, 0, "initiator rage spent")
 	check_eq(lin.rage, 0, "partner rage spent")
@@ -1477,6 +1484,27 @@ func test_combo_needs_both_full_rage() -> bool:
 	lin.hp = 0
 	lu.rage = 100
 	check(m.available_combo(lu) == null, "no combo when partner is down")
+	return true
+
+
+## 组合同场被动：两位搭档都上场，开战两人攻击 +PASSIVE_ATK，开局清单里有一条；只来一位没有；结义同心不带被动。
+func test_combo_passive_on_field() -> bool:
+	var combo := ComboData.new()
+	combo.display_name = "试组合"
+	combo.hero_a = &"lu"
+	combo.hero_b = &"lin"
+	combo.effect = ComboData.Effect.SHIELD_STRIKE
+	var m := battle([unit_data(&"lu", [500, 50, 10, 100]), unit_data(&"lin", [500, 50, 10, 90]), unit_data(&"wu", [500, 50, 10, 80])], [unit_data(&"e", [100000, 1, 10, 1])], [combo])
+	for id: StringName in [&"lu", &"lin"]:
+		var u := by_id(m, id)
+		check(u.buffs.any(func(b: BattleUnit.Buff) -> bool: return b.name == "试组合" and is_equal_approx(b.atk_bonus, ComboData.PASSIVE_ATK)), "%s gets combo passive" % id)
+	check(by_id(m, &"wu").buffs.is_empty(), "non-member gets no combo passive")
+	check(m.opening_events.any(func(e: Dictionary) -> bool: return e["kind"] == "prep" and String(e["log"]).contains("试组合")), "combo passive listed in opening")
+	var solo := battle([unit_data(&"lu", [500, 50, 10, 100]), unit_data(&"wu", [500, 50, 10, 80])], [unit_data(&"e", [100000, 1, 10, 1])], [combo])
+	check(by_id(solo, &"lu").buffs.is_empty(), "no passive without partner")
+	var sworn := ComboData.new()
+	sworn.effect = ComboData.Effect.SWORN
+	check(not sworn.has_passive() and sworn.rule_text() == "", "sworn combo has no passive")
 	return true
 
 

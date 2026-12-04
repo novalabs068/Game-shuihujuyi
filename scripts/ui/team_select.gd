@@ -410,7 +410,7 @@ func _refresh() -> void:
 		var has_a := combo.hero_a == GameState.PROTAGONIST_ID or a in _selected
 		var has_b := b in _selected
 		if has_a and has_b:
-			lines.append("★ 组合技「%s」：%s" % [combo.display_name, combo.description])
+			lines.append("★ 组合技「%s」%s：%s" % [combo.display_name, "（同场攻击 +%d%%）" % roundi(ComboData.PASSIVE_ATK * 100) if combo.has_passive() else "", combo.description])
 		elif (has_a or has_b) and combo.hero_a != GameState.PROTAGONIST_ID:
 			lines.append("☆ 再加上%s可解锁「%s」" % [(b if has_a else a).display_name, combo.display_name])
 	_combo_label.text = "\n".join(lines.slice(0, 2))

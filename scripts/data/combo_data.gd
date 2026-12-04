@@ -1,6 +1,10 @@
 class_name ComboData
 extends Resource
 ## 两个好汉的组合技。hero_b 是负责出手打伤害的一方。
+## 两人同场：开战起两人攻击 +PASSIVE_ATK（整场，结义同心除外）；其中一人怒气满就能发动，发动后两人怒气都清空。
+
+## 同场被动：两人攻击加成
+const PASSIVE_ATK := 0.10
 
 enum Effect {
 	SHIELD_STRIKE,   ## 全队获得 amount 比例生命的护盾，hero_b 对单体造成 power 倍伤害
@@ -30,6 +34,18 @@ func partner_of(hero_id: StringName) -> StringName:
 	if hero_id == hero_b:
 		return hero_a
 	return &""
+
+
+## 是不是两位好汉的组合（结义同心是统领和好汉，不带同场被动）。
+func has_passive() -> bool:
+	return effect != Effect.SWORN
+
+
+## 给玩家看的规则：同场加成和发动条件。
+func rule_text() -> String:
+	if not has_passive():
+		return ""
+	return "同场两人攻击 +%d%%；其中一人怒气满即可发动" % roundi(PASSIVE_ATK * 100)
 
 
 func needs_enemy_target() -> bool:

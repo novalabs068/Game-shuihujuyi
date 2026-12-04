@@ -9,6 +9,8 @@ const BAR_H := 18.0
 const TOUGH_H := 6.0
 const INK := Color("120e0b")
 const PAPER := Color("efe3c8")
+## 头目还活着时最后一管至少画这么宽（像素）：只剩一两点血时不会看着像空了
+const MIN_SLIVER := 8.0
 
 var unit: BattleUnit
 ## 画面上显示的血量（播到命中那一刻才变）
@@ -86,8 +88,9 @@ func _draw() -> void:
 		if left > 1:
 			draw_rect(Rect2(0, y, w, BAR_H), BAR_COLORS[(top_i + 1) % BAR_COLORS.size()].darkened(0.15))
 		var frac := (shown_hp - (left - 1) * per) / per
-		draw_rect(Rect2(0, y, w * frac, BAR_H), BAR_COLORS[top_i % BAR_COLORS.size()])
-		draw_rect(Rect2(0, y, w * frac, 4), Color(1, 1, 1, 0.22))
+		var fill := maxf(w * frac, MIN_SLIVER)
+		draw_rect(Rect2(0, y, fill, BAR_H), BAR_COLORS[top_i % BAR_COLORS.size()])
+		draw_rect(Rect2(0, y, fill, 4), Color(1, 1, 1, 0.22))
 	if _flash > 0.0:
 		draw_rect(Rect2(0, y, w, BAR_H), Color(1, 1, 1, _flash * 0.8))
 	# 管与管的刻度
