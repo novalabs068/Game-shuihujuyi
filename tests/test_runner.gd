@@ -2755,14 +2755,17 @@ func test_starter_pick() -> bool:
 	return true
 
 
-## 秒胜：差 15 级以上的普通小怪才行；头目、精英不行；奖励和照常打赢一样。
+## 秒胜：差 15 级以上的普通小怪才行；头目、精英不行；经验只有照常打赢的一成、银两一半。
 func test_quick_win() -> bool:
 	var st := StageData.new()
 	st.enemies = [unit_data(&"e", [100, 10, 10, 100]), unit_data(&"f", [100, 10, 10, 100])] as Array[UnitData]
 	st.enemy_level = 5
 	check(not QuickWin.can(st, 19), "差 14 级照常打")
 	check(QuickWin.can(st, 20), "差 15 级秒胜")
-	check_eq(QuickWin.rewards(st)["exp"], 2 * 5 * Encounters.EXP_PER_LEVEL, "经验和打赢一样")
+	check_eq(QuickWin.rewards(st)["exp"], roundi(2 * 5 * Encounters.EXP_PER_LEVEL * QuickWin.EXP_RATE), "经验只给一成")
+	check_eq(QuickWin.rewards(st)["silver"], roundi(2 * roundi(5 * Encounters.SILVER_PER_LEVEL) * QuickWin.SILVER_RATE), "银两给一半")
+	check(QuickWin.rewards(st)["exp"] < 2 * 5 * Encounters.EXP_PER_LEVEL, "比真打赢少")
+	check(QuickWin.rewards(st)["silver"] < 2 * roundi(5 * Encounters.SILVER_PER_LEVEL), "银两也少")
 	check(QuickWin.outgrown(12, 27) and not QuickWin.outgrown(12, 26), "东京 27 级起算刷不动")
 	st.enemies[1].is_boss = true
 	check(not QuickWin.can(st, 60), "有头目照常打")
