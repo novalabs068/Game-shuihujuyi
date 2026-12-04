@@ -39,6 +39,11 @@ var cell_poly: Callable
 var cells: Array[Vector2i] = []
 ## [side, cell] → 标记名（gold / move / danger / skill）；同一格可以有多个，用数组
 var marks: Dictionary = {}
+## 战棋的水洼格子（画成一汪水，压在标记下面）
+var water: Array[Vector2i] = []:
+	set(v):
+		water = v
+		queue_redraw()
 var _pulse := 0.0
 
 
@@ -108,6 +113,8 @@ func _draw() -> void:
 		var outline := poly.duplicate()
 		outline.append(poly[0])
 		draw_polyline(outline, Color(0.93, 0.86, 0.72, 0.2), 1.5, true)
+		if c in water:
+			_draw_water(poly)
 		# 淡红的射程先画，别的标记压在上面
 		var list: Array = marks.get(key(side, c), []).duplicate()
 		list.sort_custom(func(a: String, b: String) -> bool: return a == "range" and b != "range")
@@ -121,6 +128,22 @@ func _draw() -> void:
 			if fill.a > 0.0:
 				draw_colored_polygon(poly, fill)
 			draw_polyline(outline, line, 1.5 if mark == "range" else (3.0 if mark != "skill" else 2.5), true)
+
+
+## 一汪水：格子里缩一圈的椭圆，深青色，上面一道亮边。
+func _draw_water(poly: PackedVector2Array) -> void:
+	var center := (poly[0] + poly[1] + poly[2] + poly[3]) / 4.0
+	var rx := (poly[1].x - poly[0].x + poly[2].x - poly[3].x) / 4.0 * 0.92
+	var ry := (poly[3].y - poly[0].y) / 2.0 * 0.8
+	var pts := PackedVector2Array()
+	for i in 28:
+		var a := TAU * i / 28.0
+		pts.append(center + Vector2(cos(a) * rx, sin(a) * ry))
+	draw_colored_polygon(pts, Color(0.18, 0.34, 0.42, 0.72))
+	var rim := pts.duplicate()
+	rim.append(pts[0])
+	draw_polyline(rim, Color(0.62, 0.78, 0.82, 0.55), 2.0, true)
+	draw_line(center + Vector2(-rx * 0.4, -ry * 0.3), center + Vector2(rx * 0.1, -ry * 0.45), Color(0.85, 0.93, 0.95, 0.5), 2.0, true)
 
 
 func _gui_input(event: InputEvent) -> void:

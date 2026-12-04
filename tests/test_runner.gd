@@ -108,6 +108,7 @@ func _initialize() -> void:
 		"test_tactics_everyone_acts",
 		"test_tactics_positioning",
 		"test_tactics_enemy_traits",
+		"test_tactics_terrain",
 		"test_tactics_sim",
 	]:
 		if call(t) != true:
@@ -3223,6 +3224,45 @@ func test_tactics_enemy_traits() -> bool:
 	var first: BattleUnit = mobs[0].intent_target
 	check(first != null, "泼皮定了目标")
 	check(mobs.all(func(u: BattleUnit) -> bool: return u.intent_target == first or u.intent_target == null), "泼皮一拥而上，都盯同一个人")
+	return true
+
+
+## 战棋地形：按地点随机摆、不压人、走得通；挡路、水洼拦步、土坡加射程、掩体挡远程。
+func test_tactics_terrain() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [role_unit(&"x", UnitData.Role.WARRIOR, [5000, 10, 0, 50])] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"b", UnitData.Role.ARCHER, [300, 10, 0, 100])]
+	for seed_value in 30:
+		var m := TacticsModel.new(stage, team, 1, [], seed_value)
+		m.setup_terrain("yezhulin")
+		check(not m.terrain.is_empty(), "野猪林摆了地形")
+		for u in m.units:
+			check(m.terrain_at(u.cell()) == &"", "地形不压开局站人的格子")
+		var per_col := {}
+		for c: Vector2i in m.terrain:
+			check(c.x >= BattleTerrain.MIN_COL and c.x <= BattleTerrain.MAX_COL, "地形不摆在最外两列")
+			if m.blocked(c):
+				per_col[c.x] = per_col.get(c.x, 0) + 1
+		check(per_col.values().all(func(n: int) -> bool: return n <= BattleTerrain.MAX_BLOCKS_PER_COL), "一列挡路的不超过上限")
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var a := by_id(m, &"a")
+	var b := by_id(m, &"b")
+	var x := by_id(m, &"x")
+	m.terrain = {Vector2i(4, 2): &"rock", Vector2i(3, 3): &"water", Vector2i(2, 4): &"mound"}
+	m.start_next_turn()
+	check(m.current == a, "战士先动")
+	check(not Vector2i(4, 2) in m.move_cells(a), "石头上站不了")
+	check(Vector2i(4, 1) in m.move_cells(a) and not Vector2i(5, 2) in m.move_cells(a), "石头挡在正前方，要绕路")
+	check(Vector2i(3, 3) in m.move_cells(a), "能走进水洼")
+	check(not Vector2i(3, 4) in m.move_cells(a), "走进水洼就停，过不去")
+	check_eq(m.range_bonus(b, Vector2i(2, 4)), 1, "射手站土坡射程 +1")
+	check_eq(m.range_bonus(a, Vector2i(2, 4)), 0, "战士站土坡不加")
+	x.row = 5
+	x.lane = 2
+	check(m.covered(x.cells(), b.cells()), "敌人躲在石头后面，射手打他有掩护")
+	check(not m.covered(x.cells(), [Vector2i(6, 2)]), "从背后打没掩护")
+	check(not m.covered(x.cells(), [Vector2i(5, 3)]), "贴身打没掩护")
 	return true
 
 

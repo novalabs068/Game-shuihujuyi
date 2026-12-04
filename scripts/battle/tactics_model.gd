@@ -5,6 +5,7 @@ extends BattleModel
 ## 出手前还能和身边的队友换一次位置；治疗防御时顺手给最危险的队友套护盾，隔两格出手伤害减半。
 ## 站位：两边夹住敌人打得更狠（夹击），刺客从背后出手更狠（背刺），战士替身边的队友挡一部分伤害（护卫），
 ## 组合技要两位搭档站得近才放得出。敌我同规则。
+## 地形（BattleTerrain，按地点随机摆）：挡路的不能走也不能站，远程打躲在它后面的人伤害减半；水洼走进去就停；射手站上土坡射程 +1。
 ## 敌方小兵按出身带特性（TRAITS）：官兵结阵、弓手齐射、泼皮一拥而上、狼群专咬落单的、帮闲使绊子、衙役锁人。
 ## 回合、怒气、技能、头目蓄力红格这些都照搬 BattleModel，只换掉「谁打得到谁」「站在哪」这一层。纯规则，不碰画面。
 ##
@@ -49,6 +50,12 @@ const TRAITS := {
 	&"bang_xian": [&"trip"], &"cha_bo": [&"trip"], &"fu_an_follower": [&"trip"],
 }
 const FORMATION_GUARD := 0.15
+## 掩护：远程（隔 2 格以上）打躲在挡路地形后面的人，伤害 ×这么多
+const COVER_MULT := 0.5
+## 射手站在土坡上，射程多这么多
+const MOUND_RANGE := 1
+## 走水路不受水洼拖累的（阮氏三雄、水寇）
+const WATER_FOLK: Array[StringName] = [&"ruan_xiaoer", &"ruan_xiaowu", &"ruan_xiaoqi", &"shui_kou", &"shui_kou_jian_shou", &"lang_li_jiao"]
 ## 齐射：另一个弓手同伴也盯着同一个人时，伤害 ×(1+这么多)
 const VOLLEY_BONUS := 0.2
 ## 一拥而上、狼群走位时，凑成夹击的分 ×这么多
@@ -68,6 +75,9 @@ const AI_INTENT := 30.0
 const AI_SOFT_TARGET := 15.0
 ## 换位要比走位好这么多分才换（别为一点点好处来回换）
 const AI_SWAP_MARGIN := 10.0
+## 走位打分：躲在掩护后面（脆皮）、站进水洼
+const AI_COVER := 8.0
+const AI_WATER := 3.0
 ## 走位打分：站上去能夹击、背刺，脆皮站在战士身边，搭档站得够近
 const AI_FLANK := 12.0
 const AI_BACKSTAB := 15.0
@@ -87,6 +97,10 @@ var _in_combo := false
 var _guard_hit := false
 ## 被绊住（下回合少走 1 格）、被锁住（下回合走不了、换不了位）的人，轮完那一回合就解开
 var _tripped := {}
+## 棋盘上的地形：格子 → 种类（见 BattleTerrain）。默认没有，开战时 setup_terrain 摆
+var terrain := {}
+## 这回合自动走位用的「到敌人跟前还要几步」（best_cell 里算一次）
+var _approach := {}
 var _locked := {}
 
 
@@ -108,7 +122,24 @@ func _to_board(u: BattleUnit) -> void:
 	u.on_board = true
 
 
+## 按地点随机摆地形（不压开局站人的格子），摆完重定敌人意图。
+func setup_terrain(place: String) -> void:
+	var occupied: Array[Vector2i] = []
+	for u in units:
+		occupied.append_array(u.cells())
+	terrain = BattleTerrain.generate(place, rng, occupied, COLS, ROWS)
+	for e in alive(BattleUnit.Side.ENEMY):
+		_plan_intent(e)
+
+
 # --- 棋盘查询 ---
+
+func terrain_at(c: Vector2i) -> StringName:
+	return terrain.get(c, &"")
+
+
+func blocked(c: Vector2i) -> bool:
+	return BattleTerrain.blocks(terrain_at(c))
 
 static func in_board(c: Vector2i) -> bool:
 	return c.x >= 0 and c.x < COLS and c.y >= 0 and c.y < ROWS
@@ -145,8 +176,8 @@ func distance(a: BattleUnit, b: BattleUnit) -> int:
 
 
 ## u 的格子 from 打不打得到格子 to：射程 1 的近战斜对角也算，其余按横竖步数。
-static func in_reach(u: BattleUnit, from: Array[Vector2i], to: Array[Vector2i]) -> bool:
-	var r := attack_range(u)
+static func in_reach(u: BattleUnit, from: Array[Vector2i], to: Array[Vector2i], bonus := 0) -> bool:
+	var r := attack_range(u) + bonus
 	if r <= 1:
 		return king_gap(from, to) <= 1
 	return gap(from, to) <= r
@@ -192,6 +223,27 @@ static func attack_range(u: BattleUnit) -> int:
 	return RANGE[u.data.role]
 
 
+## 站在 anchor 时射程多几格：射手站土坡 +1。
+func range_bonus(u: BattleUnit, anchor: Vector2i) -> int:
+	if u.data.role == UnitData.Role.ARCHER and terrain_at(anchor) == BattleTerrain.MOUND:
+		return MOUND_RANGE
+	return 0
+
+
+## 站在 cells 的人挨 from 打时有没有掩护：身边一圈有挡路的地形，比他离出手的人更近（挡在两人中间）；贴身打不算。
+func covered(cells: Array[Vector2i], from: Array[Vector2i]) -> bool:
+	var d := king_gap(cells, from)
+	if d < 2:
+		return false
+	for c in cells:
+		for dx in [-1, 0, 1]:
+			for dy in [-1, 0, 1]:
+				var k := c + Vector2i(dx, dy)
+				if blocked(k) and king_gap([k], from) < d:
+					return true
+	return false
+
+
 ## 站在 c 格的活人（哪一方都算），没有返回 null。
 func unit_at(c: Vector2i) -> BattleUnit:
 	for u in units:
@@ -210,7 +262,7 @@ static func cells_at(u: BattleUnit, anchor: Vector2i) -> Array[Vector2i]:
 ## u 能不能站在 anchor：都在棋盘里，没有别人。
 func fits(u: BattleUnit, anchor: Vector2i) -> bool:
 	for c in cells_at(u, anchor):
-		if not in_board(c):
+		if not in_board(c) or blocked(c):
 			return false
 		var o := unit_at(c)
 		if o != null and o != u:
@@ -221,7 +273,7 @@ func fits(u: BattleUnit, anchor: Vector2i) -> bool:
 ## 路过 anchor：都在棋盘里，没有敌人挡着（自己人可以穿过去）。
 func _passable(u: BattleUnit, anchor: Vector2i) -> bool:
 	for c in cells_at(u, anchor):
-		if not in_board(c):
+		if not in_board(c) or blocked(c):
 			return false
 		var o := unit_at(c)
 		if o != null and o.side != u.side:
@@ -247,9 +299,11 @@ func move_cells(u: BattleUnit) -> Array[Vector2i]:
 				seen[n] = true
 				if not _passable(u, n):
 					continue
-				next.append(n)
 				if fits(u, n):
 					out.append(n)
+				# 走进水洼就停（会水的不受影响）
+				if terrain_at(n) != BattleTerrain.WATER or u.data.id in WATER_FOLK:
+					next.append(n)
 		frontier = next
 	return out
 
@@ -259,7 +313,7 @@ func foes_in_range_from(u: BattleUnit, anchor: Vector2i) -> Array[BattleUnit]:
 	var cells := cells_at(u, anchor)
 	var out: Array[BattleUnit] = []
 	for f in foes_of(u):
-		if in_reach(u, cells, f.cells()):
+		if in_reach(u, cells, f.cells(), range_bonus(u, anchor)):
 			out.append(f)
 	return out
 
@@ -331,7 +385,7 @@ func free_cells(side: BattleUnit.Side) -> Array[Vector2i]:
 	var col := PLAYER_FRONT_COL if side == BattleUnit.Side.PLAYER else ENEMY_FRONT_COL
 	var out: Array[Vector2i] = []
 	for c in all_board_cells():
-		if unit_at(c) == null:
+		if unit_at(c) == null and not blocked(c):
 			out.append(c)
 	out.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
 		return absi(a.x - col) * 10 + absi(a.y - 2) < absi(b.x - col) * 10 + absi(b.y - 2))
@@ -546,6 +600,7 @@ func _free_skill(actor: BattleUnit) -> bool:
 
 ## 自动走位：在走得到的格子（含原地）里挑分最高的。
 func best_cell(u: BattleUnit) -> Vector2i:
+	_approach = _approach_field(u)
 	var best := u.cell()
 	var best_v := _cell_value(u, best)
 	for c in move_cells(u):
@@ -554,6 +609,30 @@ func best_cell(u: BattleUnit) -> Vector2i:
 			best_v = v
 			best = c
 	return best
+
+
+## 绕着地形走到敌人跟前要几步：从每个敌人身边的格子往外一圈圈数（挡路的地形不能走，人不算挡）。
+## 够不着人时按这个找方向，不会钻进树后面的死角。
+func _approach_field(u: BattleUnit) -> Dictionary:
+	var field := {}
+	var queue: Array[Vector2i] = []
+	for f in foes_of(u):
+		for c in f.cells():
+			for d in DIRS:
+				var n := c + d
+				if in_board(n) and not blocked(n) and not field.has(n) and not f.occupies(n):
+					field[n] = 0
+					queue.append(n)
+	var i := 0
+	while i < queue.size():
+		var p := queue[i]
+		i += 1
+		for d in DIRS:
+			var n := p + d
+			if in_board(n) and not blocked(n) and not field.has(n):
+				field[n] = field[p] + 1
+				queue.append(n)
+	return field
 
 
 ## 一个格子好不好：够得着人加分（够得着预告的目标、脆皮再多加），站进头目红格大扣分；
@@ -582,7 +661,7 @@ func _cell_value(u: BattleUnit, anchor: Vector2i) -> float:
 		return v + _support_value(u, cells)
 	var targets := foes_in_range_from(u, anchor)
 	if targets.is_empty():
-		return v - near * 3.0
+		return v - float(_approach.get(anchor, near)) * 3.0
 	v += AI_REACH
 	var weakest := 1.0
 	var best_pos := 0.0
@@ -607,6 +686,13 @@ func _cell_value(u: BattleUnit, anchor: Vector2i) -> float:
 ## 不打人的那部分分：脆皮站在战士身边（有人护卫），组合技搭档离得够近。
 func _support_value(u: BattleUnit, cells: Array[Vector2i]) -> float:
 	var v := 0.0
+	if terrain_at(cells[0]) == BattleTerrain.WATER and not u.data.id in WATER_FOLK:
+		v -= AI_WATER
+	if u.data.role != UnitData.Role.WARRIOR:
+		for f in foes_of(u):
+			if not f.is_melee() and covered(cells, f.cells()):
+				v += AI_COVER
+				break
 	if u.data.role != UnitData.Role.WARRIOR:
 		for a in allies_of(u):
 			if a != u and a.data.role == UnitData.Role.WARRIOR and king_gap(cells, a.cells()) <= 1:
@@ -710,6 +796,9 @@ func _deal(attacker: BattleUnit, target: BattleUnit, multiplier: float, force_cr
 	if flanked(target, attacker):
 		multiplier *= 1.0 + FLANK_BONUS
 		_emit("info", target, "夹击", "%s 被两面夹住" % target.display_name())
+	if covered(target.cells(), attacker.cells()):
+		multiplier *= COVER_MULT
+		_emit("info", target, "掩护", "%s 躲在掩体后面，挡掉一半" % target.display_name())
 	var formed := in_formation(target)
 	if formed:
 		multiplier *= 1.0 - FORMATION_GUARD

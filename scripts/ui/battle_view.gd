@@ -42,6 +42,17 @@ const BG_ZOOM := 1.3
 const TAC_BG_ZOOM := 1.2
 ## 战棋专用背景（俯视的水平平地，格子才贴得住地面）：art/tactics/<地点>.jpg，没有就用原来的背景
 const TAC_BG_DIR := "res://art/tactics/%s.jpg"
+## 战棋地形的样子：种类 → 摆件图（art/props，同种多张轮着用）；画多宽（一格宽的几倍）
+const TAC_PROPS := {
+	&"rock": ["da_shi", "huang_shi"], &"tree": ["song_shu", "ku_shu", "lao_huai"], &"hay": ["cao_duo"],
+	&"jar": ["jiu_gang"], &"cart": ["tui_che"], &"table": ["rou_an"], &"reed": ["lu_wei"], &"mound": ["tu_qiu"],
+}
+const TAC_PROPS_SNOW := {&"tree": ["song_shu_snow"], &"hay": ["cao_duo_snow"]}
+const TAC_PROP_W := {
+	&"rock": 1.2, &"tree": 1.5, &"hay": 1.1, &"jar": 0.75, &"cart": 1.15, &"table": 1.0, &"reed": 1.15, &"mound": 1.2,
+}
+## 摆件跟背景一样压暗一点
+const TAC_PROP_TINT := Color(0.86, 0.84, 0.8)
 ## 所有站位整体往下挪这么多，踩在地面上
 const FEET_DROP := 30.0
 ## 站位远近：脚底 y（挪之前）在这个范围里，人物从小（远处的路）画到大（近处的路）
@@ -135,8 +146,10 @@ var team: Array[UnitData] = []
 var hero_levels: Array[int] = []
 ## 战场背景（地区的水墨画）；为空就用深色底
 var background: Texture2D
-## 战场在哪儿（背景名），决定飘什么天气，见 BattleWeather
+## 战场在哪儿（背景名），决定飘什么天气，见 BattleWeather；战棋还按它摆地形
 var place := ""
+## 战棋地形摆件：[TextureRect, 格子, 种类]
+var _props: Array = []
 ## 开战时我方每人剩的气血（id → 0～1，见 Vitality）；空的就是满血
 var start_hp: Dictionary = {}
 ## 打输了能不能点「再打一次」：列传、擂台、投名状可以；野外和悬赏不行（不然伤和输都不算数）。赢了一律不能重打
@@ -234,6 +247,7 @@ func _ready() -> void:
 	_formation = GameState.current_formation()
 	if tactics:
 		model = TacticsModel.new(stage, team, 1, GameState.combos(), -1, _formation, placement, hero_levels)
+		(model as TacticsModel).setup_terrain(place)
 	else:
 		model = BattleModel.new(stage, team, 1, GameState.combos(), -1, _formation, placement, hero_levels)
 	if team.any(func(u: UnitData) -> bool: return u.id == BattleModel.COMMANDER_ID):
@@ -301,6 +315,8 @@ func _ready() -> void:
 			_boss_bar.position = Vector2((1280 - _boss_bar.size.x) / 2, 92)
 			_boss_bar.scale = Vector2(0.02, 1)
 			_banner.offset_top = 166
+	if tactics:
+		_add_terrain()
 	for u in model.units:
 		_add_card(u)
 	# 最前面一层虚化的草，底栏上方
@@ -346,6 +362,43 @@ func _add_card(u: BattleUnit) -> UnitCard:
 	return card
 
 
+## 战棋：把地形摆上棋盘。挡路的、土坡用摆件图，水洼画在棋盘格子里。
+func _add_terrain() -> void:
+	var tm := model as TacticsModel
+	var water: Array[Vector2i] = []
+	for c: Vector2i in tm.terrain:
+		var kind: StringName = tm.terrain[c]
+		if kind == BattleTerrain.WATER:
+			water.append(c)
+			continue
+		var names: Array = (TAC_PROPS_SNOW if place == "cangzhou" and TAC_PROPS_SNOW.has(kind) else TAC_PROPS).get(kind, [])
+		if names.is_empty():
+			continue
+		var prop := TextureRect.new()
+		prop.texture = load("res://art/props/%s.png" % names[(c.x * 7 + c.y * 3) % names.size()])
+		prop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		prop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
+		prop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		prop.modulate = TAC_PROP_TINT
+		add_child(prop)
+		_props.append([prop, c, kind])
+	_board.water = water
+	_place_props()
+
+
+## 摆件按格子的远近缩放，底边落在格子中间偏下。
+func _place_props() -> void:
+	for entry: Array in _props:
+		var prop: TextureRect = entry[0]
+		var c: Vector2i = entry[1]
+		var tex := prop.texture.get_size()
+		var w := _tac_cell_w(c.y) * float(TAC_PROP_W.get(entry[2], 1.0))
+		var h := w * tex.y / tex.x
+		var foot := _cell_center(BattleUnit.Side.PLAYER, c) + Vector2(0, _tac_cell_w(c.y) * 0.12)
+		prop.size = Vector2(w, h)
+		prop.position = foot - Vector2(w / 2, h)
+
+
 ## 按站的格子重新定远近和层次（补位、召唤之后）。
 func _restack() -> void:
 	for u in _cards:
@@ -353,10 +406,15 @@ func _restack() -> void:
 		_cards[u].z_index = _slot_layer(u)
 	# 战棋有五行，层次不够分：都在同一层，按脚底从远到近排先后
 	if tactics:
-		var order: Array = _cards.keys()
-		order.sort_custom(func(a: BattleUnit, b: BattleUnit) -> bool: return _slot_spot(a).y < _slot_spot(b).y)
-		for u: BattleUnit in order:
-			move_child(_cards[u], -1)
+		# 人和地形摆件一起按脚底从远到近排；土坡垫在同一格的人脚下
+		var order: Array = []
+		for u: BattleUnit in _cards:
+			order.append([_cards[u], _slot_spot(u).y])
+		for entry: Array in _props:
+			order.append([entry[0], _cell_spot(entry[1]).y - (0.5 if entry[2] == BattleTerrain.MOUND else 0.0)])
+		order.sort_custom(func(a: Array, b: Array) -> bool: return a[1] < b[1])
+		for entry: Array in order:
+			move_child(entry[0], -1)
 
 
 func _enter_tree() -> void:
@@ -1408,6 +1466,9 @@ func _on_board_pressed(pos: Vector2) -> void:
 	if hit != null:
 		_on_card_tapped(_cards[hit])
 		return
+	if my_turn and c != Grid.NONE and tm.blocked(c):
+		_hint_label.text = "这一格有%s挡着，走不上去；躲在它后面，远程打你只有一半伤害" % BattleTerrain.NAMES.get(tm.terrain_at(c), "东西")
+		return
 	if my_turn and c != Grid.NONE:
 		var actor := model.current
 		_hint_label.text = "走不到这一格：%s每回合只能走 %d 格，敌人挡着的地方要绕路" % [actor.display_name(), tm.moves_of(actor)]
@@ -1649,7 +1710,7 @@ func _refresh_tac_board(actor: BattleUnit, my_turn: bool) -> void:
 			for c in mate.cells():
 				add.call(c, "partner")
 		for c in TacticsModel.all_board_cells():
-			if TacticsModel.in_reach(actor, actor.cells(), [c]) and not actor.occupies(c):
+			if TacticsModel.in_reach(actor, actor.cells(), [c], tm.range_bonus(actor, actor.cell())) and not actor.occupies(c) and not tm.blocked(c):
 				add.call(c, "range")
 		if _target != null and _target.is_alive() and model.can_reach(actor, _target):
 			var primary := model._pick_foe(actor, _target)
@@ -1885,6 +1946,8 @@ func _layout() -> void:
 		_scene.position = Vector2((size.x - _scene.size.x) / 2, size.y - _scene.size.y)
 	for u in _cards:
 		_cards[u].place(_card_position(u))
+	if tactics:
+		_place_props()
 
 
 # --- 搭界面 ---
