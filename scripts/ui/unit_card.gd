@@ -203,6 +203,11 @@ func setup(p_unit: BattleUnit) -> void:
 	_start_idle()
 
 
+## 收起脚下的腰牌（编队页只看人和站位，名字另写）。
+func hide_plate() -> void:
+	_plate.visible = false
+
+
 ## 命中、回血播到这一刻：红条立刻变，白条（掉血时）停一下再跟上。
 func show_hp(hp: int) -> void:
 	var before := _shown_hp

@@ -458,6 +458,25 @@ func start_next_turn() -> Array[Dictionary]:
 	return _events
 
 
+## 两个人出手之间撤退（玩家开着自动、或敌人正出手时点了撤退，不必等到轮到自己人）。
+## 轮到的是自己人就照 flee() 算；不然掷一次成算，没走脱全队（召唤物除外）各错过下一次出手。
+func flee_now() -> bool:
+	if current != null and current.side == BattleUnit.Side.PLAYER:
+		return flee()
+	_events = []
+	flee_events = []
+	if rng.randf() < Flee.chance(flee_fails):
+		return true
+	flee_fails += 1
+	var team := alive(BattleUnit.Side.PLAYER).filter(func(u: BattleUnit) -> bool: return not u.is_summon())
+	if not team.is_empty():
+		_emit("info", team[0], "没走脱", "没能走脱，全队乱了阵脚")
+	for u: BattleUnit in team:
+		u.lost_turns += 1
+	flee_events = _events
+	return false
+
+
 ## 轮到的人带着全队撤退（成算见 Flee）。走脱了返回 true，这一仗由画面收场（result 仍是 ONGOING）；
 ## 没走脱：这次出手没了，其余活着的人（召唤物除外）各错过下一次出手。事件放在 flee_events。
 func flee() -> bool:

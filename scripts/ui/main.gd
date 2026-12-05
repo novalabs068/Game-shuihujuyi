@@ -187,10 +187,12 @@ func _start_story_battle(stage: StageData, resume_at: int, story: StoryData) -> 
 		_go_home(NO_TEAM_TEXT)
 		return
 	var screen := BattleView.new()
-	screen.tactics = Prefs.get_value("battle", "tactics", false)
+	screen.tactics = Prefs.tactics()
 	screen.stage = stage
 	screen.team = GameState.battle_team()
 	screen.placement = GameState.placement()
+	if screen.tactics:
+		screen.tac_placement = GameState.tac_placement()
 	screen.hero_levels = GameState.team_levels()
 	# 在剧本里打仗前最后换的那张背景下打（五台山、瓦罐寺这些不是大地图上的地点）
 	var where := StoryScript.background_before(StoryScript.load_file(story.script_path), resume_at)
@@ -311,7 +313,8 @@ func _back_from_menu(notice := "") -> void:
 
 
 func _show_team_select() -> void:
-	var screen := TeamSelect.new()
+	# 战棋模式：换成战棋的编队页（上面是战场棋盘，下面一排好汉）
+	var screen: TeamSelect = TacticsTeamSelect.new() if Prefs.tactics() else TeamSelect.new()
 	screen.start_requested.connect(func(heroes: Array[UnitData]) -> void:
 		GameState.set_heroes(heroes)
 		GameState.save_game()
@@ -329,10 +332,12 @@ func _start_battle(stage: StageData, destination: StringName, progress: float, b
 		_go_home(NO_TEAM_TEXT)
 		return
 	var screen := BattleView.new()
-	screen.tactics = Prefs.get_value("battle", "tactics", false)
+	screen.tactics = Prefs.tactics()
 	screen.stage = stage if bonus.has("arena_round") or bonus.has("trial") else GameState.prepare_stage(stage)
 	screen.team = GameState.battle_team()
 	screen.placement = GameState.placement()
+	if screen.tactics:
+		screen.tac_placement = GameState.tac_placement()
 	screen.hero_levels = GameState.team_levels()
 	var where := destination if destination != &"" else GameState.location_id
 	if return_scene != "":

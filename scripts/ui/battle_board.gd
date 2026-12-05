@@ -20,6 +20,8 @@ const MARK_COLORS := {
 	"range": Color(0.9, 0.35, 0.25, 0.12),
 	"swap": Color(0.92, 0.72, 0.25, 0.0),
 	"partner": Color(0.45, 0.8, 0.5, 0.18),
+	"zone": Color(0.3, 0.45, 0.65, 0.2),
+	"foe": Color(0.7, 0.2, 0.15, 0.1),
 }
 const MARK_LINES := {
 	"gold": Color("f0c060"),
@@ -29,7 +31,32 @@ const MARK_LINES := {
 	"range": Color(0.95, 0.5, 0.4, 0.35),
 	"swap": Color("f0c060"),
 	"partner": Color("8fd18a"),
+	"zone": Color(0.6, 0.75, 0.95, 0.45),
+	"foe": Color(0.9, 0.45, 0.35, 0.25),
 }
+
+## 格子线：平常是浅纸色，亮地面上换淡墨（多浓）
+const PAPER_LINE := Color(0.93, 0.86, 0.72)
+const INK_LINE := Color(0.16, 0.12, 0.09)
+const INK_LINE_ALPHA := 0.28
+## 地面多亮算「亮地面」（0～1，取画面下半截的平均亮度）
+const BRIGHT_GROUND := 0.78
+
+
+## 背景图的地面（下半截）亮不亮：抽一些点算平均亮度。
+static func bright_ground(tex: Texture2D) -> bool:
+	var img := tex.get_image()
+	if img == null:
+		return false
+	var sum := 0.0
+	var n := 0
+	for i in 12:
+		for j in 6:
+			var p := Vector2i(int(img.get_width() * (i + 0.5) / 12.0), int(img.get_height() * (0.5 + 0.5 * (j + 0.5) / 6.0)))
+			sum += img.get_pixelv(p).get_luminance()
+			n += 1
+	return sum / n > BRIGHT_GROUND
+
 
 ## 给一格算中心点：func(side, cell) -> Vector2（BattleView 设）
 var cell_center: Callable
@@ -44,6 +71,8 @@ var water: Array[Vector2i] = []:
 	set(v):
 		water = v
 		queue_redraw()
+## 地面很亮（雪地等）：格子线和底色换成淡墨，不然看不见
+var ink_lines := false
 var _pulse := 0.0
 
 
@@ -109,10 +138,11 @@ func _draw() -> void:
 		var side: BattleUnit.Side = pair[0]
 		var c: Vector2i = pair[1]
 		var poly := _cell_poly(side, c)
-		draw_colored_polygon(poly, Color(0.93, 0.86, 0.72, 0.06))
+		var base := INK_LINE if ink_lines else PAPER_LINE
+		draw_colored_polygon(poly, Color(base, 0.06))
 		var outline := poly.duplicate()
 		outline.append(poly[0])
-		draw_polyline(outline, Color(0.93, 0.86, 0.72, 0.2), 1.5, true)
+		draw_polyline(outline, Color(base, INK_LINE_ALPHA if ink_lines else 0.2), 1.5, true)
 		if c in water:
 			_draw_water(poly)
 		# 淡红的射程先画，别的标记压在上面
@@ -127,7 +157,7 @@ func _draw() -> void:
 				line.a = 0.6 + 0.4 * k
 			if fill.a > 0.0:
 				draw_colored_polygon(poly, fill)
-			draw_polyline(outline, line, 1.5 if mark == "range" else (3.0 if mark != "skill" else 2.5), true)
+			draw_polyline(outline, line, 1.5 if mark in ["range", "zone", "foe"] else (3.0 if mark != "skill" else 2.5), true)
 
 
 ## 一汪水：格子里缩一圈的椭圆，深青色，上面一道亮边。

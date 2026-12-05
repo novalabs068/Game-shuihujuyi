@@ -77,6 +77,8 @@ const AXES: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), V
 const PLAYER_FRONT_COL := 3
 const ENEMY_FRONT_COL := 6
 const LANE_OFFSET := 1
+## 开局布阵：我方能摆在左边这么多列（全部 6 行），编队页摆好的站位开战时照搬（place_players）
+const DEPLOY_COLS := 4
 const DIRS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 ## 自动走位打分：够得着人、别站进红格、远程别被贴身
 const AI_REACH := 100.0
@@ -119,6 +121,8 @@ func _init(p_stage: StageData, team: Array[UnitData], hero_level: int, p_combos:
 	super(p_stage, team, hero_level, p_combos, seed_value, &"", placement, levels)
 	for u in units:
 		_to_board(u)
+	for side in [BattleUnit.Side.PLAYER, BattleUnit.Side.ENEMY]:
+		_center_side(side)
 	for e in alive(BattleUnit.Side.ENEMY):
 		_plan_intent(e)
 
@@ -173,6 +177,80 @@ func _to_board(u: BattleUnit) -> void:
 	u.row = front + back * (0 if u.data.big else u.row)
 	u.lane += LANE_OFFSET
 	u.on_board = true
+
+
+## u 开局能不能站在 anchor：占的格子都在我方布阵区（左 DEPLOY_COLS 列）里。
+static func in_deploy(u: BattleUnit, anchor: Vector2i) -> bool:
+	for c in cells_at(u, anchor):
+		if c.x < 0 or c.x >= DEPLOY_COLS or c.y < 0 or c.y >= ROWS:
+			return false
+	return true
+
+
+## 按编队页摆好的站位放我方（cells 和出战名单一一对应，第 i 个是 slot 为 i 的人；Grid.NONE 或摆不下的照默认站位）。
+## 默认站位被别人占了的，挪到布阵区里离它最近的空格。要在 setup_terrain 之前调。
+func place_players(cells: Array) -> void:
+	var team := units.filter(func(u: BattleUnit) -> bool: return u.side == BattleUnit.Side.PLAYER)
+	var taken := {}
+	var rest: Array[BattleUnit] = []
+	for u: BattleUnit in team:
+		var c: Vector2i = cells[u.slot] if u.slot < cells.size() and cells[u.slot] is Vector2i else Grid.NONE
+		if c != Grid.NONE and in_deploy(u, c) and cells_at(u, c).all(func(k: Vector2i) -> bool: return not taken.has(k)):
+			_stand(u, c, taken)
+		else:
+			rest.append(u)
+	for u in rest:
+		var home := u.cell()
+		var best := Grid.NONE
+		var best_d := INF
+		for x in DEPLOY_COLS:
+			for y in ROWS:
+				var c := Vector2i(x, y)
+				if not in_deploy(u, c) or cells_at(u, c).any(func(k: Vector2i) -> bool: return taken.has(k)):
+					continue
+				var d := Vector2(c - home).length() + (0.0 if c == home else 0.01 * x)
+				if d < best_d:
+					best_d = d
+					best = c
+		if best != Grid.NONE:
+			_stand(u, best, taken)
+	for e in alive(BattleUnit.Side.ENEMY):
+		_plan_intent(e)
+
+
+func _stand(u: BattleUnit, anchor: Vector2i, taken: Dictionary) -> void:
+	u.row = anchor.x
+	u.lane = anchor.y
+	for c in u.cells():
+		taken[c] = u
+
+
+## 开局一方整体上下挪到棋盘正中：旧 2×3 格子只占第 1～3 行，人少时全挤在上半边。
+## 整队一起挪（站位的形状不变），让占的最上、最下两行的正中尽量落在第 2.5 行；
+## 挪多挪少一样近时，看所有人的平均行，哪样更居中挑哪样，再一样就不挪。
+func _center_side(side: BattleUnit.Side) -> void:
+	var team := units.filter(func(u: BattleUnit) -> bool: return u.side == side)
+	if team.is_empty():
+		return
+	var top := ROWS
+	var bottom := -1
+	var total := 0.0
+	for u: BattleUnit in team:
+		top = mini(top, u.lane)
+		bottom = maxi(bottom, u.lane)
+		total += u.lane
+	var mid := (ROWS - 1) / 2.0
+	var mean := total / team.size()
+	var best := 0
+	var best_key := Vector3(INF, INF, INF)
+	for shift in range(-top, ROWS - bottom):
+		# 比三样：占的行正中离第 2.5 行多远、平均行离多远、挪了几行（越少越好）
+		var key := Vector3(absf((top + bottom) / 2.0 + shift - mid), absf(mean + shift - mid), absi(shift))
+		if key < best_key:
+			best = shift
+			best_key = key
+	for u: BattleUnit in team:
+		u.lane += best
 
 
 ## 按地点随机摆地形（不压开局站人的格子），摆完重定敌人意图。

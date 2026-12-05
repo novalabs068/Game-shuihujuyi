@@ -90,9 +90,9 @@ func _ready() -> void:
 	v.add_child(fast)
 
 	var tactics := CheckButton.new()
-	tactics.text = "战棋试玩（10×6 大棋盘，轮到谁先走位再出手）"
+	tactics.text = "战棋模式（10×6 大棋盘，轮到谁先走位再出手）"
 	tactics.add_theme_font_size_override("font_size", 20)
-	tactics.button_pressed = Prefs.get_value("battle", "tactics", false)
+	tactics.button_pressed = Prefs.tactics()
 	tactics.toggled.connect(func(on: bool) -> void: Prefs.set_value("battle", "tactics", on))
 	v.add_child(tactics)
 

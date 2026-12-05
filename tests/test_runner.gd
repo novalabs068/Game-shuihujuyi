@@ -110,6 +110,9 @@ func _initialize() -> void:
 		"test_tactics_enemy_traits",
 		"test_tactics_terrain",
 		"test_tactics_reinforce",
+		"test_tactics_centered",
+		"test_tactics_deploy",
+		"test_tactics_decor",
 		"test_tactics_sim",
 	]:
 		if call(t) != true:
@@ -3225,7 +3228,9 @@ func test_tactics_enemy_traits() -> bool:
 	var mobs := m2.alive(BattleUnit.Side.ENEMY)
 	var first: BattleUnit = mobs[0].intent_target
 	check(first != null, "泼皮定了目标")
-	check(mobs.all(func(u: BattleUnit) -> bool: return u.intent_target == first or u.intent_target == null), "泼皮一拥而上，都盯同一个人")
+	# 够得着同伴盯的那个人的，都盯他（够不着的只能另挑）
+	check(mobs.all(func(u: BattleUnit) -> bool: return u.intent_target == first or u.intent_target == null or not m2.reachable_foes(u).has(first)), "泼皮一拥而上，都盯同一个人")
+	check(mobs.filter(func(u: BattleUnit) -> bool: return u.intent_target == first).size() >= 2, "至少两个泼皮盯同一个人")
 	return true
 
 
@@ -3363,4 +3368,96 @@ func test_tactics_sim() -> bool:
 					wins += 1
 					rounds += m.round_number()
 			print("  战棋 %s %s Lv%d: win %d%%, avg %.1f rounds, 每场走位 %.1f 次" % [stage_id, label, stage.recommended_level, wins, float(rounds) / maxi(wins, 1), walks / 100.0])
+	return true
+
+
+## 战棋开局：一方整体挪到棋盘上下正中，站位形状不变；撤退可以在两人出手之间掷。
+func test_tactics_centered() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [unit_data(&"e1", [100, 10, 0, 10]), unit_data(&"e2", [100, 10, 0, 10])] as Array[UnitData]
+	for n in 4:
+		var team: Array[UnitData] = []
+		for i in n + 1:
+			team.append(role_unit(StringName("h%d" % i), UnitData.Role.WARRIOR if i % 2 == 0 else UnitData.Role.ARCHER, [500, 10, 0, 100 - i]))
+		var m := TacticsModel.new(stage, team, 1, [], 1)
+		for side in [BattleUnit.Side.PLAYER, BattleUnit.Side.ENEMY]:
+			var lanes: Array[int] = []
+			for u in m.units:
+				if u.side == side:
+					lanes.append(u.lane)
+			var mid: float = (lanes.min() + lanes.max()) / 2.0
+			check(absf(mid - (TacticsModel.ROWS - 1) / 2.0) <= 0.5, "%d 人时一方占的行在正中（%s）" % [n + 1, lanes])
+	# 两人出手之间撤退：走不脱全队各错过一次
+	var fled := 0
+	for seed_value in 60:
+		var t: Array[UnitData] = [unit_data(&"a", [1000, 10, 10, 200]), unit_data(&"b", [1000, 10, 10, 190])]
+		var bm := BattleModel.new(stage, t, 1, [] as Array[ComboData], seed_value)
+		if bm.flee_now():
+			fled += 1
+		else:
+			check_eq(bm.flee_fails, 1, "出手之间没走脱也记一次")
+			check(bm.units.filter(func(u: BattleUnit) -> bool: return u.side == BattleUnit.Side.PLAYER).all(func(u: BattleUnit) -> bool: return u.lost_turns == 1), "全队各错过一次")
+	check(fled > 0 and fled < 60, "出手之间撤退也看成算（%d / 60）" % fled)
+	return true
+
+
+## 战棋编队页摆的站位：开战照搬；摆在布阵区外、两人抢同一格的，照默认站位或挪到最近的空格。
+## 战棋背景装点：三种屏幕、每个地点都摆得出东西，且一件都不压棋盘、不进顶栏底栏；组里列的素材都有图。
+func test_tactics_decor() -> bool:
+	for group: StringName in TacDecor.GROUPS:
+		for k: StringName in TacDecor.GROUPS[group]:
+			check(ResourceLoader.exists(TacDecor.DIR % k), "装点有图：%s" % k)
+			check(TacDecor.WIDTH.has(k), "装点有宽度：%s" % k)
+	for k in TacDecor.BATTLE_MARKS:
+		check(ResourceLoader.exists(TacDecor.DIR % k), "打斗痕迹有图：%s" % k)
+	var bv: GDScript = load("res://scripts/ui/battle_view.gd")
+	var consts := bv.get_script_constant_map()
+	var geom := TacGeom.new(consts.TAC_FAR_Y, consts.TAC_NEAR_Y, consts.TAC_VANISH_Y, consts.TAC_NEAR_CELL_W)
+	var drop: float = consts.FEET_DROP
+	for screen: Vector2 in [Vector2(1280, 720), Vector2(1600, 720), Vector2(1280, 960)]:
+		geom.center_x = screen.x / 2
+		var board := TacDecor.board_outline(geom, drop)
+		var top: float = consts.TAC_DECOR_TOP
+		var bottom: float = screen.y - consts.TAC_DECOR_BOTTOM
+		var fewest := 99
+		for place: String in TacDecor.PLACES:
+			var kinds := TacDecor.kinds_for(place)
+			var sizes := TacDecor.sizes_of(kinds)
+			for seed in 8:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = seed
+				var placed := TacDecor.layout(geom, drop, screen, top, bottom, kinds, sizes, rng)
+				fewest = mini(fewest, placed.size())
+				for e: Array in placed:
+					var r: Rect2 = e[1]
+					var box := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+					if not Geometry2D.intersect_polygons(box, board).is_empty():
+						check(false, "装点压到棋盘：%s %s %s" % [place, e[0], screen])
+					if r.end.y < top or r.end.y > bottom or r.position.y < top - TacDecor.TOP_SPILL:
+						check(false, "装点进了顶栏或底栏：%s %s %s" % [place, e[0], screen])
+				var again := RandomNumberGenerator.new()
+				again.seed = seed
+				if TacDecor.layout(geom, drop, screen, top, bottom, kinds, sizes, again) != placed:
+					check(false, "同一个种子摆法要一样：%s" % place)
+		check(fewest >= 3, "%s 每场至少摆得下 3 件（最少 %d）" % [screen, fewest])
+	return true
+
+
+func test_tactics_deploy() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [unit_data(&"e1", [100, 10, 0, 10])] as Array[UnitData]
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 100]), role_unit(&"b", UnitData.Role.ARCHER, [500, 10, 0, 90]), role_unit(&"c", UnitData.Role.HEALER, [500, 10, 0, 80])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	m.place_players([Vector2i(0, 5), Vector2i(3, 0), Grid.NONE])
+	check_eq(by_id(m, &"a").cell(), Vector2i(0, 5), "摆在左下角")
+	check_eq(by_id(m, &"b").cell(), Vector2i(3, 0), "摆在第 4 列最上")
+	check(by_id(m, &"c").cell().x < TacticsModel.DEPLOY_COLS, "没摆的照默认站位")
+	var m2 := TacticsModel.new(stage, team, 1, [], 1)
+	m2.place_players([Vector2i(6, 2), Vector2i(1, 1), Vector2i(1, 1)])
+	check(by_id(m2, &"a").cell().x < TacticsModel.DEPLOY_COLS, "摆到对面半场的不算")
+	check(by_id(m2, &"c").cell() != Vector2i(1, 1), "两人抢一格，后一个让开")
+	var seen := {}
+	for u in m2.alive(BattleUnit.Side.PLAYER):
+		check(not seen.has(u.cell()), "没人站在一起")
+		seen[u.cell()] = true
 	return true

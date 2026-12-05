@@ -42,23 +42,39 @@ const BG_ZOOM := 1.3
 const TAC_BG_ZOOM := 1.2
 ## 战棋专用背景（俯视的水平平地，格子才贴得住地面）：art/tactics/<地点>.jpg，没有就用原来的背景
 const TAC_BG_DIR := "res://art/tactics/%s.jpg"
-## 战棋地形的样子：种类 → 战斗专用摆件图（art/tactics/props，水墨斜俯视，同种多张轮着用）；没有就借场景摆件（art/props）
+## 背景装点（TacDecor）脚底能落的范围：头目血条下沿往下、底栏上沿往上（离屏幕底边多远）
+const TAC_DECOR_TOP := 172.0
+const TAC_DECOR_BOTTOM := 170.0
+## 战棋地形的样子：种类 → 战斗专用摆件图（art/tactics/props，水墨淡彩、斜俯视、都是不过腰的矮东西，同种多张轮着用）；
+## 没有就借场景摆件（art/props）
 const TAC_PROPS_INK := {
 	&"rock": ["rock"], &"tree": ["tree", "tree2"], &"hay": ["hay"], &"jar": ["jar"], &"cart": ["cart"],
 	&"table": ["table"], &"reed": ["reed"], &"mound": ["mound"],
 }
 const TAC_PROPS_INK_SNOW := {&"tree": ["tree_snow"], &"hay": ["hay_snow"]}
-## 画多宽（一格宽的几倍）
 const TAC_PROPS := {
 	&"rock": ["da_shi", "huang_shi"], &"tree": ["song_shu", "ku_shu", "lao_huai"], &"hay": ["cao_duo"],
 	&"jar": ["jiu_gang"], &"cart": ["tui_che"], &"table": ["rou_an"], &"reed": ["lu_wei"], &"mound": ["tu_qiu"],
 }
 const TAC_PROPS_SNOW := {&"tree": ["song_shu_snow"], &"hay": ["cao_duo_snow"]}
+## 画多宽（一格宽的几倍）；再高也不超过一格宽的 TAC_PROP_MAX_H 倍，不挡身后的人
 const TAC_PROP_W := {
-	&"rock": 1.2, &"tree": 1.5, &"hay": 1.1, &"jar": 0.75, &"cart": 1.15, &"table": 1.0, &"reed": 1.15, &"mound": 1.2,
+	&"rock": 0.95, &"tree": 1.0, &"hay": 1.0, &"jar": 0.9, &"cart": 1.0, &"table": 0.85, &"reed": 0.9, &"mound": 1.05,
 }
-## 摆件跟背景一样压暗一点
-const TAC_PROP_TINT := Color(0.86, 0.84, 0.8)
+const TAC_PROP_MAX_H := 0.9
+## 没有背景图时摆件的颜色（有背景时染上脚下地面的颜色，见 _ground_tint）
+const TAC_PROP_TINT := Color(0.84, 0.81, 0.76)
+## 摆件染上脚下地面的颜色（和背景装点的「相乘」一个效果，白边、浅色处就成了地面色，但身子不透，挡得住后排的人）：
+## 在脚底周围取多大一块背景（按一格宽的几倍）、取几个点
+const TAC_PROP_GROUND_SPREAD := 0.8
+const TAC_PROP_GROUND_SAMPLES := 5
+## 背景下半截的压暗（和 _ready 里 shade 的渐变一致）：从画面多高开始，到底边压多少
+const TAC_SHADE_FROM := 0.4
+const TAC_SHADE_ALPHA := 0.45
+## 摆件脚下一团淡墨影子：宽是一格的几倍、扁成几成、多浓（土坡贴地，不要影子）
+const TAC_SHADOW_W := 1.05
+const TAC_SHADOW_FLAT := 0.34
+const TAC_SHADOW_ALPHA := 0.5
 ## 所有站位整体往下挪这么多，踩在地面上
 const FEET_DROP := 30.0
 ## 站位远近：脚底 y（挪之前）在这个范围里，人物从小（远处的路）画到大（近处的路）
@@ -163,7 +179,7 @@ var allow_retry := false
 ## 随时能退、没有代价：列传、擂台、投名状、开局小仗
 var free_exit := false
 var model: BattleModel
-## 战棋试玩：用 TacticsModel，两边站在一张 10×6 的大棋盘上，轮到谁先走位再出手
+## 战棋模式：用 TacticsModel，两边站在一张 10×6 的大棋盘上，轮到谁先走位再出手
 var tactics := false
 ## 战棋时人物脚下腰牌的样式
 var plate_mode := PLATE_MODE
@@ -213,8 +229,15 @@ var _ring_seen: Dictionary[BattleUnit, int] = {}
 ## 我方的阵法和每人站的格子（GameState 里存的；空的按阵法、按职业自动摆）
 var _formation: StringName = &""
 var placement: Array = []
+## 战棋：编队页摆好的开局站位（和 team 一一对应，见 GameState.tac_placement）；空的按默认站位
+var tac_placement: Array = []
+## 战棋棋盘的透视（TAC_* 常量）
+var _geom := TacGeom.new(TAC_FAR_Y, TAC_NEAR_Y, TAC_VANISH_Y, TAC_NEAR_CELL_W)
 ## 战场背景（按 BG_ZOOM 放大、贴底边摆）
 var _scene: TextureRect
+## 战棋：棋盘外空地上的装点（贴在背景上、棋盘下面），和这一场的摆法种子
+var _decor: Control
+var _decor_seed := 0
 var _combo_sub: Label
 var _move_button: Button
 var _move_caption: Label
@@ -253,6 +276,8 @@ func _ready() -> void:
 	_formation = GameState.current_formation()
 	if tactics:
 		model = TacticsModel.new(stage, team, 1, GameState.combos(), -1, _formation, placement, hero_levels)
+		if not tac_placement.is_empty():
+			(model as TacticsModel).place_players(tac_placement)
 		(model as TacticsModel).setup_terrain(place)
 	else:
 		model = BattleModel.new(stage, team, 1, GameState.combos(), -1, _formation, placement, hero_levels)
@@ -274,11 +299,17 @@ func _ready() -> void:
 		_scene.modulate = Color(0.82, 0.8, 0.77)
 		_scene.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(_scene)
+		if tactics:
+			_decor = Control.new()
+			_decor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(_decor)
+			_decor.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			_decor_seed = randi()
 	# 下半部压暗：远处亮、脚下暗，人站得住
 	var shade := TextureRect.new()
 	var grad := Gradient.new()
-	grad.offsets = PackedFloat32Array([0.0, 0.4, 1.0])
-	grad.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.03, 0.02, 0.02, 0.45)])
+	grad.offsets = PackedFloat32Array([0.0, TAC_SHADE_FROM, 1.0])
+	grad.colors = PackedColorArray([Color(0, 0, 0, 0), Color(0, 0, 0, 0), Color(0.03, 0.02, 0.02, TAC_SHADE_ALPHA)])
 	var grad_tex := GradientTexture2D.new()
 	grad_tex.gradient = grad
 	grad_tex.fill_from = Vector2(0, 0)
@@ -294,6 +325,9 @@ func _ready() -> void:
 		_board.cell_poly = _tac_poly
 		_board.pressed_at.connect(_on_board_pressed)
 		_board.cells.assign(TacticsModel.all_board_cells())
+		# 雪地、白石板这种亮地面，浅色格线看不见，换成淡墨线
+		if background != null:
+			_board.ink_lines = BattleBoard.bright_ground(background)
 	_board.cell_tapped.connect(_on_cell_tapped)
 	add_child(_board)
 	_board.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -390,9 +424,17 @@ func _add_terrain() -> void:
 		prop.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		prop.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT
 		prop.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		prop.modulate = TAC_PROP_TINT
 		add_child(prop)
-		_props.append([prop, c, kind])
+		var shadow: TextureRect = null
+		if kind != BattleTerrain.MOUND:
+			shadow = TextureRect.new()
+			shadow.texture = _shadow_texture()
+			shadow.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			shadow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			add_child(shadow)
+			# 影子压在地上：紧挨着棋盘，在所有人和摆件下面
+			move_child(shadow, _board.get_index() + 1)
+		_props.append([prop, c, kind, shadow])
 	_board.water = water
 	_place_props()
 
@@ -403,11 +445,65 @@ func _place_props() -> void:
 		var prop: TextureRect = entry[0]
 		var c: Vector2i = entry[1]
 		var tex := prop.texture.get_size()
-		var w := _tac_cell_w(c.y) * float(TAC_PROP_W.get(entry[2], 1.0))
+		var cw := _tac_cell_w(c.y)
+		var w := cw * float(TAC_PROP_W.get(entry[2], 1.0))
 		var h := w * tex.y / tex.x
-		var foot := _cell_center(BattleUnit.Side.PLAYER, c) + Vector2(0, _tac_cell_w(c.y) * 0.12)
+		if h > cw * TAC_PROP_MAX_H:
+			h = cw * TAC_PROP_MAX_H
+			w = h * tex.x / tex.y
+		var foot := _cell_center(BattleUnit.Side.PLAYER, c) + Vector2(0, cw * 0.12)
 		prop.size = Vector2(w, h)
 		prop.position = foot - Vector2(w / 2, h)
+		prop.modulate = _ground_tint(foot, cw)
+		var shadow: TextureRect = entry[3]
+		if shadow != null:
+			shadow.size = Vector2(cw * TAC_SHADOW_W, cw * TAC_SHADOW_W * TAC_SHADOW_FLAT)
+			shadow.position = foot - Vector2(shadow.size.x / 2, shadow.size.y * 0.62)
+
+
+var _shadow_tex: GradientTexture2D
+## 背景图的像素（摆件取地面颜色用），第一次用时取
+var _bg_image: Image
+
+
+## 屏幕上 at 这一处地面看起来是什么颜色：在背景图上取脚底周围几点的平均，再算上背景的压暗和下半截的渐暗。
+## 没有背景图就用固定的灰调。
+func _ground_tint(at: Vector2, cw: float) -> Color:
+	if _scene == null or _scene.texture == null:
+		return TAC_PROP_TINT
+	if _bg_image == null:
+		_bg_image = _scene.texture.get_image()
+		if _bg_image == null:
+			return TAC_PROP_TINT
+	var sum := Color(0, 0, 0)
+	var n := 0
+	for i in TAC_PROP_GROUND_SAMPLES:
+		var dx := (i / (TAC_PROP_GROUND_SAMPLES - 1.0) - 0.5) * cw * TAC_PROP_GROUND_SPREAD * 2.0
+		for dy: float in [-0.25, 0.0, 0.25]:
+			var uv := (at + Vector2(dx, dy * cw) - _scene.position) / _scene.size
+			var px := Vector2i(clampi(int(uv.x * _bg_image.get_width()), 0, _bg_image.get_width() - 1),
+					clampi(int(uv.y * _bg_image.get_height()), 0, _bg_image.get_height() - 1))
+			sum += _bg_image.get_pixelv(px)
+			n += 1
+	var c := sum / n * _scene.modulate
+	var t := at.y / size.y
+	var dark := 0.0 if t < TAC_SHADE_FROM else TAC_SHADE_ALPHA * (t - TAC_SHADE_FROM) / (1.0 - TAC_SHADE_FROM)
+	return Color(c.r * (1.0 - dark), c.g * (1.0 - dark), c.b * (1.0 - dark), 1.0)
+
+
+## 摆件脚下的影子：中间浓、往外淡的圆（按大小压扁成椭圆），所有摆件共用一张。
+func _shadow_texture() -> GradientTexture2D:
+	if _shadow_tex == null:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.5, 1.0])
+		var ink := Color(0.08, 0.06, 0.04)
+		g.colors = PackedColorArray([Color(ink, TAC_SHADOW_ALPHA), Color(ink, TAC_SHADOW_ALPHA * 0.55), Color(ink, 0.0)])
+		_shadow_tex = GradientTexture2D.new()
+		_shadow_tex.gradient = g
+		_shadow_tex.fill = GradientTexture2D.FILL_RADIAL
+		_shadow_tex.fill_from = Vector2(0.5, 0.5)
+		_shadow_tex.fill_to = Vector2(1.0, 0.5)
+	return _shadow_tex
 
 
 ## 按站的格子重新定远近和层次（补位、召唤之后）。
@@ -481,6 +577,15 @@ func _run() -> void:
 	while model.result == BattleModel.Result.ONGOING:
 		if not is_inside_tree():
 			return
+		# 点了撤退（自动战斗、敌人出手时）：这一下演完就掷，不等轮到自己人（战棋人多，要等好久，像是点了没反应）
+		if _flee_wanted:
+			_flee_wanted = false
+			_set_banner("")
+			if model.flee_now():
+				exit_requested.emit()
+				return
+			await _play(model.flee_events)
+			continue
 		await _play(model.start_next_turn())
 		var actor := model.current
 		if actor == null:
@@ -1411,9 +1516,12 @@ func _ask_flee() -> void:
 		if _awaiting_input:
 			_choose(FLEE_ACTION)
 		else:
-			_flee_wanted = true)
+			_flee_wanted = true
+			_set_banner("撤退中：这一下演完就走", true))
 	row.add_child(go)
 	_hud.add_child(_flee_panel)
+	# 界面层挪到最上面：人物、地形是后加的，排在界面层后头会先接到点击，挡住「撤退」钮
+	move_child(_hud, -1)
 	await get_tree().process_frame
 	if _flee_panel != null:
 		_flee_panel.position = (size - _flee_panel.size) / 2
@@ -1742,31 +1850,20 @@ func _refresh_tac_board(actor: BattleUnit, my_turn: bool) -> void:
 
 ## 战棋一格的地面四边形（上窄下宽，跟着透视）。
 func _tac_poly(_side: BattleUnit.Side, c: Vector2i) -> PackedVector2Array:
-	var top := _tac_row_y(c.y - 0.5) + FEET_DROP
-	var bottom := _tac_row_y(c.y + 0.5) + FEET_DROP
-	var wt := _tac_cell_w(c.y - 0.5)
-	var wb := _tac_cell_w(c.y + 0.5)
-	var cx := size.x / 2
-	var left := c.x - TacticsModel.COLS / 2.0
-	return PackedVector2Array([
-		Vector2(cx + left * wt, top), Vector2(cx + (left + 1) * wt, top),
-		Vector2(cx + (left + 1) * wb, bottom), Vector2(cx + left * wb, bottom)])
+	_geom.center_x = size.x / 2
+	return _geom.poly(c, FEET_DROP)
 
 
-## 第 r 行（可以是小数，格子边上用 ±0.5）离消失点多远：地面上每行一样深，所以按倒数均匀插值。
 func _tac_span(r: float) -> float:
-	var t := (r + 0.5) / TacticsModel.ROWS
-	return 1.0 / lerpf(1.0 / (TAC_FAR_Y - TAC_VANISH_Y), 1.0 / (TAC_NEAR_Y - TAC_VANISH_Y), t)
+	return _geom.span(r)
 
 
-## 第 r 行的脚底 y（挪之前）。
 func _tac_row_y(r: float) -> float:
-	return TAC_VANISH_Y + _tac_span(r)
+	return _geom.row_y(r)
 
 
-## 第 r 行一格多宽（和离消失点的距离成正比）。
 func _tac_cell_w(r: float) -> float:
-	return TAC_NEAR_CELL_W * _tac_span(r) / (TAC_NEAR_Y - TAC_VANISH_Y)
+	return _geom.cell_w(r)
 
 
 ## 一格在屏幕上的中心（脚底）：我方按 _cell_spot，敌方左右镜像。战棋的格子不分哪方，不镜像。
@@ -1959,6 +2056,18 @@ func _layout() -> void:
 		_cards[u].place(_card_position(u))
 	if tactics:
 		_place_props()
+	if _decor != null:
+		_place_decor()
+
+
+## 战棋：按现在的屏幕大小把装点摆到棋盘外的空地上（同一场种子不变，转屏、改大小后摆法跟着空地走）。
+func _place_decor() -> void:
+	_geom.center_x = size.x / 2
+	var kinds := TacDecor.kinds_for(place)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _decor_seed
+	TacDecor.fill(_decor, TacDecor.layout(_geom, FEET_DROP, size, TAC_DECOR_TOP, size.y - TAC_DECOR_BOTTOM,
+			kinds, TacDecor.sizes_of(kinds), rng))
 
 
 # --- 搭界面 ---
