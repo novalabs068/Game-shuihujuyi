@@ -39,6 +39,8 @@ var slot: int
 ## 站在哪一格：row 0 前排、1 后排；lane 0 上路、1 中路、2 下路。大体型的头目占这一路的前后两格（row 记 0）
 var row := -1
 var lane := 0
+## 战棋（TacticsModel）：站在 10×6 的大棋盘上，这时 row 是第几列（0～9，从左往右）、lane 是第几行（0～5，从上往下）
+var on_board := false
 var level: int
 var max_hp: int
 var hp: int
@@ -220,6 +222,9 @@ func cell() -> Vector2i:
 
 ## 占着的格子：一般一格，大体型占一路前后两格。
 func cells() -> Array[Vector2i]:
+	if data.big and on_board:
+		# 战棋：大体型占这一格和身后一格（我方身后在左、敌方在右）
+		return [Vector2i(row, lane), Vector2i(row + (-1 if side == Side.PLAYER else 1), lane)]
 	if data.big:
 		return [Vector2i(0, lane), Vector2i(1, lane)]
 	return [Vector2i(row, lane)]
@@ -231,7 +236,7 @@ func occupies(c: Vector2i) -> bool:
 
 ## 站错排（近战在后排、远程和治疗在前排）。大体型和召唤物不算。
 func misplaced() -> bool:
-	return not data.big and not is_summon() and row != Roles.home_row(data.role)
+	return not on_board and not data.big and not is_summon() and row != Roles.home_row(data.role)
 
 
 func has_gear(effect: StringName) -> bool:

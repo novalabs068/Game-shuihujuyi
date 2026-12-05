@@ -6,6 +6,8 @@ extends Node
 const SAVE_VERSION := 2
 ## 队伍是统领（主角）+ 最多这么多位好汉，四人一起上场
 const MAX_HEROES := 3
+## 战棋模式：棋盘大，统领 + 四位好汉五人上场
+const MAX_HEROES_TACTICS := 4
 ## 新开局送的聚义令，够两次五连
 const STARTING_TOKENS := 0
 const DEFAULT_MAP := "ch1"
@@ -76,6 +78,9 @@ var martial_main: StringName = &""
 var martial_levels: Dictionary[StringName, int] = {}
 ## 布阵：统领和每位好汉站哪一格（Vector2i(排, 路)，见 Grid）；没记的人开战时按阵法、按职业自动摆
 var positions: Dictionary[StringName, Vector2i] = {}
+## 战棋的开局站位（id → 大棋盘上的格子：列 0～3、行 0～5，见 TacticsModel.DEPLOY_COLS），和上面旧格子的站位各存各的；
+## 没摆过的人按默认站位（旧站位搬上大棋盘、居中）
+var tac_positions: Dictionary[StringName, Vector2i] = {}
 ## 老存档里的副修武学。主角改当统领后不再用，读档时清空
 var martial_side: StringName = &""
 ## 秘籍：每本一条 {uid, id, holder}，holder 为空就是没人装。和装备共用编号
@@ -258,13 +263,14 @@ func unlocked_formations() -> Array[StringName]:
 
 ## 编队页的底：进点将页时记一份队伍、站位、阵法，点「归」不要这次的调整时换回去。
 func team_snapshot() -> Dictionary:
-	return {"team": team_ids.duplicate(), "positions": positions.duplicate(), "formation": formation}
+	return {"team": team_ids.duplicate(), "positions": positions.duplicate(), "formation": formation, "tac_positions": tac_positions.duplicate()}
 
 
 func restore_team(snap: Dictionary) -> void:
 	team_ids.assign(snap["team"])
 	positions.assign(snap["positions"])
 	formation = snap["formation"]
+	tac_positions.assign(snap.get("tac_positions", {}))
 
 
 func set_formation(id: StringName) -> void:
@@ -511,11 +517,18 @@ func set_command(id: StringName) -> void:
 
 func heroes() -> Array[UnitData]:
 	var out: Array[UnitData] = []
+	var cap := max_heroes()
 	for id in team_ids:
 		var hero := GameDB.hero(id)
-		if hero != null and id in owned:
+		if hero != null and id in owned and out.size() < cap:
 			out.append(hero)
 	return out
+
+
+## 现在最多带几位好汉：勾了「战棋模式」是四位（五人上场），否则三位。
+## 存档里多带的第四位不删，关掉战棋时只是不上场。
+static func max_heroes() -> int:
+	return MAX_HEROES_TACTICS if Prefs.tactics() else MAX_HEROES
 
 
 func owns(id: StringName) -> bool:
@@ -549,7 +562,7 @@ func recruit(count: int, rng: RandomNumberGenerator, pick: StringName = &"") -> 
 		results.append({"hero": hero, "is_new": is_new})
 	newcomers.sort_custom(func(a: UnitData, b: UnitData) -> bool: return a.tier < b.tier)
 	for hero in newcomers:
-		if team_ids.size() < MAX_HEROES:
+		if team_ids.size() < max_heroes():
 			team_ids.append(hero.id)
 	save_game()
 	return results
@@ -610,7 +623,7 @@ func recruit_with_souls(hero: UnitData) -> bool:
 		return false
 	souls[hero.id] = souls_of(hero.id) - Stars.RECRUIT_SOULS
 	owned.append(hero.id)
-	if team_ids.size() < MAX_HEROES:
+	if team_ids.size() < max_heroes():
 		team_ids.append(hero.id)
 	save_game()
 	return true
@@ -749,6 +762,43 @@ func move_to_cell(id: StringName, c: Vector2i) -> void:
 		if uid != id and positions[uid] == c:
 			positions[uid] = positions[id]
 	positions[id] = c
+
+
+## 战棋：队伍现在每人开局站哪一格（大棋盘坐标）：摆过的照摆的，没摆过的按默认站位。id → Vector2i。
+func tac_cells() -> Dictionary:
+	var m := TacticsModel.new(StageData.new(), team(), 1, [], 1, current_formation(), placement())
+	m.place_players(_tac_wanted())
+	var out := {}
+	for u in m.units:
+		out[u.data.id] = u.cell()
+	return out
+
+
+## 开战用：每人的战棋站位（和 battle_team 一一对应）。
+func tac_placement() -> Array:
+	var cells := tac_cells()
+	var out := []
+	for u in team():
+		out.append(cells.get(u.id, Grid.NONE))
+	return out
+
+
+func _tac_wanted() -> Array:
+	var out := []
+	for u in team():
+		out.append(tac_positions.get(u.id, Grid.NONE))
+	return out
+
+
+## 战棋：把 id 挪到格子 c；那格原来有人就和他换位。
+func move_to_tac_cell(id: StringName, c: Vector2i) -> void:
+	var current := tac_cells()
+	for uid: StringName in current:
+		tac_positions[uid] = current[uid]
+	for uid: StringName in current:
+		if uid != id and tac_positions[uid] == c:
+			tac_positions[uid] = tac_positions[id]
+	tac_positions[id] = c
 
 
 ## 队伍现在每人站哪一格（没布过阵的按开战时的规则算出来）：id → Vector2i。
@@ -1096,7 +1146,7 @@ func team() -> Array[UnitData]:
 
 func set_heroes(list: Array[UnitData]) -> void:
 	team_ids.clear()
-	for h in list.slice(0, MAX_HEROES):
+	for h in list.slice(0, max_heroes()):
 		team_ids.append(h.id)
 
 
@@ -1367,6 +1417,7 @@ func reset() -> void:
 	martial_side = &""
 	martial_levels.clear()
 	positions.clear()
+	tac_positions.clear()
 	record = {"wins": 0, "roamers": 0, "play_seconds": 0.0, "arena": 0, "odd_jobs": 0, "city_jobs": 0, "losses": 0, "flees": 0}
 	battle_reports = []
 	jobs = {}
@@ -1475,6 +1526,7 @@ func save_game() -> void:
 		"martial_side": String(martial_side),
 		"martial_levels": _ids_to_json(martial_levels),
 		"positions": _cells_to_json(positions),
+		"tac_positions": _cells_to_json(tac_positions),
 		"items": items.map(func(it: Dictionary) -> Dictionary: return {"uid": it["uid"], "id": String(it["id"]), "holder": String(it["holder"])}),
 		"formation": String(formation),
 		"scrolls": scrolls.map(func(sc: Dictionary) -> Dictionary: return {"uid": sc["uid"], "id": String(sc["id"]), "holder": String(sc["holder"])}),
@@ -1618,6 +1670,12 @@ func load_game() -> void:
 		var cell := Vector2i(int(c[0]), int(c[1])) if c.size() == 2 else Grid.NONE
 		if Grid.valid(cell):
 			positions[StringName(id)] = cell
+	# 战棋站位（有战棋之前的存档没有这一项，按默认站位）
+	var saved_tac: Dictionary = data.get("tac_positions", {})
+	for id: String in saved_tac:
+		var c: Array = saved_tac[id]
+		if c.size() == 2 and int(c[0]) >= 0 and int(c[0]) < TacticsModel.DEPLOY_COLS and int(c[1]) >= 0 and int(c[1]) < TacticsModel.ROWS:
+			tac_positions[StringName(id)] = Vector2i(int(c[0]), int(c[1]))
 	# 有名器之前的旧存档：已经打完的列传、揭下的悬赏、开过的宝箱，补发对应的名器
 	claim_mingqi()
 	# 有秘籍之前就结义了的兄弟：补传秘籍

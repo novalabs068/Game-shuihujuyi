@@ -1,5 +1,5 @@
 class_name Factions
-## 山头：出战的三位好汉全部出自同一个山头时，全队得到一条加成。纯规则，不碰画面。
+## 山头：出战的好汉里有三位出自同一个山头时，全队得到一条加成（五人上场时第四位出自哪儿都行）。纯规则，不碰画面。
 
 ## 山头 → [名字, 好汉, 加成说明]
 const ALL := {
@@ -10,7 +10,7 @@ const ALL := {
 	&"xiang_jiang": ["朝廷降将", [&"huyan_zhuo", &"ling_zhen"], "全队攻击 +8%"],
 	&"jian_kang": ["建康府", [&"an_daoquan", &"wang_dingliu"], "全队每次轮到自己回复 2% 生命"],
 }
-## 要几位好汉全部同出才算（出战满员的人数）
+## 要几位好汉同出才算
 const TEAM_SIZE := 3
 const BONUS := 0.08
 const RAGE := 20
@@ -24,15 +24,16 @@ static func of(hero_id: StringName) -> StringName:
 	return &""
 
 
-## 满员（三位）且全部同出的山头，否则为空。
+## 有三位（TEAM_SIZE）好汉同出的山头，否则为空。
 static func shared(hero_ids: Array[StringName]) -> StringName:
-	if hero_ids.size() < TEAM_SIZE:
-		return &""
-	var f := of(hero_ids[0])
+	var tally := {}
 	for id in hero_ids:
-		if of(id) != f:
-			return &""
-	return f
+		var f := of(id)
+		if f != &"":
+			tally[f] = int(tally.get(f, 0)) + 1
+			if tally[f] >= TEAM_SIZE:
+				return f
+	return &""
 
 
 static func display_name(f: StringName) -> String:

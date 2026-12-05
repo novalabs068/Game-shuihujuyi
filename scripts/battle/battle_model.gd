@@ -110,6 +110,8 @@ var _reacting := false
 var formation_id: StringName = &""
 ## 我方满四人（统领 + 三位好汉）：敌人按四人加强，三星回合多给几回合
 var squad := false
+## 我方上场几个人（统领算一个）
+var team_size := 0
 ## 统领带上场的号令（Commands 的 id，空 = 没有），每场只能用一次
 var command: StringName = &""
 var command_used := false
@@ -146,7 +148,8 @@ func _init(p_stage: StageData, team: Array[UnitData], hero_level: int, p_combos:
 		if not is_equal_approx(stage.enemy_power * boss_k, 1.0):
 			e.strengthen(stage.enemy_power * boss_k, boss_k)
 		foes.append(e)
-	squad = players.size() >= SQUAD_SIZE
+	team_size = players.size()
+	squad = team_size >= SQUAD_SIZE
 	if squad:
 		_reinforce(foes)
 	_place(foes, stage.enemy_cells)
@@ -190,8 +193,9 @@ func _init(p_stage: StageData, team: Array[UnitData], hero_level: int, p_combos:
 func _reinforce(foes: Array[BattleUnit]) -> void:
 	var mooks := foes.filter(func(u: BattleUnit) -> bool: return not u.data.is_boss)
 	if mooks.is_empty():
+		var k := _solo_scale()
 		for e in foes:
-			e.scale_squad(SOLO_HP_SCALE, SOLO_ATK_SCALE)
+			e.scale_squad(SOLO_HP_SCALE * k, SOLO_ATK_SCALE)
 		return
 	var target := mini(MAX_ENEMIES, foes.size() + REINFORCE)
 	var i := 0
@@ -205,6 +209,11 @@ func _reinforce(foes: Array[BattleUnit]) -> void:
 		i += 1
 	for e in foes:
 		e.scale_squad(SQUAD_HP_SCALE, SQUAD_ATK_SCALE)
+
+
+## 头目单挑时生命再乘多少（战棋人多另算）。
+func _solo_scale() -> float:
+	return 1.0
 
 
 ## 摆位：先按 wanted 里的格子（和 list 一一对应；不合法、被占的跳过），没格子的人先去 fallback 里还空着的格子
@@ -447,6 +456,25 @@ func start_next_turn() -> Array[Dictionary]:
 	current = actor
 	_emit("turn", actor, "", "")
 	return _events
+
+
+## 两个人出手之间撤退（玩家开着自动、或敌人正出手时点了撤退，不必等到轮到自己人）。
+## 轮到的是自己人就照 flee() 算；不然掷一次成算，没走脱全队（召唤物除外）各错过下一次出手。
+func flee_now() -> bool:
+	if current != null and current.side == BattleUnit.Side.PLAYER:
+		return flee()
+	_events = []
+	flee_events = []
+	if rng.randf() < Flee.chance(flee_fails):
+		return true
+	flee_fails += 1
+	var team := alive(BattleUnit.Side.PLAYER).filter(func(u: BattleUnit) -> bool: return not u.is_summon())
+	if not team.is_empty():
+		_emit("info", team[0], "没走脱", "没能走脱，全队乱了阵脚")
+	for u: BattleUnit in team:
+		u.lost_turns += 1
+	flee_events = _events
+	return false
 
 
 ## 轮到的人带着全队撤退（成算见 Flee）。走脱了返回 true，这一仗由画面收场（result 仍是 ONGOING）；

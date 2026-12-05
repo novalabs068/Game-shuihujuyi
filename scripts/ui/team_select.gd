@@ -9,7 +9,8 @@ signal start_requested(heroes: Array[UnitData])
 ## 点了「归」（或返回键）、不要这次的调整：队伍、站位、阵法已经换回进来时的样子
 signal back_requested
 
-const MAX_TEAM := GameState.MAX_HEROES
+## 最多选几位好汉（战棋模式时四位，见 GameState.max_heroes）
+var MAX_TEAM := GameState.max_heroes()
 const TILE_SIZE := Vector2(250, 186)
 const TILE_GAP := 12
 ## 布阵格子的大小
@@ -386,33 +387,7 @@ func _refresh() -> void:
 	_formation_label.text = "「%s」%s" % [Formations.display_name(current), Formations.description(current)]
 	_refresh_board(current)
 
-	var lines := PackedStringArray()
-	var hero_ids: Array[StringName] = []
-	for hero in _selected:
-		hero_ids.append(hero.id)
-	var faction := Factions.shared(hero_ids)
-	if faction != &"":
-		lines.append("◆ 三人同出%s：%s" % [Factions.display_name(faction), Factions.bonus_text(faction)])
-	else:
-		# 差一个人就凑齐一个山头时提醒一下
-		var tally := {}
-		for id in hero_ids:
-			var f := Factions.of(id)
-			if f != &"":
-				tally[f] = int(tally.get(f, 0)) + 1
-		for f: StringName in tally:
-			if tally[f] == Factions.TEAM_SIZE - 1:
-				lines.append("☆ 三人都出自%s才有山头加成（%s）" % [Factions.display_name(f), Factions.bonus_text(f)])
-	for combo in GameState.combos():
-		# 统领一定上场，所以结义同心只看好汉在不在
-		var a := GameDB.hero(combo.hero_a)
-		var b := GameDB.hero(combo.hero_b)
-		var has_a := combo.hero_a == GameState.PROTAGONIST_ID or a in _selected
-		var has_b := b in _selected
-		if has_a and has_b:
-			lines.append("★ 组合技「%s」%s：%s" % [combo.display_name, "（同场攻击 +%d%%）" % roundi(ComboData.PASSIVE_ATK * 100) if combo.has_passive() else "", combo.description])
-		elif (has_a or has_b) and combo.hero_a != GameState.PROTAGONIST_ID:
-			lines.append("☆ 再加上%s可解锁「%s」" % [(b if has_a else a).display_name, combo.display_name])
+	var lines := _bond_lines()
 	_combo_label.text = "\n".join(lines.slice(0, 2))
 	_start_button.disabled = false
 	_empty_hint.visible = GameState.owned.is_empty() and not _show_all
@@ -464,3 +439,35 @@ func _card_style(picked: bool) -> StyleBoxFlat:
 	s.shadow_color = Color(0.9, 0.6, 0.3, 0.55) if picked else Color(0, 0, 0, 0.45)
 	s.shadow_size = 10 if picked else 6
 	return s
+
+
+## 底栏的山头、组合技提示：凑齐了的写效果，差一个人的提醒一下。
+func _bond_lines() -> PackedStringArray:
+	var lines := PackedStringArray()
+	var hero_ids: Array[StringName] = []
+	for hero in _selected:
+		hero_ids.append(hero.id)
+	var faction := Factions.shared(hero_ids)
+	if faction != &"":
+		lines.append("◆ 三人同出%s：%s" % [Factions.display_name(faction), Factions.bonus_text(faction)])
+	else:
+		# 差一个人就凑齐一个山头时提醒一下
+		var tally := {}
+		for id in hero_ids:
+			var f := Factions.of(id)
+			if f != &"":
+				tally[f] = int(tally.get(f, 0)) + 1
+		for f: StringName in tally:
+			if tally[f] == Factions.TEAM_SIZE - 1:
+				lines.append("☆ 三人都出自%s才有山头加成（%s）" % [Factions.display_name(f), Factions.bonus_text(f)])
+	for combo in GameState.combos():
+		# 统领一定上场，所以结义同心只看好汉在不在
+		var a := GameDB.hero(combo.hero_a)
+		var b := GameDB.hero(combo.hero_b)
+		var has_a := combo.hero_a == GameState.PROTAGONIST_ID or a in _selected
+		var has_b := b in _selected
+		if has_a and has_b:
+			lines.append("★ 组合技「%s」%s：%s" % [combo.display_name, "（同场攻击 +%d%%）" % roundi(ComboData.PASSIVE_ATK * 100) if combo.has_passive() else "", combo.description])
+		elif (has_a or has_b) and combo.hero_a != GameState.PROTAGONIST_ID:
+			lines.append("☆ 再加上%s可解锁「%s」" % [(b if has_a else a).display_name, combo.display_name])
+	return lines

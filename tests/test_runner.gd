@@ -104,6 +104,16 @@ func _initialize() -> void:
 		"test_foreign_martial_and_role_talents",
 		"test_story_placeholders",
 		"test_simulated_win_rate",
+		"test_tactics_board",
+		"test_tactics_everyone_acts",
+		"test_tactics_positioning",
+		"test_tactics_enemy_traits",
+		"test_tactics_terrain",
+		"test_tactics_reinforce",
+		"test_tactics_centered",
+		"test_tactics_deploy",
+		"test_tactics_decor",
+		"test_tactics_sim",
 	]:
 		if call(t) != true:
 			failed += 1
@@ -1068,6 +1078,7 @@ func test_commander_off_field() -> bool:
 	# 山头：三人里有两人同出就算
 	check_eq(Factions.shared([&"lin_chong", &"lu_zhishen", &"yang_zhi"] as Array[StringName]), &"", "two of three is not enough")
 	check_eq(Factions.shared([&"lin_chong", &"lu_zhishen", &"hua_rong"] as Array[StringName]), &"", "all different")
+	check_eq(Factions.shared([&"lu_zhishen", &"hua_rong", &"yang_zhi", &"wu_song"] as Array[StringName]), &"er_long_shan", "五人上场：四位里三位同出也算")
 	return true
 
 
@@ -3039,4 +3050,414 @@ func test_jpg_loader() -> bool:
 		status = ResourceLoader.load_threaded_get_status(tile)
 	check_eq(status, ResourceLoader.THREAD_LOAD_LOADED, "后台载入成功")
 	check(ResourceLoader.load_threaded_get(tile) is ImageTexture, "后台载入拿到 ImageTexture")
+	return true
+
+
+## 战棋：开局站位搬上大棋盘、走位步数、敌人挡路、射程、自动走位够得着人。
+func test_tactics_board() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [role_unit(&"x", UnitData.Role.WARRIOR, [500, 10, 0, 50])] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"b", UnitData.Role.ARCHER, [300, 10, 0, 100])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var a := by_id(m, &"a")
+	var b := by_id(m, &"b")
+	var x := by_id(m, &"x")
+	check(a.on_board and x.on_board, "都站上了大棋盘")
+	check_eq(a.cell(), Vector2i(3, 2), "我方战士站前排中路：第 3 列第 2 行")
+	check_eq(b.cell(), Vector2i(2, 2), "我方射手站后排：第 2 列")
+	check_eq(x.cell(), Vector2i(6, 2), "敌方战士站第 6 列")
+	m.start_next_turn()
+	check(m.current == a, "速度快的战士先动")
+	check(m.reachable_foes(a).is_empty(), "战士隔三格打不到")
+	check(Vector2i(5, 2) in m.move_cells(a), "战士走两格到敌人跟前")
+	check(not Vector2i(6, 3) in m.move_cells(a), "走不了三格")
+	check(x in m.foes_in_range_from(b, b.cell()), "射手四格内打得到")
+	m.walk(Vector2i(5, 2))
+	check_eq(a.cell(), Vector2i(5, 2), "走过去了")
+	check(x in m.reachable_foes(a), "走到跟前就打得到")
+	check(m.can_walk(Vector2i(3, 2)), "出手前可以走回原地")
+	check(not m.can_walk(Vector2i(5, 4)), "超过步数的格子走不了")
+	m.act(BattleModel.Action.ATTACK, x)
+	check(x.hp < x.max_hp, "普攻打中了")
+	# 敌人挡路：不能穿过敌人
+	var m2 := TacticsModel.new(stage, team, 1, [], 1)
+	var x2 := by_id(m2, &"x")
+	x2.row = 4
+	m2.start_next_turn()
+	check(not Vector2i(5, 2) in m2.move_cells(m2.current), "敌人挡着穿不过去")
+	check(Vector2i(4, 1) in m2.move_cells(m2.current), "可以绕过去")
+	# 自动走位：战士自己走到够得着的地方出手
+	var m3 := TacticsModel.new(stage, team, 1, [], 1)
+	m3.start_next_turn()
+	var ev := m3.act_ai()
+	check(ev.any(func(e: Dictionary) -> bool: return e["kind"] == "walk"), "自动战斗先走位")
+	check(by_id(m3, &"x").hp < by_id(m3, &"x").max_hp, "走完就打")
+	# 射手被贴身伤害减半
+	check_eq(m.distance(b, x), 4, "射手和敌人隔四格")
+	return true
+
+
+## 战棋第一步「人人有事做」：近战斜着打、和队友换位、射手道士走 2 格、治疗防御给队友套护盾。
+func test_tactics_everyone_acts() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [role_unit(&"x", UnitData.Role.WARRIOR, [500, 10, 0, 50])] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"b", UnitData.Role.ARCHER, [300, 10, 0, 100])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var a := by_id(m, &"a")
+	var b := by_id(m, &"b")
+	var x := by_id(m, &"x")
+	check(x in m.foes_in_range_from(a, x.cell() + Vector2i(-1, -1)), "近战站斜对角也打得到")
+	check(not x in m.foes_in_range_from(a, x.cell() + Vector2i(-2, -1)), "近战隔一格斜着打不到")
+	check(Vector2i(0, 2) in m.move_cells(b), "射手能走 2 格")
+	m.start_next_turn()
+	check(m.current == a, "战士先动")
+	check(m.can_swap(b.cell()), "身边的队友可以换位")
+	check(not m.can_swap(x.cell()), "敌人不能换位")
+	m.swap(Vector2i(2, 2))
+	check_eq(a.cell(), Vector2i(2, 2), "换位后战士到了后面")
+	check_eq(b.cell(), Vector2i(3, 2), "射手换到前面")
+	check(not m.can_walk(Vector2i(1, 2)), "换完这回合不能再走")
+	check(not m.can_swap(Vector2i(3, 2)), "一回合只能换一次")
+	check(m.current == a, "换位不占出手")
+	# 治疗防御：给队友套一层护盾（气血上限一成）
+	var team2: Array[UnitData] = [role_unit(&"h", UnitData.Role.HEALER, [300, 10, 0, 300]), role_unit(&"w", UnitData.Role.WARRIOR, [500, 10, 0, 100])]
+	var m2 := TacticsModel.new(stage, team2, 1, [], 1)
+	m2.start_next_turn()
+	check_eq(m2.current, by_id(m2, &"h"), "治疗先动")
+	m2.act(BattleModel.Action.GUARD)
+	var shielded := m2.alive(BattleUnit.Side.PLAYER).filter(func(u: BattleUnit) -> bool: return u.shield == roundi(u.max_hp * TacticsModel.HEALER_SHIELD))
+	check_eq(shielded.size(), 1, "治疗防御时给一位队友套了护盾")
+	check(TacticsModel.attack_range(by_id(m2, &"h")) == 2, "治疗隔两格也能出手")
+	return true
+
+
+## 战棋第二步「站位有讲究」：夹击、背刺、护卫、组合技要站得近。
+func test_tactics_positioning() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [role_unit(&"x", UnitData.Role.HEALER, [5000, 10, 0, 50]), role_unit(&"y", UnitData.Role.WARRIOR, [5000, 10, 0, 40])] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"s", UnitData.Role.ASSASSIN, [500, 10, 0, 100])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var a := by_id(m, &"a")
+	var sn := by_id(m, &"s")
+	var x := by_id(m, &"x")
+	var y := by_id(m, &"y")
+	# 把敌方治疗放到空地 (6,4)，敌方战士挪远
+	x.row = 6
+	x.lane = 4
+	y.row = 9
+	y.lane = 0
+	a.row = 5
+	a.lane = 4
+	sn.row = 7
+	sn.lane = 4
+	check(m.flanked(x, a), "左右两边都有我方的人：夹住了")
+	sn.lane = 5
+	check(m.flanked(x, a, Vector2i(5, 3)), "斜线两头也算夹住")
+	check(not m.flanked(x, a), "只有一边站人不算")
+	check(TacticsModel.behind(x, [Vector2i(7, 4)]), "敌人右边是它背后")
+	check(not TacticsModel.behind(x, [Vector2i(5, 4)]), "敌人左边是正面")
+	# 护卫：敌方战士站到敌方治疗身边，就替他挡
+	check(m.guard_of(x) == null, "身边没战士就没人护")
+	y.row = 7
+	y.lane = 3
+	check(m.guard_of(x) == y, "斜对角的战士也能护")
+	check(m.guard_of(y) == null, "战士自己挨打没人护")
+	var y_hp := y.hp
+	m._deal(a, x, 1.0, true)
+	check(y.hp < y_hp, "护卫的战士分担了伤害")
+	# 组合技：搭档隔太远放不出
+	var combo := ComboData.new()
+	combo.hero_a = &"a"
+	combo.hero_b = &"s"
+	combo.effect = ComboData.Effect.SHIELD_STRIKE
+	combo.amount = 0.2
+	combo.power = 4.0
+	var m2 := TacticsModel.new(stage, team, 1, [combo], 1)
+	var a2 := by_id(m2, &"a")
+	var s2 := by_id(m2, &"s")
+	a2.rage = 100
+	a2.row = 0
+	a2.lane = 0
+	s2.row = 3
+	s2.lane = 0
+	check(m2.available_combo(a2) == null, "搭档隔三格放不出组合技")
+	s2.row = 2
+	s2.lane = 2
+	check(m2.available_combo(a2) == combo, "斜着隔两格就放得出")
+	check(m2.combo_partner(a2) == s2, "找得到搭档")
+	return true
+
+
+## 战棋敌方小兵特性：结阵减伤、不吃背刺；使绊子少走一格；锁人走不了也换不了位；一拥而上盯同一个人。
+func test_tactics_enemy_traits() -> bool:
+	var stage := StageData.new()
+	var qb: UnitData = load("res://data/enemies/qin_bing.tres")
+	var dj: UnitData = load("res://data/enemies/du_jian_qin_bing.tres")
+	stage.enemies = [qb, dj] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"s", UnitData.Role.ASSASSIN, [500, 10, 0, 100])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var e1 := by_id(m, &"qin_bing")
+	var e2 := by_id(m, &"du_jian_qin_bing")
+	check(TacticsModel.has_trait(e1, &"formation"), "太尉府亲兵会结阵")
+	e1.row = 6
+	e1.lane = 2
+	e2.row = 6
+	e2.lane = 3
+	check(m.in_formation(e1), "上下并肩就结成阵")
+	e2.row = 7
+	check(not m.in_formation(e1), "分开了就不算")
+	# 使绊子、锁人
+	var a := by_id(m, &"a")
+	m._tripped[a] = true
+	check_eq(m.moves_of(a), 1, "被绊住少走一格")
+	m._locked[a] = true
+	check_eq(m.moves_of(a), 0, "被锁住走不了")
+	m.start_next_turn()
+	if m.current == a:
+		check(not m.can_swap(by_id(m, &"s").cell()), "被锁住也换不了位")
+	# 一拥而上：泼皮都去打同伴盯着的人
+	var stage2 := StageData.new()
+	var pp: UnitData = load("res://data/enemies/po_pi.tres")
+	stage2.enemies = [pp, pp, pp] as Array[UnitData]
+	stage2.enemy_level = 1
+	var m2 := TacticsModel.new(stage2, team, 1, [], 3)
+	var mobs := m2.alive(BattleUnit.Side.ENEMY)
+	var first: BattleUnit = mobs[0].intent_target
+	check(first != null, "泼皮定了目标")
+	# 够得着同伴盯的那个人的，都盯他（够不着的只能另挑）
+	check(mobs.all(func(u: BattleUnit) -> bool: return u.intent_target == first or u.intent_target == null or not m2.reachable_foes(u).has(first)), "泼皮一拥而上，都盯同一个人")
+	check(mobs.filter(func(u: BattleUnit) -> bool: return u.intent_target == first).size() >= 2, "至少两个泼皮盯同一个人")
+	return true
+
+
+## 战棋地形：按地点随机摆、不压人、走得通；挡路、水洼拦步、土坡加射程、掩体挡远程。
+func test_tactics_terrain() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [role_unit(&"x", UnitData.Role.WARRIOR, [5000, 10, 0, 50])] as Array[UnitData]
+	stage.enemy_level = 1
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 200]), role_unit(&"b", UnitData.Role.ARCHER, [300, 10, 0, 100])]
+	for seed_value in 30:
+		var m := TacticsModel.new(stage, team, 1, [], seed_value)
+		m.setup_terrain("yezhulin")
+		check(not m.terrain.is_empty(), "野猪林摆了地形")
+		for u in m.units:
+			check(m.terrain_at(u.cell()) == &"", "地形不压开局站人的格子")
+		var per_col := {}
+		for c: Vector2i in m.terrain:
+			check(c.x >= BattleTerrain.MIN_COL and c.x <= BattleTerrain.MAX_COL, "地形不摆在最外两列")
+			if m.blocked(c):
+				per_col[c.x] = per_col.get(c.x, 0) + 1
+		check(per_col.values().all(func(n: int) -> bool: return n <= BattleTerrain.MAX_BLOCKS_PER_COL), "一列挡路的不超过上限")
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	var a := by_id(m, &"a")
+	var b := by_id(m, &"b")
+	var x := by_id(m, &"x")
+	m.terrain = {Vector2i(4, 2): &"rock", Vector2i(3, 3): &"water", Vector2i(2, 4): &"mound"}
+	m.start_next_turn()
+	check(m.current == a, "战士先动")
+	check(not Vector2i(4, 2) in m.move_cells(a), "石头上站不了")
+	check(Vector2i(4, 1) in m.move_cells(a) and not Vector2i(5, 2) in m.move_cells(a), "石头挡在正前方，要绕路")
+	check(Vector2i(3, 3) in m.move_cells(a), "能走进水洼")
+	check(not Vector2i(3, 4) in m.move_cells(a), "走进水洼就停，过不去")
+	check_eq(m.range_bonus(b, Vector2i(2, 4)), 1, "射手站土坡射程 +1")
+	check_eq(m.range_bonus(a, Vector2i(2, 4)), 0, "战士站土坡不加")
+	x.row = 5
+	x.lane = 2
+	check(m.covered(x.cells(), b.cells()), "敌人躲在石头后面，射手打他有掩护")
+	check(not m.covered(x.cells(), [Vector2i(6, 2)]), "从背后打没掩护")
+	check(not m.covered(x.cells(), [Vector2i(5, 3)]), "贴身打没掩护")
+	return true
+
+
+## 战棋五人上场：敌人按人数扩编，旧格子摆不下的站到大棋盘空位上；头目单挑时头目更厚。
+func test_tactics_reinforce() -> bool:
+	var five: Array[UnitData] = []
+	for i in 5:
+		five.append(role_unit(StringName("p%d" % i), UnitData.Role.WARRIOR, [500, 10, 0, 100]))
+	var four: Array[UnitData] = five.slice(0, 4)
+	var mook := role_unit(&"m", UnitData.Role.WARRIOR, [300, 10, 0, 50])
+	var stage := StageData.new()
+	stage.enemies = [mook, mook] as Array[UnitData]
+	stage.enemy_level = 1
+	check_eq(BattleModel.new(stage, five, 1, [], 1).alive(BattleUnit.Side.ENEMY).size(), 4, "站桩照旧 +2")
+	check_eq(TacticsModel.new(stage, four, 1, [], 1).alive(BattleUnit.Side.ENEMY).size(), 5, "战棋四人小仗 +3")
+	var m := TacticsModel.new(stage, five, 1, [], 1)
+	var foes := m.alive(BattleUnit.Side.ENEMY)
+	check_eq(foes.size(), 6, "战棋五人小仗 +4")
+	var seen := {}
+	for u in m.units:
+		check(TacticsModel.in_board(u.cell()), "都站在棋盘上")
+		check(not seen.has(u.cell()), "不站同一格")
+		seen[u.cell()] = true
+	check(foes.all(func(u: BattleUnit) -> bool: return u.row >= TacticsModel.ENEMY_FRONT_COL), "敌人都在自己半边")
+	var boss := role_unit(&"b", UnitData.Role.WARRIOR, [3000, 10, 0, 50])
+	boss.is_boss = true
+	stage.enemies = [boss, mook] as Array[UnitData]
+	check_eq(TacticsModel.new(stage, five, 1, [], 1).alive(BattleUnit.Side.ENEMY).size(), 5, "有头目的仗五人 +3")
+	var tough := role_unit(&"t", UnitData.Role.WARRIOR, [900, 30, 0, 50])
+	stage.enemies = [boss, tough, mook] as Array[UnitData]
+	var crowd := TacticsModel.new(stage, five, 1, [], 1)
+	var extras := crowd.alive(BattleUnit.Side.ENEMY).slice(4)
+	check(not extras.is_empty() and extras.all(func(u: BattleUnit) -> bool: return u.data == mook), "战棋多补的杂兵照着最弱的小兵来")
+	stage.enemies = [mook, mook, mook, mook, mook, mook] as Array[UnitData]
+	check_eq(TacticsModel.new(stage, five, 1, [], 1).alive(BattleUnit.Side.ENEMY).size(), TacticsModel.TAC_MAX_ENEMIES, "最多八个")
+	stage.enemies = [boss] as Array[UnitData]
+	var solo4 := by_id(TacticsModel.new(stage, four, 1, [], 1), &"b").max_hp
+	var solo5 := by_id(TacticsModel.new(stage, five, 1, [], 1), &"b").max_hp
+	check(solo5 > solo4 * 1.2, "头目单挑：五人时头目更厚")
+	return true
+
+
+## 战棋整场自动打 1-7：都能打完，看胜率、回合数（和站桩的 test_simulated_win_rate 对照）。
+func test_tactics_sim() -> bool:
+	var GameDB: GDScript = load("res://scripts/autoload/game_db.gd")
+	var heroes: Dictionary[StringName, UnitData] = {}
+	for res in GameDB.load_dir("res://data/heroes/"):
+		heroes[(res as UnitData).id] = res as UnitData
+	var combos: Array[ComboData] = []
+	for res in GameDB.load_dir("res://data/combos/"):
+		combos.append(res as ComboData)
+	var lead := UnitData.new()
+	lead.id = BattleModel.COMMANDER_ID
+	lead.display_name = "统领"
+	lead.rarity = UnitData.Rarity.PROTAGONIST
+	var lead_martial: MartialData = load("res://data/martial/ya_biao_heng_dao.tres")
+	lead.role = lead_martial.role
+	lead.skill = lead_martial.skill
+	var st := Roles.protagonist_stats(lead.role)
+	lead.base_hp = st[0]
+	lead.base_atk = st[1]
+	lead.base_def = st[2]
+	lead.base_res = st[3]
+	lead.base_spd = st[4]
+	lead.base_agi = st[5]
+	# 1-7 和景阳冈大虫（大体型头目单挑、蓄力红格）
+	var tiger := StageData.new()
+	tiger.id = "tiger"
+	tiger.enemies = [load("res://data/enemies/da_chong.tres")] as Array[UnitData]
+	tiger.enemy_level = 12
+	tiger.recommended_level = 12
+	tiger.star_round_limit = 10
+	for stage: StageData in [load("res://data/stages/stage_1_7.tres"), tiger]:
+		var stage_id := stage.id
+		for team_ids: Array in [[&"lu_zhishen", &"lin_chong", &"wu_song"], [&"sun_erniang", &"wu_song", &"an_daoquan"], [&"shi_qian", &"wu_yong", &"hua_rong"]]:
+			var team: Array[UnitData] = [lead]
+			var label := "统领+"
+			for id: StringName in team_ids:
+				team.append(heroes[id])
+				label += heroes[id].display_name
+			var wins := 0
+			var rounds := 0
+			var walks := 0
+			for n in 100:
+				var m := TacticsModel.new(stage, team, stage.recommended_level, combos, n)
+				var turns := 0
+				while m.result == BattleModel.Result.ONGOING and turns < SIM_TURN_LIMIT:
+					m.start_next_turn()
+					if m.current != null:
+						for e in m.act_ai():
+							if e["kind"] == "walk":
+								walks += 1
+					turns += 1
+				check(m.result != BattleModel.Result.ONGOING, "战棋 %s 第 %d 场打得完" % [stage_id, n])
+				if m.result == BattleModel.Result.WIN:
+					wins += 1
+					rounds += m.round_number()
+			print("  战棋 %s %s Lv%d: win %d%%, avg %.1f rounds, 每场走位 %.1f 次" % [stage_id, label, stage.recommended_level, wins, float(rounds) / maxi(wins, 1), walks / 100.0])
+	return true
+
+
+## 战棋开局：一方整体挪到棋盘上下正中，站位形状不变；撤退可以在两人出手之间掷。
+func test_tactics_centered() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [unit_data(&"e1", [100, 10, 0, 10]), unit_data(&"e2", [100, 10, 0, 10])] as Array[UnitData]
+	for n in 4:
+		var team: Array[UnitData] = []
+		for i in n + 1:
+			team.append(role_unit(StringName("h%d" % i), UnitData.Role.WARRIOR if i % 2 == 0 else UnitData.Role.ARCHER, [500, 10, 0, 100 - i]))
+		var m := TacticsModel.new(stage, team, 1, [], 1)
+		for side in [BattleUnit.Side.PLAYER, BattleUnit.Side.ENEMY]:
+			var lanes: Array[int] = []
+			for u in m.units:
+				if u.side == side:
+					lanes.append(u.lane)
+			var mid: float = (lanes.min() + lanes.max()) / 2.0
+			check(absf(mid - (TacticsModel.ROWS - 1) / 2.0) <= 0.5, "%d 人时一方占的行在正中（%s）" % [n + 1, lanes])
+	# 两人出手之间撤退：走不脱全队各错过一次
+	var fled := 0
+	for seed_value in 60:
+		var t: Array[UnitData] = [unit_data(&"a", [1000, 10, 10, 200]), unit_data(&"b", [1000, 10, 10, 190])]
+		var bm := BattleModel.new(stage, t, 1, [] as Array[ComboData], seed_value)
+		if bm.flee_now():
+			fled += 1
+		else:
+			check_eq(bm.flee_fails, 1, "出手之间没走脱也记一次")
+			check(bm.units.filter(func(u: BattleUnit) -> bool: return u.side == BattleUnit.Side.PLAYER).all(func(u: BattleUnit) -> bool: return u.lost_turns == 1), "全队各错过一次")
+	check(fled > 0 and fled < 60, "出手之间撤退也看成算（%d / 60）" % fled)
+	return true
+
+
+## 战棋编队页摆的站位：开战照搬；摆在布阵区外、两人抢同一格的，照默认站位或挪到最近的空格。
+## 战棋背景装点：三种屏幕、每个地点都摆得出东西，且一件都不压棋盘、不进顶栏底栏；组里列的素材都有图。
+func test_tactics_decor() -> bool:
+	for group: StringName in TacDecor.GROUPS:
+		for k: StringName in TacDecor.GROUPS[group]:
+			check(ResourceLoader.exists(TacDecor.DIR % k), "装点有图：%s" % k)
+			check(TacDecor.WIDTH.has(k), "装点有宽度：%s" % k)
+	for k in TacDecor.BATTLE_MARKS:
+		check(ResourceLoader.exists(TacDecor.DIR % k), "打斗痕迹有图：%s" % k)
+	var bv: GDScript = load("res://scripts/ui/battle_view.gd")
+	var consts := bv.get_script_constant_map()
+	var geom := TacGeom.new(consts.TAC_FAR_Y, consts.TAC_NEAR_Y, consts.TAC_VANISH_Y, consts.TAC_NEAR_CELL_W)
+	var drop: float = consts.FEET_DROP
+	for screen: Vector2 in [Vector2(1280, 720), Vector2(1600, 720), Vector2(1280, 960)]:
+		geom.center_x = screen.x / 2
+		var board := TacDecor.board_outline(geom, drop)
+		var top: float = consts.TAC_DECOR_TOP
+		var bottom: float = screen.y - consts.TAC_DECOR_BOTTOM
+		var fewest := 99
+		for place: String in TacDecor.PLACES:
+			var kinds := TacDecor.kinds_for(place)
+			var sizes := TacDecor.sizes_of(kinds)
+			for seed in 8:
+				var rng := RandomNumberGenerator.new()
+				rng.seed = seed
+				var placed := TacDecor.layout(geom, drop, screen, top, bottom, kinds, sizes, rng)
+				fewest = mini(fewest, placed.size())
+				for e: Array in placed:
+					var r: Rect2 = e[1]
+					var box := PackedVector2Array([r.position, Vector2(r.end.x, r.position.y), r.end, Vector2(r.position.x, r.end.y)])
+					if not Geometry2D.intersect_polygons(box, board).is_empty():
+						check(false, "装点压到棋盘：%s %s %s" % [place, e[0], screen])
+					if r.end.y < top or r.end.y > bottom or r.position.y < top - TacDecor.TOP_SPILL:
+						check(false, "装点进了顶栏或底栏：%s %s %s" % [place, e[0], screen])
+				var again := RandomNumberGenerator.new()
+				again.seed = seed
+				if TacDecor.layout(geom, drop, screen, top, bottom, kinds, sizes, again) != placed:
+					check(false, "同一个种子摆法要一样：%s" % place)
+		check(fewest >= 3, "%s 每场至少摆得下 3 件（最少 %d）" % [screen, fewest])
+	return true
+
+
+func test_tactics_deploy() -> bool:
+	var stage := StageData.new()
+	stage.enemies = [unit_data(&"e1", [100, 10, 0, 10])] as Array[UnitData]
+	var team: Array[UnitData] = [role_unit(&"a", UnitData.Role.WARRIOR, [500, 10, 0, 100]), role_unit(&"b", UnitData.Role.ARCHER, [500, 10, 0, 90]), role_unit(&"c", UnitData.Role.HEALER, [500, 10, 0, 80])]
+	var m := TacticsModel.new(stage, team, 1, [], 1)
+	m.place_players([Vector2i(0, 5), Vector2i(3, 0), Grid.NONE])
+	check_eq(by_id(m, &"a").cell(), Vector2i(0, 5), "摆在左下角")
+	check_eq(by_id(m, &"b").cell(), Vector2i(3, 0), "摆在第 4 列最上")
+	check(by_id(m, &"c").cell().x < TacticsModel.DEPLOY_COLS, "没摆的照默认站位")
+	var m2 := TacticsModel.new(stage, team, 1, [], 1)
+	m2.place_players([Vector2i(6, 2), Vector2i(1, 1), Vector2i(1, 1)])
+	check(by_id(m2, &"a").cell().x < TacticsModel.DEPLOY_COLS, "摆到对面半场的不算")
+	check(by_id(m2, &"c").cell() != Vector2i(1, 1), "两人抢一格，后一个让开")
+	var seen := {}
+	for u in m2.alive(BattleUnit.Side.PLAYER):
+		check(not seen.has(u.cell()), "没人站在一起")
+		seen[u.cell()] = true
 	return true
